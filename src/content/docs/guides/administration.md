@@ -1,0 +1,56 @@
+---
+title: Administer a Getriebe server
+description: Configure local storage, manage access, and investigate process problems.
+sidebar:
+  order: 3
+---
+
+## Start with the intended database
+
+The [local quickstart](/getting-started/) uses transient SQLite. To keep
+local data across an orderly restart, set `GETRIEBE_SQLITE_PATH` to a file
+and use the same path when restarting. To select PostgreSQL, set
+`GETRIEBE_STORAGE=postgres` and `GETRIEBE_POSTGRES_URL` for a database the
+server account can use. The server checks its schema and identity state
+before listening. Check `GET /api/v1/health/ready` for readiness.
+
+Use `GETRIEBE_DEMO=false` for a separate installation with operator
+credentials. A new store in this mode requires `GETRIEBE_ADMIN_PASSWORD`;
+`GETRIEBE_ADMIN_USERNAME` defaults to `admin`. Changing demo settings
+does not reset existing accounts. The demo is a local loopback setup.
+
+## Manage access
+
+Create or update users through `/api/v1/users`. Use
+`PUT /api/v1/users/{userId}/roles` with the complete role list to replace
+memberships. Keep role keys stable and update display names separately.
+References held by users or retained workflow history can prevent deletion.
+
+Grant `model_manage` to deploy and manage model versions and
+`process_start` to start instances. These permissions, the administrator
+flag, and the task's required role control distinct operations. Deactivation
+or a password reset invalidates the affected account's sessions. The
+[HTTP account contract](/specification/http-session/#password-and-account-changes)
+explains how patches replace permissions.
+
+## Investigate a process problem
+
+Open the administrator backoffice, or list open problems with
+`GET /api/v1/admin/problems`. Use the instance ID and model version to
+locate the affected process. Instance detail identifies current issues.
+Task history at `GET /api/v1/tasks/{taskId}/history` shows what actor
+claimed, completed or released a task and which attempt supplied an accepted
+result. Follow an opaque `nextCursor` with the same filters when there are
+more entries.
+
+For a service problem, inspect
+`GET /api/v1/service-tasks/{executionId}/attempts/{attemptId}`.
+Compare the frozen inputs, result or diagnostic with the external system.
+An unknown outcome may already have produced an external effect. Reconcile
+it before an administrator requests a fresh attempt at
+`POST /api/v1/service-tasks/{executionId}/attempts`. The retry response
+identifies the new attempt. A current running attempt or completed
+execution cannot be retried.
+
+See the [administrative problem contract](/specification/http-admin-problems/)
+for the visibility rules and the fields returned by the live list.

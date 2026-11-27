@@ -1,0 +1,105 @@
+---
+title: Call the server API
+description: Create a session, start a model version, and complete a User Task with the HTTP API.
+sidebar:
+  order: 3
+---
+
+Use the HTTP API when the Getriebe server should own the workflow, identities
+and durable state. Start the in-memory demo server from
+[Getting Started](/getting-started/). This walkthrough uses a POSIX shell,
+`curl`, and `jq`. Run each block in the same shell.
+
+## Establish both sessions
+
+The demo uses one requester and one reviewer. Each authenticated session has
+its own cookie and CSRF token. Login rotates both, so fetch a token using the
+new cookie before sending a write.
+
+```sh
+api=http://127.0.0.1:3000/api/v1
+session_dir=$(mktemp -d)
+
+sign_in() {
+  jar=$1
+  account=$2
+  initial=$(curl -fsS -c "$jar" "$api/session/csrf" | jq -er '.csrfToken')
+  curl -fsS -b "$jar" -c "$jar" -H "X-CSRF-Token: $initial" \
+    -H 'Content-Type: application/json' \
+    -d "$(jq -nc --arg u "$account" '{username: $u, password: $u}')" \
+    "$api/login" >/dev/null
+  curl -fsS -b "$jar" "$api/session/csrf" | jq -er '.csrfToken'
+}
+
+requester="$session_dir/requester.cookies"
+reviewer="$session_dir/reviewer.cookies"
+requester_token=$(sign_in "$requester" requester)
+reviewer_token=$(sign_in "$reviewer" reviewer)
+```
+
+In a same-origin browser, the user agent manages the session cookie. Send
+the CSRF token in `X-CSRF-Token` on writes, and discard it whenever the session
+changes. For a Node.js client, use a separate cookie jar per session as
+above. See the [HTTP session contract](/specification/http-session/) for
+expiry, revocation and cookie details.
+
+## Start the order approval
+
+Find the deployed model by its BPMN process ID and pick its default startable
+version. This example binds the new instance to that version explicitly.
+
+```sh
+account_id=$(curl -fsS -b "$requester" "$api/profile" | jq -er '.user.id')
+order_model=$(curl -fsS -b "$requester" "$api/models" |
+  jq -ce '.items[] | select(.bpmnIdentity.processId == "orderApproval")')
+model_id=$(printf '%s' "$order_model" | jq -er '.id')
+version_id=$(printf '%s' "$order_model" | jq -er '.defaultVersionId')
+
+instance_id=$(curl -fsS -b "$requester" -H "X-CSRF-Token: $requester_token" \
+  -H 'Content-Type: application/json' \
+  -d "$(jq -nc --arg v "$version_id" --arg id "$account_id" \
+    '{versionId: $v, data: {amount: "125.50", requesterId: $id}}')" \
+  "$api/models/$model_id/instances" | jq -er '.id')
+```
+
+The server returns 201 and the instance ID. Use a string for the exact
+decimal amount. An instance keeps the model version selected at start.
+
+## Claim and complete the review
+
+Filter the reviewer's worklist by the new instance. Claim the offered task
+and read its current attempt before submitting the result.
+
+```sh
+task_id=$(curl -fsS -b "$reviewer" "$api/worklist?instanceId=$instance_id" |
+  jq -er '.items[] | select(.bpmnElementId == "reviewOrder") | .id')
+curl -fsS -b "$reviewer" -H "X-CSRF-Token: $reviewer_token" \
+  -X POST "$api/tasks/$task_id/claim" >/dev/null
+attempt_id=$(curl -fsS -b "$reviewer" "$api/tasks/$task_id" |
+  jq -er '.currentAttempt.id')
+curl -fsS -b "$reviewer" -H "X-CSRF-Token: $reviewer_token" \
+  -H 'Content-Type: application/json' \
+  -d "$(jq -nc --arg id "$attempt_id" '{attemptId: $id, result: {approved: true}}')" \
+  "$api/tasks/$task_id/complete" >/dev/null
+
+curl -fsS -b "$requester" "$api/instances/$instance_id" |
+  jq -e '{status, approved: .data.approved} |
+    select(.status == "completed" and .approved == true)'
+```
+
+The output shows `completed` and `true`. A claim and a completion are separate
+requests. If the task reports a data conflict, retain the original attempt ID
+for history, open a fresh attempt and show its current inputs before asking
+for a new decision. The [worklist contract](/specification/http-task-assignment/)
+describes role-based offers, personal assignment and authorization.
+
+## Sign out
+
+```sh
+curl -fsS -b "$requester" -H "X-CSRF-Token: $requester_token" -X POST "$api/logout"
+curl -fsS -b "$reviewer" -H "X-CSRF-Token: $reviewer_token" -X POST "$api/logout"
+rm -f "$requester" "$reviewer"
+rmdir "$session_dir"
+```
+
+For the next step, see how to [validate a model and manage its versions](/guides/modeling/).
