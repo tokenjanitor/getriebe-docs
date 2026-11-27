@@ -226,6 +226,8 @@ server-authenticated actor and check current authorization. Password changes,
 resets and deactivation invalidate existing sessions of the affected user.
 Administrative actions preserve at least one active administrator. Modeling
 permission, administration and operational process access are distinct.
+The [HTTP session binding](http-session.md) defines cookie, token and
+client behavior for the standard HTTP server.
 
 ### API-004 — Capability report
 

@@ -6,6 +6,8 @@ conformance, production suitability, or compatibility between study revisions.
 
 - [MVP specification](specification/mvp.md) defines the currently agreed
   workflow and server contracts.
+- [HTTP session binding](specification/http-session.md) defines login, session and
+  CSRF handling for clients.
 - [MVP capability profile](specification/capabilities.md) relates those
   contracts to configurable capabilities and implementation status.
 - [Verification and evidence](specification/evidence.md) states what has been
