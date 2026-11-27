@@ -40,14 +40,20 @@ that revision. The TypeScript repository currently has no public release URL.
 This pinned revision predates personal assignment and its transition-problem
 handling. The new rules are not covered by the pinned evidence below.
 
-For personal assignment, implementation revision `8006d71` was checked on
-SQLite with Node 26.13.1 and pnpm 12.23.0 using `pnpm check`: 95 tests passed
-and 8 PostgreSQL-dependent tests were skipped. The tested cases include
+For personal assignment, implementation revision `c89f3ac` was checked with
+Node 26.13.1, pnpm 12.23.0 and PostgreSQL 18.7 using `pnpm check`: all 106 tests
+passed on SQLite and an isolated local PostgreSQL instance. The tested cases include
 direct and role-constrained assignment, authorization, a parallel update to the
 source field, preserved assignment on account or role changes, transition
-problem deduplication and SQLite restart, and a service outcome requiring
-operator attention. These checks do not establish PostgreSQL behavior or
-cover all concurrency and failure scenarios.
+problem deduplication and SQLite restart, a failed personal-assignment transition
+on PostgreSQL, competing personal completions on PostgreSQL, and a service
+outcome requiring operator attention. These checks do not cover all concurrency
+and failure scenarios. To reproduce all PostgreSQL checks, provide separate
+disposable databases via the `GETRIEBE_TEST_POSTGRES_URL`,
+`GETRIEBE_TEST_TASK_DATA_POSTGRES_URL`,
+`GETRIEBE_TEST_PROCESS_START_POSTGRES_URL`,
+`GETRIEBE_TEST_PERSONAL_ASSIGNMENT_POSTGRES_URL` and
+`GETRIEBE_TEST_PERSONAL_RACE_POSTGRES_URL` environment variables.
 
 | Contract targets | Evidence and scope |
 | --- | --- |
