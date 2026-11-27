@@ -194,7 +194,9 @@ resources, users and process data within a shared transaction where they must
 agree. Successful task completion makes the accepted result, completion and
 workflow progression effective together with its success audit. Claims and
 releases commit together with their corresponding audit. Success is returned
-only after confirmed commit. An unknown commit outcome is reported as such.
+only after confirmed commit. The server reports an unknown commit outcome
+as HTTP `503 commit-unknown` without automatically retrying the mutation.
+A subsequent read can show either the committed state or the original state.
 
 ### STORE-002 — Adapter capability
 

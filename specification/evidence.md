@@ -66,12 +66,52 @@ disposable databases via the `GETRIEBE_TEST_POSTGRES_URL`,
 | [API-001 to API-004](mvp.md#server) | The tests in `apps/server/test` cover model history, validation, version-bound start, visibility, auth and capability handling for the tested routes. The [HTTP session contract](http-session.md) specifies browser integration. The full demo and conformance across all clients remain separate work. |
 | [CHECK-001 and CHECK-002](mvp.md#model-checking) | [Bounded behavior checker evidence](#check-001-and-check-002-evidence). A proven property is relative to closed reachable-state exploration and the stated abstraction. |
 
+## Service dispatch evidence
+
+Verified on TypeScript revision `9edb2ddfd18d6db10dcdd34b50af2bb4313d5616`.
+
+For [WF-008](mvp.md#wf-008--service-work) and [STORE-003](mvp.md#store-003--orderly-restart),
+`apps/server/verification/dispatch.qnt` models one task, up to two attempts
+and one orderly restart. The Lean proof checks `onlyCurrentResult` in every
+reachable state of that model. Acceptance and workflow progression are one
+model step. External effects and database behavior are outside that model.
+Run `pnpm --filter @getriebe/server verify:dispatch` with Quint 0.35.0, using
+its pinned Lean and Veil dependencies and the default proof audit (standard
+Lean axioms).
+
+The shared test `a late result cannot advance the workflow while its
+replacement is running` in `apps/server-test/support/service-dispatch.ts`
+follows one model trace over HTTP against Fastify, NestJS and Effect, each
+on SQLite and PostgreSQL. It checks that the original attempt remains
+unknown and only the retry's result is persisted and advances the workflow.
+A controllable handler sets the order of the two returns.
+
+## Unknown commit outcome evidence
+
+The shared [STORE-001](mvp.md#store-001--atomic-changes) integration test in
+`apps/server-test/support/commit-outcome.ts` runs an actual User Task
+completion over HTTP against Fastify, NestJS and Effect with PostgreSQL.
+A TCP relay cuts the database connection either before forwarding `COMMIT`
+or after PostgreSQL acknowledges it and before the application receives
+the acknowledgement. Both cases return `503 commit-unknown` after one
+completion attempt. The subsequent API reads show either the entire old
+state or the completed task and attempt, result, workflow progress and one
+success audit event.
+
+The six cases passed on TypeScript revision `9edb2ddfd18d6db10dcdd34b50af2bb4313d5616`
+with Node 26.13.1 and PostgreSQL 18.7. After building
+the TypeScript workspace, point `GETRIEBE_TEST_POSTGRES_URL` at a disposable
+loopback database and run
+`pnpm exec vitest run -t 'lost PostgreSQL commit response'`.
+These tests exercise the driver and the transaction boundary on a local
+plaintext connection with controlled interruption points.
+
 ## NET-001 evidence
 
 | Kind | Target and result | Reproduce |
 | --- | --- | --- |
 | Implementation check | `packages/petri/src/token-allocation.ts` and its `planTokenAllocation` contract check the bounded counter used by `PetriNet.fire`. Dafny reported two verified items and no errors. The precondition covers a validated nonnegative counter and output count. The proof concerns the helper under LemmaScript's translation, separate from token placement or the rest of the runtime. | `pnpm --filter @getriebe/petri verify:lemma` with Dafny 4.11.0. The driver pins LemmaScript 0.6.12. |
-| Model analysis and model-to-implementation check | `packages/petri/verification/firing.qnt` models one fixed weighted net. Quint found no violations of three invariants in 500 sampled traces of 12 attempts. `check-firing.ts` replays 1,200 attempts from 100 of those traces against the TypeScript package and checks each marking and outcome. Sampling limits the claim to the explored cases. | `pnpm --filter @getriebe/petri verify:firing` with Quint 0.34.0 and the Rust simulator. The driver sets the seed. |
+| Model analysis and model-to-implementation check | `packages/petri/verification/firing.qnt` models one fixed weighted net. Quint found no violations of three invariants in 500 sampled traces of 12 attempts. `check-firing.ts` replays 1,200 attempts from 100 of those traces against the TypeScript package and checks each marking and outcome. Sampling limits the claim to the explored cases. | `pnpm --filter @getriebe/petri verify:firing` with Quint 0.34.0 and the Rust simulator. The driver sets the seed. The current driver pins 0.35.0; a repeat at that version produced the same simulation and replay counts. |
 | Model analysis | `packages/petri/verification/veil/Firing.lean` models firing, sink draining and rejection with explicit issued and retired ID history. Veil found no violation in 99 reachable states over `Fin 4` and checked seven inductive properties with SMT trust disabled and Lean reconstruction enabled. The inference assumes the model's fresh-ID guard. | Build the pinned [Veil revision](https://github.com/verse-lab/veil/tree/b1128cc5e0df337443b268e3c78dd2aaabf2706e) with Lean 4.35.0. Set `VEIL_CHECKOUT` and run `pnpm --filter @getriebe/petri verify:veil`. |
 | Model-to-implementation check | `packages/petri/verification/check-veil.ts` builds symbolic queries from two actual TypeScript firing, drain and rejection traces. Veil accepts both projections. Token names can be renamed independently at each observation; the check compares the observed set partitions and action sequence. | Same Veil command. Native cvc5 library options are in `packages/petri/README.md`. |
 
