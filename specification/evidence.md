@@ -43,6 +43,15 @@ an isolated PostgreSQL 18.7 database. This includes the shared HTTP contract
 suite against the built Effect server. The server dispatch model and its
 `verify:dispatch` script live in the maintained server package.
 
+On TypeScript revision `0ed8fb52f7dcec4a6218cd88bfdc416bf0cab5ff`,
+the local `verify:firing`, `verify:lemma`, `verify:veil`, and
+`verify:dispatch` scripts reproduced their results. Quint 0.35.0 sampled
+500 traces of the fixed firing model, and the TypeScript driver replayed
+1,200 attempts. Dafny 4.11.0 verified two items. Veil at the pinned
+revision explored 99 states and accepted both projected TypeScript
+traces. Lean checked `onlyCurrentResult` under the default proof audit.
+The individual records below describe the bounds and assumptions.
+
 ## Historical TypeScript evidence revision
 
 The recorded implementation revision is `c5fde08cc3f6cc6a6ab2175bbe6f601090db1317`

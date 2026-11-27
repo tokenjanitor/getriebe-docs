@@ -1,14 +1,63 @@
 ---
 title: Verification
-description: Find the checks behind Getriebe’s workflow and implementation claims.
+description: Find the properties Getriebe checks, the evidence supporting them, and the limits of each result.
+sidebar:
+  order: 1
 ---
 
-Getriebe checks properties at different levels. A model analysis can establish
-a property of a stated abstraction. An implementation proof applies to the
-code and assumptions it names. A test captures the behaviour exercised by its
-fixtures. The scope of each result determines what it can establish.
+Getriebe uses several kinds of evidence. Start with the property you need
+and the artifact it applies to. The
+[specification](/specification/) defines observable contracts. The
+[evidence index](/specification/evidence/) records specific results,
+configurations, versions, assumptions, and open questions.
 
-Start with the [evidence index](/specification/evidence/) for the checks,
-assumptions, limits, and reproduction commands. The
-[MVP specification](/specification/mvp/) identifies the contracts those checks
-address.
+## What model validation tells you
+
+The deployment report separates structure and behaviour. Structure checks
+for supported elements and arrangements, such as the matching gateway
+pairs in the [blocked join example](/concepts/patterns/#blocked-join).
+Behaviour checks explore a control-flow model and report outcomes per
+property.
+
+- **Established.** The analysis established the named property within
+  its abstraction and stated assumptions.
+- **Concrete counterexample.** The analysis found a trace that demonstrates a
+  required property's violation. Inspect the trace and the element or
+  marking where progress fails. A demonstrated required violation blocks
+  deployment.
+- **Undecided or unchecked.** The checker did not establish the property
+  or demonstrate a concrete violation. Bounds, an omitted check, or a
+  potentially spurious abstract trace can leave an open question. The
+  default profile reports these cases as warnings.
+
+The TypeScript checker tracks token counts on sequence flows and assumes
+activities can complete. It distinguishes literal branch rules from
+data-dependent choices. Default budgets are 1,000 states, 10,000 attempts and
+64 live tokens per marking. Only a closed exploration under the model's
+assumptions supports a positive claim about that explored abstraction.
+See the [model-checking contract](/specification/mvp/#model-checking)
+and its [evidence record](/specification/evidence/#check-001-and-check-002-evidence).
+
+## Read an evidence claim
+
+| Kind | Example | Scope |
+| --- | --- | --- |
+| Model analysis | The Lean dispatch proof checks whether only the current attempt can advance the model. | One Service Task, up to two attempts and one orderly restart. Acceptance and progress form a single model step. |
+| Implementation check | LemmaScript and Dafny check the token allocation helper in the TypeScript source. | The counter result under validated integer inputs and the verifier's translation. |
+| Model-to-implementation check | The firing driver replays sampled Quint traces against the TypeScript Petri library. | The fixed net and replayed traces. |
+| Test | The real HTTP suite checks session flows, workflow progress, and persistence on selected SQLite and PostgreSQL cases. | The exercised configurations and observations at the pinned revision. |
+
+The [Petri firing evidence](/specification/evidence/#net-001-evidence) also
+records finite Veil exploration, checked model invariants, and two projected
+TypeScript traces. The [service dispatch evidence](/specification/evidence/#service-dispatch-evidence)
+pairs the proof with a separate late-result HTTP test. The
+[unknown commit evidence](/specification/evidence/#unknown-commit-outcome-evidence)
+covers controlled PostgreSQL interruption cases at specific points around
+commit.
+
+Time bounds, worker behaviour, external side effects, and crash recovery
+need their own evidence whenever they matter. A model result about
+[workflow soundness](/concepts/petri-nets/#workflow-nets-and-soundness)
+concerns the named model and property.
+
+[Run the available checks locally](/verification/run-locally/).

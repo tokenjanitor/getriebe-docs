@@ -72,3 +72,10 @@ node scripts/generate-reference.ts "$ENGINE_SOURCE" "$UI_SOURCE" --check
 Use paths to the built, clean source checkouts for `ENGINE_SOURCE` and
 `UI_SOURCE`. When those source revisions change, update the pin, regenerate
 the output and review the resulting reference changes with the implementation.
+
+Check that the Verification page lists commands available at the pinned
+engine revision with:
+
+```sh
+node scripts/check-verification.ts "$ENGINE_SOURCE"
+```

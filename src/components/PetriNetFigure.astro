@@ -1,0 +1,53 @@
+---
+interface Props { marked: 'i' | 'p' | 'o'; caption: string }
+const { marked, caption } = Astro.props;
+const places = [{ id: 'i', x: 34 }, { id: 'p', x: 182 }, { id: 'o', x: 330 }] as const;
+const transitions = [{ label: 'Review', x: 108 }, { label: 'Register', x: 256 }];
+const arrow = 'petri-' + marked + '-arrow';
+---
+
+<figure>
+  <svg viewBox="0 0 364 100" role="img" aria-label={caption}>
+    <defs>
+      <marker id={arrow} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+        <path class="arrow" d="M0 0L7 3.5L0 7Z" />
+      </marker>
+    </defs>
+    {['M50 45H100', 'M115 45H165', 'M198 45H248', 'M263 45H313'].map((path) => (
+      <path class="arc" d={path} marker-end={`url(#${arrow})`} />
+    ))}
+    {places.map(({ id, x }) => (
+      <>
+        <circle class="shape" cx={x} cy="45" r="16" />
+        {marked === id && <circle class="token" cx={x} cy="45" r="6" />}
+        <text {x} y="77">{id}</text>
+      </>
+    ))}
+    {transitions.map(({ label, x }) => (
+      <>
+        <rect class="shape" x={x - 6} y="27" width="12" height="36" />
+        <text {x} y="18">{label}</text>
+      </>
+    ))}
+  </svg>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  figure {
+    max-width: 32rem;
+    margin-inline: 0;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.6rem;
+    background: var(--sl-color-bg-sidebar);
+  }
+  svg { display: block; width: 100%; }
+  text { fill: var(--sl-color-white); font-family: var(--sl-font); font-size: 14px; text-anchor: middle; }
+  .arc, .shape { stroke: var(--sl-color-gray-2); stroke-width: 1.5; }
+  .arc { fill: none; }
+  .shape { fill: var(--sl-color-bg); }
+  .arrow { fill: var(--sl-color-gray-2); }
+  .token { fill: var(--sl-color-accent-high); }
+  figcaption { padding-block: 0.35rem; color: var(--sl-color-gray-2); font-size: 0.92rem; }
+</style>

@@ -1,0 +1,8 @@
+export const verificationChecks = [
+  { directory: '.', script: 'check', label: 'Workspace checks', evidence: 'current-typescript-server' },
+  { directory: '.', script: 'test:postgres', label: 'Tests with PostgreSQL', evidence: 'unknown-commit-outcome-evidence' },
+  { directory: 'packages/petri', package: '@getriebe/petri', script: 'verify:firing', label: 'Quint firing and replay', evidence: 'net-001-evidence' },
+  { directory: 'packages/petri', package: '@getriebe/petri', script: 'verify:lemma', label: 'LemmaScript code check', evidence: 'net-001-evidence' },
+  { directory: 'packages/petri', package: '@getriebe/petri', script: 'verify:veil', label: 'Veil firing model and traces', evidence: 'net-001-evidence' },
+  { directory: 'apps/server', package: '@getriebe/server', script: 'verify:dispatch', label: 'Quint and Lean dispatch proof', evidence: 'service-dispatch-evidence' },
+] as const;

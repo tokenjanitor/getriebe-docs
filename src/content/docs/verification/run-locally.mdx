@@ -1,0 +1,60 @@
+---
+title: Run the verification checks
+description: Reproduce Getriebe tests and formal checks using the pinned tools and source.
+sidebar:
+  order: 2
+---
+
+import { verificationChecks } from '../../../lib/verification-checks.ts';
+
+Use the Getriebe TypeScript source distribution and the
+[documented source revision](/reference/). Install Node.js 26.13.1
+and pnpm 12.23.0. From the installed workspace, run:
+
+```sh
+pnpm install --frozen-lockfile
+```
+
+<table>
+  <thead><tr><th>Check</th><th>Command</th></tr></thead>
+  <tbody>
+    {verificationChecks.map((check) => (
+      <tr>
+        <td><a href={'/specification/evidence/#' + check.evidence}>{check.label}</a></td>
+        <td><code>{'pnpm ' + ('package' in check ? '--filter ' + check.package + ' ' : '') + check.script}</code></td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+## Workspace checks and database tests
+
+`pnpm check` runs lint, the build and strict TypeScript checks, and the
+active test suite. The default server and store tests use SQLite.
+To run the PostgreSQL cases, set `GETRIEBE_TEST_POSTGRES_URL` to a disposable
+database and run `pnpm test:postgres`. The fixtures create isolated schemas.
+Use a loopback database for the unknown-commit cases and give the test role
+permission to terminate its own sessions.
+
+## Formal toolchains
+
+- **Quint firing and replay.** Put [Quint 0.35.0](https://github.com/quint-co/quint/releases/tag/v0.35.0)
+  on `PATH`. The package driver uses the Rust simulator and a fixed seed.
+  It samples traces of the fixed Petri net and replays selected traces
+  against the TypeScript implementation.
+- **LemmaScript code check.** Put Dafny 4.11.0 on `PATH`. The driver
+  uses LemmaScript 0.6.12 and checks a temporary copy of the runtime
+  token-allocation helper.
+- **Veil firing model and traces.** Build Veil at
+  [revision `b1128cc5`](https://github.com/verse-lab/veil/tree/b1128cc5e0df337443b268e3c78dd2aaabf2706e)
+  using its lockfile and Lean 4.35.0. Run `lake build Veil` in that checkout.
+  Set `VEIL_CHECKOUT` to its path when running the package check.
+  The driver can also use `VEIL_CVC5_LIBRARY` to locate the solver library.
+- **Quint and Lean dispatch proof.** Use Quint 0.35.0. The Veil backend
+  prepares its pinned Lean and Veil dependencies on first use. The package
+  command verifies the `onlyCurrentResult` invariant with the supplied proof
+  under the default axiom audit. The audit admits Lean’s standard axioms.
+
+Read the checks' outputs together with the linked evidence records.
+If a required check times out or returns an unknown result, keep that
+outcome with the source revision and tool version.
