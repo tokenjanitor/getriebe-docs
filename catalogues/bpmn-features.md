@@ -1,0 +1,143 @@
+# Getriebe BPMN Feature Catalogue
+
+> Draft. This catalogue is being developed as part of the experimental Getriebe study. An entry does not by itself claim that any implementation supports the feature or conforms to the whole BPMN standard.
+
+This document is a curated index of BPMN concepts relevant to Getriebe. The reference standard is [Business Process Model and Notation (BPMN), version 2.0.2](https://www.omg.org/spec/BPMN/2.0.2/PDF). Each developed entry should identify the relevant version and specific standard references, its Getriebe contract and any applicable restrictions, deviations or extensions.
+
+## Concept families
+
+### Start and end events
+
+Model and execution concepts for starting a process and ending flows, including distinctions between the supported event types.
+
+### Sequence flow
+
+Connections that describe control flow between BPMN flow elements.
+
+### Exclusive and parallel gateways
+
+Decision, merge, parallel branching and synchronization concepts, including the ordering and join semantics specified for the supported cases.
+
+### User and service tasks
+
+Activities representing human work and service work, respectively, subject to the execution contracts defined by Getriebe.
+
+### Resources and potential owners
+
+Resources and potential-owner references used to express who may perform supported human work.
+
+### Loops
+
+Activity loop characteristics and cycles expressed by sequence flows; these are distinct modeling forms.
+
+## Relationship to patterns and implementation status
+
+The [capability profile](../specification/capabilities.md) records
+implementation status. The [MVP specification](../specification/mvp.md)
+defines the observable contracts. Section and table references below refer
+to the BPMN 2.0.2 standard linked above.
+
+## BPMN-001 — None Start Event
+
+Exactly one explicit None Start Event starts an executable process. See
+§10.5.2 and Table 10.84, and
+[WF-002](../specification/mvp.md#wf-002--structured-model).
+
+## BPMN-002 — None End Event
+
+A None End Event completes its incoming path. Multiple ends can preserve
+different outcomes and a parallel path can continue after another reaches an
+end. The profile requires one incoming Sequence Flow per end and excludes
+other End Event types, including Terminate. See §10.5.3 and Table 10.88, and
+[WF-006](../specification/mvp.md#wf-006--completion).
+
+## BPMN-003 — Sequence Flow
+
+The profile restricts activities to at most one input and one output and
+rejects duplicate edges between the same endpoints. The supported conditional
+routing evaluates Sequence Flow conditions at exclusive splits. See §8.4.13
+and Table 8.51, and [PAT-001](workflow-patterns.md#pat-001--sequence).
+
+## BPMN-004 — Exclusive Gateway
+
+The profile supports separate XOR split and join gateways. A split evaluates
+non-default conditions in order and uses the first match. The default is
+considered only when none matches. See §10.6.2 and §13.4.2, Table 13.2, and
+[WF-003](../specification/mvp.md#wf-003--exclusive-routing).
+
+For Getriebe XML interoperability, a present `outgoing` list must list all
+outgoing flow references consistently. When two or more conditional
+non-default outputs exist, their relative order in the references must agree
+with the relative order of the referenced `sequenceFlow` definitions. Ignore
+the default when comparing the orders. With no `outgoing` list, the definition
+order supplies the order. This is a Getriebe compatibility rule for XML
+exchange. An inconsistent order is diagnosed at deployment.
+
+## BPMN-005 — Parallel Gateway
+
+The profile supports separate AND split and join gateways. Each branch runs
+after a split and the join waits for one token on each incoming branch.
+Parallel branches can also end individually within the structured profile.
+See §10.6.4 and §13.4.1, Table 13.1, and
+[WF-004](../specification/mvp.md#wf-004--parallel-routing).
+
+## BPMN-006 — User Task
+
+An eligible owner claims a task and provides a result. The profile uses one
+role referenced by a Potential Owner. See §10.3.3, Human Interactions, and
+[WF-007](../specification/mvp.md#wf-007--human-work).
+
+## BPMN-007 — Service Task
+
+BPMN 2.0.2 describes the Service Task and optional Operation reference in
+§10.3.3, Table 10.8. The Getriebe profile uses its own handler binding to
+select a registered typed handler. This binding is a Getriebe extension.
+Standard Operation invocation and BPMN fault handling are outside this
+binding profile. See [WF-008](../specification/mvp.md#wf-008--service-work).
+
+## BPMN-008 — Resource and Potential Owner
+
+A User Task refers to exactly one model-local Resource through Potential
+Owner. In the standard server composition the Resource ID identifies the
+stable role key by convention. This resolution is a Getriebe server
+convention. External Resource references, several potential owners,
+direct assignment to individual users and complex resource expressions are
+outside the profile. See §8.4.12 and §10.3.3, Human Interactions, and
+[RES-002](../specification/mvp.md#res-002--role-changes-and-references).
+
+## BPMN-009 — Standard Loop Characteristics
+
+The profile supports Standard Loop Characteristics on User and Service
+Tasks, with before/after condition checks and an optional iteration maximum.
+A structured Sequence Flow cycle with exclusive routing is a distinct
+modeling form. Multi-instance activities are outside the profile.
+See §10.3.8 and Table 10.28, and
+[WF-005](../specification/mvp.md#wf-005--iteration).
+
+## BPMN-010 — Data association and expression
+
+Task inputs and outputs use explicit BPMN Data Associations within a limited
+typed data contract. A direct field assignment can work without an
+expression. The Getriebe expression dialect has its own language identifier.
+The profile rejects unsupported expression languages and never reinterprets an
+expression declared or defaulted to XPath as a Getriebe expression.
+See §8.4.6 and §10.4, including Table 10.63, and
+[DATA-001](../specification/mvp.md#data-001--scalar-values) and
+[DATA-003](../specification/mvp.md#data-003--expressions).
+
+## BPMN-011 — XML interchange and diagram
+
+A deployment contains one BPMN Definitions document and exactly one
+executable process. The server retains the submitted BPMN XML, including
+diagram information when present. Diagram information is optional for
+execution. The server diagnoses unsupported executable semantics. See
+§8.2.1 and Chapter 12, and
+[API-001](../specification/mvp.md#api-001--deployment-and-versions).
+
+## Scope boundaries
+
+The MVP also excludes timer and message triggers, intermediate and boundary
+events, inclusive gateways, and unsupported activity types, including
+subprocess and call activity execution. These are limits of this profile.
+Use the [workflow pattern catalogue](workflow-patterns.md) for relationships
+between BPMN modeling constructs and reusable workflow concepts.

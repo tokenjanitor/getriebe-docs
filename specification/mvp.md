@@ -1,0 +1,257 @@
+# Getriebe MVP specification
+
+This is the shared contract for the experimental MVP profile. The capability
+profile determines which requirements apply to a composition. Its current
+implementation claims are recorded separately in the [capability profile](capabilities.md).
+The [evidence index](evidence.md) tracks verification independently of implementation status.
+
+Normative requirements use stable `AREA-NNN` IDs in headings. `NET`, `WF`,
+`DATA`, `RES`, `STORE`, `API` and `CHECK` identify domains, independent of
+packages. `PAT`, `BPMN` and `CAP` identify concepts and capabilities. Retain an
+ID when clarifying the same contract. When replacing or splitting a published
+requirement, leave a reference to the successor and retire the old ID. An
+unpublished contract may be reorganized before its first publication.
+
+## Petri net
+
+### NET-001 — Firing
+
+The net can be used independently of BPMN and workflow. A firing is enabled
+only when its inputs are present in the marking. Firing consumes the specified
+inputs and produces the specified outputs in a single state change. An
+attempt that cannot fire leaves the marking unchanged.
+
+## Workflow control
+
+### WF-001 — Embedded execution
+
+An application can execute the workflow through a workflow interface without a
+server or modeler and without inspecting tokens or Petri-net structures.
+
+### WF-002 — Structured model
+
+An executable process has one explicit None Start Event. Activities have at
+most one incoming and one outgoing Sequence Flow. A None End Event has
+exactly one incoming flow and no outgoing flow. Duplicate edges between the
+same source and target, and executable elements unreachable from the start,
+are outside this profile.
+
+Split and join roles are separate. Nested routing regions have matching join
+types and do not cross. An XOR alternative may end early. An AND split either
+has a matching join or every possible path on every parallel branch reaches a
+None End Event, including paths through nested choices. Direct edges to a
+matching join and one-input, one-output gateways are allowed.
+
+### WF-003 — Exclusive routing
+
+An XOR split evaluates non-default conditions in order and selects the first
+true condition. It uses a declared default only when no condition matches.
+With neither a match nor a default, it reports an execution error for the
+instance. An error while evaluating a condition is an error, even when a
+default exists. An XOR join continues each arriving alternative without
+waiting for others. See [BPMN-004](../catalogues/bpmn-features.md#bpmn-004--exclusive-gateway)
+for the order in BPMN XML.
+
+### WF-004 — Parallel routing
+
+An AND split activates every outgoing branch. An AND join is enabled when each
+incoming branch has a token. Firing consumes one from each input, preserves
+any excess tokens and produces one token on the outgoing flow.
+
+### WF-005 — Iteration
+
+A Standard Loop on a User Task or Service Task may test before or after an
+iteration and may set a maximum. A graph loop has one entry edge and one
+regular exit edge. Each complete traversal includes a User Task or Service
+Task, and the body has no End Event. A supported loop has no implicit
+model-side iteration limit.
+
+### WF-006 — Completion
+
+A None End Event finishes its incoming path and preserves the identity of the
+reached end. Other parallel paths continue. An instance can finish successfully
+once it has started and all relevant execution paths and open work have
+finished. An empty marking by itself does not establish completion, and a
+deadlock with remaining work is not a successful finish.
+
+### WF-007 — Human work
+
+Each activation of a User Task creates its own task identity once its required
+inputs can be fixed. The task identifies its process instance, modeled
+activity, eligible role, fixed inputs and expected result. A valid result can
+complete the task at most once. A later activation, including another loop
+iteration, creates a distinct task.
+
+### WF-008 — Service work
+
+A Service Task calls a registered typed handler with the frozen inputs of its
+attempt. A valid accepted result can advance the process. Handler failure,
+invalid output, a data conflict or an unknown external outcome cannot advance
+the process and must be visible. Each attempt has its own identity and at most
+one attempt is actively tracked for a task execution at a time.
+
+An administrator can explicitly initiate a retry with current inputs, knowing
+that a previous external call may have taken effect. External calls run
+outside the data-store transaction. The contract gives no general guarantee of
+exactly-once external effects, execution timeout, or external cancellation.
+A technical attempt failure does not by itself establish a BPMN Activity
+failure or BPMN Error event.
+
+## Process data
+
+### DATA-001 — Scalar values
+
+The MVP uses flat named fields declared with `xsd:string`, `xsd:boolean`,
+`xsd:long` or `xsd:decimal`. The model version determines field types. JSON
+carries strings and booleans as native values, and longs and decimals as
+strings interpreted in their declared type. Longs cover the full signed
+64-bit range. An absent field is unset. JSON null is rejected.
+See [XML Schema 1.1 Part 2: Datatypes](https://www.w3.org/TR/xmlschema11-2/).
+
+### DATA-002 — Numeric operations
+
+Addition, subtraction and multiplication are exact, with bounds and
+overflow checked. Long division requires an integral result. Decimal
+division must be exact or explicitly use a supported scale and rounding mode.
+Division by zero, unrepresentable results and values beyond documented limits
+are errors. Mixed numeric operations convert long to decimal exactly.
+Numeric equality compares values, including decimals with different amounts
+of trailing zeros. Text is never implicitly converted to a number.
+
+### DATA-003 — Expressions
+
+The supported expression dialect is pure, deterministic and declared with a
+versioned language identifier. Deployment checks syntax, types and supported
+references where possible. Runtime errors include an attempted read of an
+unset field. Boolean operations short-circuit. Decimal rounding is explicit.
+Missing required activity inputs prevent work from being offered or invoked
+until the inputs are available. The exact grammar and resource limits belong
+to the dialect specification.
+
+### DATA-004 — Attempt isolation
+
+A task attempt freezes its inputs and the versions of data sets relevant to
+its reads or writes. On completion those versions are checked again alongside
+task status and current authorization. A mismatch rejects the result and
+prevents progression. For User Tasks the task remains open and claimed, and
+the assignee may explicitly begin a new attempt with refreshed inputs. The
+history preserves the earlier inputs and the conflict and distinguishes them
+from a successful result.
+
+## Resources and audit
+
+### RES-001 — Offer and claim
+
+An open User Task is visible to users currently eligible through its role,
+including when another user has claimed it. At most one competing claim
+succeeds. Only the current eligible assignee can complete the task, including
+when that user is an administrator. The assignee or an administrator can
+release a task as allowed by the authorization contract.
+
+### RES-002 — Role changes and references
+
+Roles have stable, immutable keys selected at creation. Deployment resolves
+the modeled role to a server role. A role with no currently eligible user may
+receive tasks. Deactivation or removal of the assignee's required role
+releases affected assignments consistently and records the cause. A role
+referenced by a user, model version or task history cannot be deleted. A user
+referenced by process or task history can be deactivated but cannot be deleted.
+
+### RES-003 — Task history
+
+Task history records creation, claim, release and completion as applicable,
+with stable per-task sequence, server time, actor and cause. It preserves the
+historical names and stable identifiers needed to interpret events and
+successful results. Task and model-version role references retain their
+historical meaning. History is readable only within the relevant access
+scope. Application interfaces do not rewrite successful audit events.
+
+## Persistence
+
+### STORE-001 — Atomic changes
+
+The standard server composition applies changes that affect workflow,
+resources, users and process data within a shared transaction where they must
+agree. Successful task completion makes the accepted result, completion and
+workflow progression effective together with its success audit. Claims and
+releases commit together with their corresponding audit. Success is returned
+only after confirmed commit. An unknown commit outcome is reported as such.
+
+### STORE-002 — Adapter capability
+
+SQLite and PostgreSQL both meet the standard composition's minimum contract.
+The server uses SQLite by default. Unsupported combinations and unsafe
+schema versions fail during startup with a useful diagnosis. Isolation and
+durability claims are specific to the adapter and its configuration. The
+contract is checked against both databases for the supported configurations.
+
+### STORE-003 — Orderly restart
+
+An orderly shutdown stops accepting mutations and finishes or fails accepted
+operations. After restart, waiting User Tasks and accepted results remain
+available. A pending follow-on workflow step can continue. An external service
+attempt with an unsettled outcome is exposed as unknown. The minimum contract
+covers orderly restarts.
+
+## Server
+
+### API-001 — Deployment and versions
+
+Each deployment submits one BPMN XML document with exactly one executable
+process. The server identifies the model by its target namespace and process
+ID. Successful deployments are versioned, assign a distinct version ID and an
+increasing per-model version number, and retain the submitted XML, validation
+results and role bindings. Deployment failure leaves existing versions and
+instances unchanged.
+
+### API-002 — Start and visibility
+
+A start with an explicit version uses that admissible, non-archived version
+even when a newer one exists. When no version is specified, the newest
+startable version is selected. Archiving prevents new starts on that version
+and preserves existing instances and history. Instances always refer to the
+version that started them. Start data uses that version's schema.
+
+Instance access is limited to administrators, starters, participants who have
+performed a task action and users currently authorized through an open task.
+Historical participation grants visibility, while actions are subject to
+current authorization.
+
+### API-003 — Authentication and authorization
+
+The standard server supports username and password login, profile and logout.
+An initial administrator is created at first initialization. Credentials and
+roles changed afterwards survive restarts. Protected requests use a
+server-authenticated actor and check current authorization. Password changes,
+resets and deactivation invalidate existing sessions of the affected user.
+Administrative actions preserve at least one active administrator. Modeling
+permission, administration and operational process access are distinct.
+
+### API-004 — Capability report
+
+A structured report states the capabilities and limits effective in the
+configured runtime. Deployment checks that the concrete model and its required
+combination of capabilities can be supported. A capability version must not
+denote different observable semantics across implementations.
+
+## Model checking
+
+### CHECK-001 — Structure and behavior
+
+Structural checks and behavioral checks are reported separately. A model with
+an unsupported or unconfirmed structure cannot be deployed. A demonstrated
+concrete violation of a required behavior property also prevents deployment.
+An undecided or omitted behavior check is visible as a warning in the default
+profile. A potentially spurious counterexample does not demonstrate a concrete
+violation.
+
+### CHECK-002 — Property results
+
+Behavior checks report each property's outcome, including established,
+concrete counterexample, undecided or unchecked. Record the assumptions,
+abstraction, procedure, applicable bounds and checker version. A bounded
+search without a found counterexample establishes a property only when the
+method justifies that conclusion. Candidate properties include deadlock
+freedom, possibility of completion, clean completion, reachable activities
+and an XOR decision without a selected branch. Possibility of completion does
+not imply universal termination.
