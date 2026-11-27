@@ -31,3 +31,26 @@ service-task contract and may execute the handler again.
 Only the account identifier is used to resolve the target. It is not evidence
 of the caller's identity or authority. Protected requests obtain their actor
 from the server session and enforce authorization on the server.
+
+## Worklist HTTP representation
+
+`GET /api/v1/worklist` returns the tasks visible to the current session as an
+`items` array and, when another page is available, an opaque `nextCursor`.
+Clients can pass `limit` and `cursor`; the `roleKey` and `instanceId` filters
+must stay the same when following a cursor. The list is a live view, ordered
+by creation time with an identifier tie-breaker, rather than a snapshot.
+
+Each summary includes `id`, `instanceId`, `modelId`, `versionId`,
+`bpmnElementId`, `state`, `createdAt`, and an `actions` array. It includes
+`role` and `assignee` when present. The actions are the server's current
+view for the signed-in account, not an authorization grant: every command
+is authorized again when executed. A personal assignment has no claim or
+release action.
+
+`POST /api/v1/tasks/{taskId}/claim` and `/release` take no body, require the
+current session and CSRF token, and return an updated task representation.
+A concurrent state change can produce a 409 Problem Details response. The
+client should inform the user and reload current state rather than blindly
+retrying. Protected requests with an expired or missing session return 401;
+a forbidden action or invalid CSRF token can return 403. The
+[session binding](http-session.md) defines the origin and cookie requirements.
