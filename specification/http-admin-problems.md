@@ -34,3 +34,10 @@ is visible. An administrator may inspect the underlying service attempt using
 the existing authorized service-task endpoint. A service attempt with unknown
 outcome may have affected an external system and must not be retried
 automatically.
+
+## Administrative client
+
+A same-origin administrative client can use this endpoint with the session and
+CSRF rules in the session binding. Its problem list is a live view; refreshing
+the first page and requesting additional pages do not create a snapshot.
+Instance inspection uses the normal authorized instance endpoint.
