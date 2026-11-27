@@ -126,7 +126,7 @@ references where possible. Runtime errors include an attempted read of an
 unset field. Boolean operations short-circuit. Decimal rounding is explicit.
 Missing required activity inputs prevent work from being offered or invoked
 until the inputs are available. The exact grammar and resource limits belong
-to the dialect specification.
+to the [dialect specification](expression-dialect.md).
 
 ### DATA-004 — Attempt isolation
 
