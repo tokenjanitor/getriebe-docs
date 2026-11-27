@@ -83,8 +83,9 @@ See §10.6.4 and §13.4.1, Table 13.1, and
 
 ## BPMN-006 — User Task
 
-An eligible owner claims a task and provides a result. The profile uses one
-role referenced by a Potential Owner. See §10.3.3, Human Interactions, and
+An eligible owner claims a role-pool task and provides a result. A personal
+task is directly assigned to the selected account. The profile supports a
+modeled role, a selected person, or both. See §10.3.3, Human Interactions, and
 [WF-007](../specification/mvp.md#wf-007--human-work).
 
 ## BPMN-007 — Service Task
@@ -97,12 +98,25 @@ binding profile. See [WF-008](../specification/mvp.md#wf-008--service-work).
 
 ## BPMN-008 — Resource and Potential Owner
 
-A User Task refers to exactly one model-local Resource through Potential
-Owner. In the standard server composition the Resource ID identifies the
-stable role key by convention. This resolution is a Getriebe server
-convention. External Resource references, several potential owners,
-direct assignment to individual users and complex resource expressions are
-outside the profile. See §8.4.12 and §10.3.3, Human Interactions, and
+A User Task may refer to one model-local Resource through Potential Owner.
+In the standard server composition the Resource ID identifies the stable
+role key by convention. A User Task may also specify one Human Performer
+whose Resource Assignment Expression is a Formal Expression. The profile
+accepts a reference to one declared string process field; its value is the
+Getriebe account ID resolved when the task activates. It accepts both
+`formalExpression` and `expression` with `xsi:type="tFormalExpression"`.
+At least one of Potential Owner and Human Performer is required.
+
+**Getriebe profile rule:** the account-ID interpretation and the requirement
+that the selected person also hold the modeled Potential Owner role, when one
+is present, are Getriebe-specific semantics. They do not follow as universal
+authorization rules from BPMN and cannot be assumed in another engine. The
+profile rejects other resource expressions rather than silently ignoring them.
+Its explicit invalid-account error and transition handling are Getriebe
+runtime policy, rather than a general BPMN interoperability promise.
+External Resource references, several potential owners, external account
+identities and complex resource expressions are outside the profile. See
+§8.4.12 and §10.3.4, Human Interactions, and
 [RES-002](../specification/mvp.md#res-002--role-changes-and-references).
 
 ## BPMN-009 — Standard Loop Characteristics

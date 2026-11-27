@@ -37,6 +37,18 @@ in `getriebe-ts`. Paths and commands below are relative to that revision of the
 implementation repository. The evidence is reproducible from a local checkout of
 that revision. The TypeScript repository currently has no public release URL.
 
+This pinned revision predates personal assignment and its transition-problem
+handling. The new rules are not covered by the pinned evidence below.
+
+For personal assignment, implementation revision `8006d71` was checked on
+SQLite with Node 26.13.1 and pnpm 12.23.0 using `pnpm check`: 95 tests passed
+and 8 PostgreSQL-dependent tests were skipped. The tested cases include
+direct and role-constrained assignment, authorization, a parallel update to the
+source field, preserved assignment on account or role changes, transition
+problem deduplication and SQLite restart, and a service outcome requiring
+operator attention. These checks do not establish PostgreSQL behavior or
+cover all concurrency and failure scenarios.
+
 | Contract targets | Evidence and scope |
 | --- | --- |
 | [NET-001](mvp.md#net-001--firing) | [Implementation contract, model analyses and trace checks](#net-001-evidence). Unit tests separately exercise weighted arcs, explicit bindings, snapshots and allocation boundaries. |

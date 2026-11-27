@@ -62,20 +62,20 @@ Aalst, [Workflow resource patterns](https://www.vdaalst.com/publications/p250.pd
 ### PAT-007 — Role-based allocation
 
 A role determines which resources can take a task. Source pattern R-RBA.
-The profile uses a single modeled role per User Task, resolved on deployment.
+For a role-constrained User Task the profile uses one modeled role, resolved on deployment.
 See [BPMN-008](bpmn-features.md#bpmn-008--resource-and-potential-owner).
 
 ### PAT-008 — Shared offer
 
 The worklist can present a pending task to more than one eligible user.
 Source pattern R-DBOM. The profile presents the task to members of its
-required role. See [RES-001](../specification/mvp.md#res-001--offer-and-claim).
+required role. See [RES-001](../specification/mvp.md#res-001--assignment-and-eligibility).
 
 ### PAT-009 — Resource-initiated allocation
 
 An eligible user claims offered work. Source pattern R-RIA. Concurrent
 claims have at most one winner in the profile. See
-[RES-001](../specification/mvp.md#res-001--offer-and-claim).
+[RES-001](../specification/mvp.md#res-001--assignment-and-eligibility).
 
 ### PAT-010 — Version-checked task data
 

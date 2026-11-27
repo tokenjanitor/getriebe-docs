@@ -80,7 +80,7 @@ deadlock with remaining work is not a successful finish.
 
 Each activation of a User Task creates its own task identity once its required
 inputs can be fixed. The task identifies its process instance, modeled
-activity, eligible role, fixed inputs and expected result. A valid result can
+activity, eligibility constraints, fixed inputs and expected result. A valid result can
 complete the task at most once. A later activation, including another loop
 iteration, creates a distinct task.
 
@@ -142,20 +142,37 @@ from a successful result.
 
 ## Resources and audit
 
-### RES-001 — Offer and claim
+### RES-001 — Assignment and eligibility
 
-An open User Task is visible to users currently eligible through its role,
-including when another user has claimed it. At most one competing claim
-succeeds. Only the current eligible assignee can complete the task, including
-when that user is an administrator. The assignee or an administrator can
-release a task as allowed by the authorization contract.
+An open role-pool User Task is visible to users currently eligible through its
+role, including when another user has claimed it. At most one competing claim
+succeeds. The assignee or an administrator can release a role-pool task as
+allowed by the authorization contract.
+
+A User Task can instead be directly assigned to an individual account. The
+individual is selected for the process instance and need not be its starter.
+The recipient is resolved from the process data when the task is activated and
+remains fixed for that task. A later activation resolves its own recipient.
+An empty, missing or unknown account identifier fails visibly without partly
+applying the transition that would create the task. A known inactive account
+can be assigned; the task then waits until its account and any required role
+permit action.
+If the model also requires a role, the individual must currently have that
+role to complete the task. A personal assignment cannot be claimed, released
+or transferred in this profile. A role membership alone does not make another
+user eligible for a personally assigned task. Only the current eligible
+assignee can complete either kind of task, including when that user is an
+administrator.
 
 ### RES-002 — Role changes and references
 
 Roles have stable, immutable keys selected at creation. Deployment resolves
 the modeled role to a server role. A role with no currently eligible user may
 receive tasks. Deactivation or removal of the assignee's required role
-releases affected assignments consistently and records the cause. A role
+releases affected role-pool assignments consistently and records the cause.
+For a personal assignment, the assigned identity remains unchanged; the
+deactivated user, or user without a required role, cannot act. Restoring the
+account and required role permits action again without reassignment. A role
 referenced by a user, model version or task history cannot be deleted. A user
 referenced by process or task history can be deactivated but cannot be deleted.
 

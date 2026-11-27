@@ -12,12 +12,15 @@ revision. Restart protection applies to supported durable configurations.
 | CAP-001 Petri firing | [NET-001](mvp.md#net-001--firing) | Standalone net operation. |
 | CAP-002 Structured control flow | [WF-001 to WF-006](mvp.md#workflow-control), [BPMN-001 to BPMN-005 and BPMN-009](../catalogues/bpmn-features.md), [PAT-001 to PAT-006](../catalogues/workflow-patterns.md) | Separate XOR/AND split and join, restricted graph loops and task loops. |
 | CAP-003 Typed process data and expressions | [DATA-001 to DATA-003](mvp.md#process-data), [BPMN-010](../catalogues/bpmn-features.md#bpmn-010--data-association-and-expression) | Flat fields, four scalar types and the explicitly identified Getriebe dialect. |
-| CAP-004 Human work and role claims | [WF-007](mvp.md#wf-007--human-work), [RES-001 to RES-003](mvp.md#resources-and-audit), [BPMN-006 and BPMN-008](../catalogues/bpmn-features.md), [PAT-007 to PAT-009](../catalogues/workflow-patterns.md#pat-007--role-based-allocation) | One modeled role per task. |
+| CAP-004 Human work and role claims | [WF-007](mvp.md#wf-007--human-work), [RES-001 to RES-003](mvp.md#resources-and-audit), [BPMN-006 and BPMN-008](../catalogues/bpmn-features.md), [PAT-007 to PAT-009](../catalogues/workflow-patterns.md#pat-007--role-based-allocation) | A role pool or a personally assigned account; personal assignment may also require one role. |
 | CAP-005 Registered service handlers | [WF-008](mvp.md#wf-008--service-work), [BPMN-007](../catalogues/bpmn-features.md#bpmn-007--service-task) | Handler registration and Getriebe model binding. |
 | CAP-006 Transactional task results | [DATA-004](mvp.md#data-004--attempt-isolation), [STORE-001](mvp.md#store-001--atomic-changes), [PAT-010](../catalogues/workflow-patterns.md#pat-010--version-checked-task-data) | Scope is the shared transaction and relevant data set versions. |
 | CAP-007 Durable server operation | [STORE-002 and STORE-003](mvp.md#persistence) | SQLite and PostgreSQL. Orderly restart. |
 | CAP-008 Versioned deployment and process access | [API-001 to API-004](mvp.md#server), [BPMN-011](../catalogues/bpmn-features.md#bpmn-011--xml-interchange-and-diagram) | One executable process per document. |
 | CAP-009 Model checks | [CHECK-001 and CHECK-002](mvp.md#model-checking) | The result states the scope and limits of each property check. |
+
+The TypeScript server advertises `personal-assignment` separately from
+`user-task`; a model with a Human Performer requires both capabilities.
 
 ## Implementation status
 
