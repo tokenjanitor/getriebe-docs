@@ -32,7 +32,7 @@ govern concrete execution.
 
 | Implementation | Capability IDs | Revision and configuration | Status |
 | --- | --- | --- | --- |
-| TypeScript study | CAP-001 to CAP-009 | Local source revision `c5fde08cc3f6cc6a6ab2175bbe6f601090db1317`; standard SQLite and PostgreSQL configurations | Implemented for the recorded subset and tested combinations. See the [evidence index](evidence.md#typescript-evidence-revision) for scope, results and open properties. |
+| TypeScript study | CAP-001 to CAP-009 | Local source revision `c5fde08cc3f6cc6a6ab2175bbe6f601090db1317`; standard SQLite and PostgreSQL configurations | Implemented for the recorded subset and tested combinations. See the [evidence index](evidence.md#historical-typescript-evidence-revision) for scope, results and open properties. |
 
 See the [evidence index](evidence.md) for proof and test status. Delivery of a
 capability does not itself change the recorded coverage of any property.

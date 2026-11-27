@@ -1,0 +1,42 @@
+import { existsSync } from 'node:fs';
+import { unified } from '@astrojs/markdown-remark';
+import starlight from '@astrojs/starlight';
+import { defineConfig } from 'astro/config';
+import { remarkSpecifications } from './src/lib/remark-specifications.ts';
+import { sections } from './src/lib/sections.ts';
+
+const sidebar = sections
+  .filter(({ slug }) => existsSync(new URL('src/content/docs/' + slug, import.meta.url)))
+  .map(({ slug, label }) => ({
+    label,
+    items: slug === 'specification'
+      ? [
+          { autogenerate: { directory: 'specification' } },
+          { label: 'Catalogues', items: [{ autogenerate: { directory: 'catalogues' } }] },
+        ]
+      : [{ autogenerate: { directory: slug } }],
+  }));
+
+export default defineConfig({
+  output: 'static',
+  trailingSlash: 'always',
+  server: { host: '127.0.0.1', port: 4321 },
+  markdown: { processor: unified({ remarkPlugins: [remarkSpecifications] }) },
+  integrations: [
+    starlight({
+      title: 'Getriebe',
+      description: 'An experimental study of workflow execution and formal verification.',
+      favicon: '/favicon.svg',
+      customCss: [
+        '@fontsource-variable/inter',
+        '@fontsource-variable/bricolage-grotesque',
+        './src/styles/site.css',
+      ],
+      components: {
+        Hero: './src/components/HomeHero.astro',
+        PageTitle: './src/components/PageTitle.astro',
+      },
+      sidebar: [{ label: 'Documentation', slug: 'documentation' }, ...sidebar],
+    }),
+  ],
+});

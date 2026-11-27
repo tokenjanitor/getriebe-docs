@@ -27,3 +27,27 @@ The specifications are written so that different implementations can implement
 the same observable contract. An implementation can expose a smaller profile
 or a different, explicitly identified capability. Its release, configuration
 and evidence determine what it actually supports.
+
+## Documentation website
+
+Use the Node.js version in `.node-version` and the pnpm version pinned in
+`package.json`.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open <http://127.0.0.1:4321/>. Edit explanatory pages in `src/content/docs/`.
+The site reads `specification/` and `catalogues/` directly. Keep links between
+those files relative so they also work when you read the Markdown in Git.
+
+```sh
+pnpm check
+pnpm preview
+```
+
+`pnpm check` type-checks the site, builds it into `dist/`, and checks local
+links and fragments in the rendered HTML. External links are checked during
+editorial review. The production preview includes the Pagefind search index.
+Run `pnpm build` to produce the static files on their own.

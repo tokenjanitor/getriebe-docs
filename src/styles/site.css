@@ -1,0 +1,29 @@
+:root {
+  --sl-font: 'Inter Variable', sans-serif;
+  --getriebe-display: 'Bricolage Grotesque Variable', sans-serif;
+  --sl-color-accent-low: #183d4d;
+  --sl-color-accent: #65d9c7;
+  --sl-color-accent-high: #b3f4e8;
+  --sl-color-bg: #101e2d;
+  --sl-color-bg-nav: #16273a;
+  --sl-color-bg-sidebar: #142337;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #d4f4ee;
+  --sl-color-accent: #166c68;
+  --sl-color-accent-high: #124e51;
+  --sl-color-bg: #f6fafc;
+  --sl-color-bg-nav: #f6fafc;
+  --sl-color-bg-sidebar: #edf4f8;
+}
+
+.site-title, .content-panel h1 {
+  font-family: var(--getriebe-display);
+  letter-spacing: -0.033em;
+}
+
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 2px solid var(--sl-color-accent-high);
+  outline-offset: 3px;
+}

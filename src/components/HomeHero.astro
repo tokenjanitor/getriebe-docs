@@ -1,0 +1,195 @@
+---
+import { getCollection } from 'astro:content';
+import Default from '@astrojs/starlight/components/Hero.astro';
+
+const { entry } = Astro.locals.starlightRoute;
+const pages = new Set((await getCollection('docs', ({ data }) => !data.draft)).map(({ id }) => id));
+const paths = [
+  { id: 'getting-started', title: 'Try Getriebe', detail: 'Run a prepared process from start to finish.' },
+  { id: 'tutorials/model-a-process', title: 'Model a process', detail: 'Build and run a BPMN model as it grows in complexity.' },
+  { id: 'guides/integration', title: 'Integrate Getriebe', detail: 'Choose the TypeScript engine library or the server API.' },
+  { id: 'verification', title: 'Explore verification', detail: 'See what the checks establish and where their evidence ends.' },
+  { id: 'specification', title: 'Read the specification', detail: 'Look up contracts, capabilities, and the BPMN and workflow pattern catalogues.' },
+].filter(({ id }) => pages.has(id));
+---
+
+{entry.id !== '' ? <Default /> : (
+  <div class="getriebe-home">
+    <section class="intro" aria-labelledby="_top">
+      <div class="intro-copy">
+        <h1 id="_top">{entry.data.hero?.title}</h1>
+        <p class="lede">Model a process in BPMN, run it with TypeScript, and inspect the rules that govern its execution.</p>
+        <a class="docs-link" href="/documentation/">Browse documentation</a>
+        <p class="study">Getriebe is an experimental study. APIs and persisted formats may change between revisions. It offers no compatibility guarantees.</p>
+      </div>
+      <figure class="process">
+        <div class="track" aria-hidden="true">
+          <div class="node"><i class="event start"></i><span>Start</span></div>
+          <div class="node"><i class="task complete"></i><span>Review</span></div>
+          <div class="node"><i class="task active"></i><span>Approve</span></div>
+          <div class="node"><i class="event end"></i><span>End</span></div>
+        </div>
+        <figcaption><strong>Order approval</strong><span>Review is complete. Approval is active.</span></figcaption>
+      </figure>
+    </section>
+    <nav class="paths" aria-labelledby="paths-heading">
+      <h2 id="paths-heading">Find your starting point</h2>
+      <ul>
+        {paths.map(({ id, title, detail }) => (
+          <li><a href={`/${id}/`}>{title}</a><p>{detail}</p></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+)}
+
+<style>
+  .getriebe-home {
+    max-width: 76rem;
+    margin-inline: auto;
+  }
+  .intro {
+    display: grid;
+    gap: clamp(1.75rem, 4vw, 5rem);
+    align-items: center;
+    padding: clamp(1.6rem, 5vw, 4.5rem);
+    border-radius: 1.5rem;
+    background: #142b44;
+    color: #f2f9fc;
+  }
+  h1 {
+    max-width: 12ch;
+    font-family: var(--getriebe-display);
+    font-size: clamp(2.65rem, 5.7vw, 6.1rem);
+    font-weight: 680;
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+    margin-block: 0 1.35rem;
+    text-wrap: balance;
+  }
+  .lede {
+    max-width: 38ch;
+    color: #d3e6ef;
+    font-size: clamp(1.05rem, 1.7vw, 1.32rem);
+    line-height: 1.55;
+  }
+  .docs-link {
+    display: inline-flex;
+    min-height: 2.85rem;
+    align-items: center;
+    margin-block: 1.65rem 1.2rem;
+    padding-inline: 1.05rem;
+    border-radius: 0.55rem;
+    background: #74e8d5;
+    color: #142b44;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .docs-link:hover { background: #a9f3e6; }
+  .intro a:focus-visible { outline-color: #f2f9fc; }
+  .study {
+    max-width: 47ch;
+    color: #c5d9e4;
+    font-size: 0.9rem;
+  }
+  .process {
+    margin: 0;
+    padding: clamp(0.75rem, 3.5vw, 2rem);
+    border-radius: 1rem;
+    border: 1px solid #49647b;
+    background: #1c3751;
+  }
+  .track {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-block: clamp(1rem, 3vw, 2.5rem);
+  }
+  .node {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    align-content: start;
+    font-size: clamp(0.75rem, 1.35vw, 0.91rem);
+  }
+  .node:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 1.35rem;
+    left: 50%;
+    width: 100%;
+    height: 2px;
+    background: #7695aa;
+  }
+  .node i {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: clamp(2.15rem, 5vw, 3.3rem);
+    height: 2.75rem;
+    border: 2px solid #a5bece;
+    background: #1c3751;
+  }
+  .node .event {
+    width: 1.45rem;
+    height: 1.45rem;
+    margin-block: 0.65rem;
+    border-radius: 50%;
+  }
+  .node .end { border-width: 4px; }
+  .node .task { border-radius: 0.45rem; }
+  .node .complete::before {
+    content: '';
+    width: 0.38rem;
+    height: 0.73rem;
+    border: solid #b0ebdf;
+    border-width: 0 0.15rem 0.15rem 0;
+    transform: rotate(42deg) translateY(-0.12rem);
+  }
+  .node .active { border-color: #74e8d5; background: #24556a; }
+  .node .active::before {
+    content: '';
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: #74e8d5;
+  }
+  figcaption {
+    display: grid;
+    gap: 0.18rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid #49647b;
+    color: #d3e6ef;
+    font-size: 0.9rem;
+  }
+  figcaption strong { color: #f2f9fc; }
+  .paths { padding: clamp(1rem, 3.5vw, 3rem); }
+  h2 {
+    font-family: var(--getriebe-display);
+    font-size: clamp(1.5rem, 3vw, 2.45rem);
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    margin-block: 0 1rem;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 0 1.55rem;
+    padding: 0;
+    list-style: none;
+  }
+  li { border-top: 1px solid var(--sl-color-gray-5); padding-block: 1rem; }
+  li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    color: var(--sl-color-accent-high);
+    font-weight: 700;
+  }
+  li p { max-width: 36ch; color: var(--sl-color-gray-2); font-size: 0.96rem; }
+  @media (min-width: 55rem) {
+    .intro { grid-template-columns: 1.2fr 1fr; }
+  }
+</style>

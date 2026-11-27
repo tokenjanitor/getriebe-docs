@@ -1,0 +1,10 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import { sectionLabel } from '../lib/sections.ts';
+
+const { id, data } = Astro.locals.starlightRoute.entry;
+const section = sectionLabel(id);
+---
+
+{section && <span hidden data-pagefind-meta={`title:${data.title} · ${section}`}></span>}
+<Default />
