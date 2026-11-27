@@ -30,7 +30,20 @@ tool and version, reproduction command or guide, result, assumptions,
 bounds, and known gaps. A release or source revision is sufficient to pin the
 target when it identifies the code and artifact unambiguously.
 
-## TypeScript evidence revision
+## Current TypeScript server
+
+The maintained TypeScript server uses Effect in `apps/server` under
+`@getriebe/server`. Fastify and NestJS remain as archival implementations.
+Paths and commands in the historical records below refer to their pinned
+revisions.
+
+At TypeScript revision `921cb352d5e03ac3a1e38608845e09130c676b5c`, the
+default `pnpm check` passed 138 tests with Node 26.13.1, pnpm 12.23.0 and
+an isolated PostgreSQL 18.7 database. This includes the shared HTTP contract
+suite against the built Effect server. The server dispatch model and its
+`verify:dispatch` script live in the maintained server package.
+
+## Historical TypeScript evidence revision
 
 The recorded implementation revision is `c5fde08cc3f6cc6a6ab2175bbe6f601090db1317`
 in `getriebe-ts`. Paths and commands below are relative to that revision of the
