@@ -1,0 +1,22 @@
+{
+  "revisions": {
+    "engine": "0ed8fb52f7dcec4a6218cd88bfdc416bf0cab5ff",
+    "ui": "6fc2dadf27cec0e554f799cb3a813db874a27da3",
+    "modeler": "60da97b1ca7d7fef56bb30c7e61d26ec5f335346"
+  },
+  "hashes": {
+    "src/content/docs/reference/libraries/workflow.md": "436d9105374de4ca0c8dcc38cdc1a48a885fb9b1382acec2c07976f4942bd1ef",
+    "src/content/docs/reference/libraries/petri.md": "7b489ee608900383f1de904d1e2f7c5236d10a40259938597c7953e234514613",
+    "src/content/docs/reference/libraries/bpmn.md": "ce1de901953105bc3936d311c0aa16f1311c4f6ad40d7e4e307e62dd43f16d36",
+    "src/content/docs/reference/libraries/model-check.md": "8c9e34175faec66603f713bf54eb22f9437be85b22e8d4e32ca6f5ec98488bfc",
+    "src/content/docs/reference/libraries/process-values.md": "82e9cbda3c8520e78a79bd6154781e7be5f5f3ab09c4ea2d43886ebbb04b9f4f",
+    "src/content/docs/reference/libraries/expressions.md": "1941f6af566d0d41d7b5932a99fe6150f401a1c68b74e8db0bf417312b25a582",
+    "src/content/docs/reference/libraries/resource.md": "1ed4b7a0b5be3c1d3cbb1d56bf3ef4a21e21199abe4a0315e0ac282815f52330",
+    "src/content/docs/reference/libraries/persistence.md": "900065c77b1ecdd2e0184554b853f69c1270882b2675a0a347afb4191d888370",
+    "src/content/docs/reference/libraries/http-client.md": "72ea6cf00a11b373cf0a5bc6b0936e5dcd4185973a375bc4193750e250f44222",
+    "src/content/docs/reference/libraries/worklist.md": "9bec4f958d328da660e27efadcab11e44893b8092a1ec84b9652c342885fb386",
+    "src/content/docs/reference/libraries/server.md": "98fc7beb794b6ed622c0df9fbd9c958c1833c6c87b83ccc6c8454fd59c8ceaaf",
+    "public/reference/getriebe.openapi.json": "28db765564141e4ad5e1e3cf81a059bc8317359fe86e9c2069cadd54fd25fa5c",
+    "src/content/docs/reference/server.md": "41cf4895158b5a04686cc6d0668cef9da059f2de89de0de453589142b17cdc37"
+  }
+}

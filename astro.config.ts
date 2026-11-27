@@ -6,6 +6,14 @@ import { defineConfig } from 'astro/config';
 import { remarkSpecifications } from './src/lib/remark-specifications.ts';
 import { sections } from './src/lib/sections.ts';
 
+const site = process.env.DOCS_SITE;
+if (site) {
+  const url = new URL(site);
+  if (url.protocol !== 'https:' || site.replace(/\/$/, '') !== url.origin) {
+    throw new Error('DOCS_SITE must be an HTTPS origin.');
+  }
+}
+
 const sidebar = sections
   .filter(({ slug }) => existsSync(new URL('src/content/docs/' + slug, import.meta.url)))
   .map(({ slug, label }) => ({
@@ -20,6 +28,7 @@ const sidebar = sections
 
 export default defineConfig({
   output: 'static',
+  site,
   trailingSlash: 'always',
   server: { host: '127.0.0.1', port: 4321 },
   markdown: { processor: unified({ remarkPlugins: [remarkSpecifications] }) },

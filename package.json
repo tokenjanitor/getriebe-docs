@@ -10,7 +10,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check && pnpm test && pnpm build && pnpm check:links",
+    "check": "astro check && pnpm test && node scripts/check-reference-snapshot.ts && pnpm build && pnpm check:links",
     "check:links": "node scripts/check-links.ts",
     "test": "node --test tests/*.test.ts"
   },

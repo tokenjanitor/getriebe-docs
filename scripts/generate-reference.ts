@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -170,6 +171,11 @@ for (const [group, rows] of groups) {
   api.push('## ' + (groupLabels[group] ?? group), '', '| Method and path | Operation | Response status |', '| --- | --- | --- |', ...rows, '');
 }
 outputs.set(docs + '/server.md', markdown('Server HTTP API', 'Operations and OpenAPI schemas for the Getriebe Effect server.', api.join('\n')));
+
+const hashes = Object.fromEntries([...outputs].map(([file, contents]) => [
+  file, createHash('sha256').update(contents).digest('hex'),
+]));
+outputs.set('reference-snapshot.json', JSON.stringify({ revisions, hashes }, null, 2) + '\n');
 
 for (const [file, contents] of outputs) {
   const destination = resolve(root, file);

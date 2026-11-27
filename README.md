@@ -79,3 +79,23 @@ engine revision with:
 ```sh
 node scripts/check-verification.ts "$ENGINE_SOURCE"
 ```
+
+### Check a documentation release
+
+With the pinned engine, UI, and Modeler source checkouts available, build
+the engine and UI workspaces and use the documented engine Node.js version
+for the source and example check below. Install `curl` and `jq` for the
+HTTP guide.
+
+```sh
+node scripts/check-release.ts "$ENGINE_SOURCE" "$UI_SOURCE" "$MODELER_SOURCE"
+```
+
+The command checks revision pins, regenerates the reference in memory,
+checks the documented verification commands, and runs the quickstart,
+the tutorial fixtures, and both integration examples. It starts the built server on an ephemeral loopback
+port with an in-memory database. Use `pnpm check` separately with the
+website's pinned Node.js version for the website build and static checks.
+
+See [publishing the documentation](docs/publishing.md) for CI, hosting,
+and release checks.

@@ -17,7 +17,7 @@ its own cookie and CSRF token. Login rotates both, so fetch a token using the
 new cookie before sending a write.
 
 ```sh
-api=http://127.0.0.1:3000/api/v1
+api=http://127.0.0.1:${GETRIEBE_DEMO_PORT:-3000}/api/v1
 session_dir=$(mktemp -d)
 
 sign_in() {

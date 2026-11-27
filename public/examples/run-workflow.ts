@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const origin = 'http://127.0.0.1:3000';
+const port = Number(process.env.GETRIEBE_DEMO_PORT ?? '3000');
+if (!Number.isInteger(port) || port < 1 || port > 65_535) {
+  throw new Error('GETRIEBE_DEMO_PORT must be a TCP port number.');
+}
+const origin = 'http://127.0.0.1:' + port;
 type DemoUser = 'requester' | 'reviewer';
 
 async function send(path: string, init?: RequestInit): Promise<Response> {
