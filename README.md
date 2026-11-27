@@ -10,6 +10,8 @@ conformance, production suitability, or compatibility between study revisions.
   CSRF handling for clients.
 - [HTTP task assignment binding](specification/http-task-assignment.md) defines
   personal assignment and its observable error behavior.
+- [HTTP administrative problem overview](specification/http-admin-problems.md)
+  defines the open-problem list and its visibility boundaries.
 - [MVP capability profile](specification/capabilities.md) relates those
   contracts to configurable capabilities and implementation status.
 - [Verification and evidence](specification/evidence.md) states what has been

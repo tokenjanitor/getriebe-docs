@@ -1,0 +1,36 @@
+# HTTP administrative problem overview
+
+This binding supplements the [server contract](mvp.md#server), the
+[session binding](http-session.md), and the
+[task assignment binding](http-task-assignment.md).
+
+`GET /api/v1/admin/problems` returns open workflow, service and personal
+assignment problems across process instances. It requires a current
+administrator session. An absent or invalid session is rejected with 401;
+an authenticated non-administrator receives 403. Responses must not be cached.
+
+The response has an `items` array and an optional `nextCursor`. A client may
+pass `limit` (1 through 100, default 25) and the opaque `cursor` returned by
+the preceding page. Ordering uses problem identifiers; the list is a live
+view, not a snapshot across requests. Concurrent changes can affect identifiers
+and subsequent pages. A problem summary contains an opaque `id`, `type`, a safe
+human-readable `title`, `instanceId`, `modelId`, `versionId`, and where known
+`bpmnElementId`, `taskId`, `serviceExecutionId` and `lastOccurredAt`. Legacy
+problems may lack a recorded occurrence time. The overview does not expose
+process input data or unfiltered technical diagnostics.
+
+Each open assignment problem is keyed to its originating transition; a repeat
+updates that problem and a successful retry clears it. Other concurrent
+problems remain independent. Service failures are represented by their current
+attempt; a service-related assignment problem for the same attempt replaces
+the generic service summary to avoid duplicates. Workflow failures use the
+instance's current issues. This is a list of current open problems, not a
+historical record. It provides no operation to manually resolve a problem.
+
+An instance viewer who is not an administrator can see safe problem summaries
+for a visible instance. Internal diagnostic messages and codes are not exposed
+via instance issues or service-attempt diagnostics solely because the instance
+is visible. An administrator may inspect the underlying service attempt using
+the existing authorized service-task endpoint. A service attempt with unknown
+outcome may have affected an external system and must not be retried
+automatically.
