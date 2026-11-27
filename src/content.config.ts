@@ -5,9 +5,9 @@ import { defineCollection } from 'astro:content';
 import { glob, type Loader } from 'astro/loaders';
 
 const pages = glob({
-  pattern: ['src/content/docs/**/*.md', '{specification,catalogues}/**/*.md'],
+  pattern: ['src/content/docs/**/*.{md,mdx}', '{specification,catalogues}/**/*.md'],
   generateId: ({ entry, data }) =>
-    String(data.slug ?? entry.replace(/^src\/content\/docs\//, '').replace(/\.md$/, '').replace(/\/index$/, '')),
+    String(data.slug ?? entry.replace(/^src\/content\/docs\//, '').replace(/\.mdx?$/, '').replace(/\/index$/, '')),
 });
 
 const loader: Loader = {

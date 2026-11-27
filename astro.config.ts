@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import mdx from '@astrojs/mdx';
 import { unified } from '@astrojs/markdown-remark';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
@@ -39,5 +40,6 @@ export default defineConfig({
       },
       sidebar: [{ label: 'Documentation', slug: 'documentation' }, ...sidebar],
     }),
+    mdx(),
   ],
 });

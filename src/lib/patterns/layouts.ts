@@ -1,0 +1,114 @@
+export type DiagramNode = {
+  id: string;
+  shape: 'start' | 'end' | 'task' | 'exclusive' | 'parallel' | 'service';
+  label: string;
+  x: number;
+  y: number;
+  labelAt?: Spot;
+};
+
+export type Spot = readonly [x: number, y: number];
+export type Diagram = {
+  title: string;
+  description: string;
+  height: number;
+  nodes: readonly DiagramNode[];
+  edges: readonly string[];
+  labels?: readonly { x: number; y: number; text: string }[];
+  tokens: Record<string, Spot>;
+};
+
+export const sharedSplit: Diagram = {
+  title: 'Parallel split and join',
+  description: 'Start enters a parallel split. Check references and File document lead to a parallel join and then the end.',
+  height: 194,
+  nodes: [
+    { id: 'start', shape: 'start', label: 'Start', x: 38, y: 94 },
+    { id: 'split', shape: 'parallel', label: 'Split', x: 118, y: 94, labelAt: [-27, 31] },
+    { id: 'upper', shape: 'task', label: 'Check references', x: 250, y: 49 },
+    { id: 'lower', shape: 'task', label: 'File document', x: 250, y: 139 },
+    { id: 'join', shape: 'parallel', label: 'Join', x: 385, y: 94, labelAt: [27, 31] },
+    { id: 'end', shape: 'end', label: 'End', x: 465, y: 94 },
+  ],
+  edges: [
+    'M54 94H99', 'M118 74V49H185', 'M118 114V139H185',
+    'M315 49H385V74', 'M315 139H385V114', 'M405 94H448',
+  ],
+  tokens: {
+    start: [38, 94],
+    upper: [295, 32],
+    lower: [295, 122],
+    'join-upper': [365, 49],
+    'join-lower': [365, 139],
+    end: [465, 94],
+  },
+};
+
+function branchDiagram(kind: 'choice' | 'blocked'): Diagram {
+  return {
+    ...sharedSplit,
+    title: kind === 'choice' ? 'Exclusive split and simple merge' : 'Blocked parallel join after an exclusive split',
+    description: kind === 'choice'
+      ? 'The exclusive split selects Review full document or Review summary. The exclusive merge forwards whichever token arrives.'
+      : 'The exclusive split selects one review. The parallel join requires arrivals from both reviews, so the selected branch cannot reach the end.',
+    nodes: sharedSplit.nodes.map((node) => {
+      switch (node.id) {
+        case 'split': return { ...node, shape: 'exclusive', label: 'Choice' };
+        case 'upper': return { ...node, label: 'Review full document' };
+        case 'lower': return { ...node, label: 'Review summary' };
+        case 'join': return kind === 'choice' ? { ...node, shape: 'exclusive', label: 'Merge' } : node;
+        default: return node;
+      }
+    }),
+    tokens: { ...sharedSplit.tokens, split: [118, 80] },
+  };
+}
+
+export const diagrams = {
+  sequence: {
+    title: 'Sequence',
+    description: 'A start event leads to Review, then Approve, and finally the end event.',
+    height: 126,
+    nodes: [
+      { id: 'start', shape: 'start', label: 'Start', x: 38, y: 55 },
+      { id: 'review', shape: 'task', label: 'Review', x: 165, y: 55 },
+      { id: 'approve', shape: 'task', label: 'Approve', x: 340, y: 55 },
+      { id: 'end', shape: 'end', label: 'End', x: 465, y: 55 },
+    ],
+    edges: ['M54 55H99', 'M229 55H274', 'M404 55H448'],
+    tokens: { start: [38, 55], review: [205, 38], approve: [380, 38], end: [465, 55] },
+  },
+  choice: branchDiagram('choice'),
+  parallel: sharedSplit,
+  loop: {
+    title: 'Structured loop',
+    description: 'Start and the loopback join at the merge before Review. The exclusive decision after Review either loops back or exits.',
+    height: 180,
+    nodes: [
+      { id: 'start', shape: 'start', label: 'Start', x: 38, y: 115 },
+      { id: 'merge', shape: 'exclusive', label: 'Entry', x: 118, y: 115 },
+      { id: 'review', shape: 'task', label: 'Review', x: 250, y: 115 },
+      { id: 'split', shape: 'exclusive', label: 'Decision', x: 385, y: 115 },
+      { id: 'end', shape: 'end', label: 'End', x: 465, y: 115 },
+    ],
+    edges: ['M54 115H97', 'M138 115H185', 'M315 115H364', 'M405 115H448', 'M385 94V40H118V94'],
+    labels: [{ x: 250, y: 31, text: 'Repeat' }, { x: 425, y: 102, text: 'Exit' }],
+    tokens: { start: [38, 115], review: [295, 98], split: [385, 101], end: [465, 115] },
+  },
+  blocked: branchDiagram('blocked'),
+  service: {
+    title: 'Typed data and a Service Task',
+    description: 'The Check amount Service Task passes the decimal amount to a handler and maps its Boolean result back to process data.',
+    height: 126,
+    nodes: [
+      { id: 'input', shape: 'task', label: 'amount “125.50”', x: 81, y: 55 },
+      { id: 'service', shape: 'service', label: 'Check amount', x: 255, y: 55 },
+      { id: 'output', shape: 'task', label: 'eligible true', x: 429, y: 55 },
+    ],
+    edges: ['M145 55H189', 'M319 55H363'],
+    tokens: {},
+  },
+} as const satisfies Record<string, Diagram>;
+
+export type DiagramName = keyof typeof diagrams;
+export type PatternName = Exclude<DiagramName, 'service'>;

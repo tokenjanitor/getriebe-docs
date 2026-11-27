@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { diagrams } from '../src/lib/patterns/layouts.ts';
+import { patternRules } from '../src/lib/patterns/rules.ts';
+
+type Pattern = keyof typeof patternRules;
+
+function moves(pattern: Pattern, labels: string[]) {
+  const rules = patternRules[pattern];
+  let state = rules.ready;
+  return labels.map((label) => {
+    const action = state.actions.find((candidate) => candidate.label === label);
+    assert.ok(action, label + ' should be available');
+    state = rules[action.next];
+    assert.ok(state);
+    return state.tokens;
+  });
+}
+
+test('each state refers to its own diagram and has defined successors', () => {
+  for (const key of Object.keys(patternRules) as Pattern[]) {
+    for (const state of Object.values(patternRules[key])) {
+      for (const token of state.tokens) assert.ok(Object.hasOwn(diagrams[key].tokens, token));
+      for (const action of state.actions) assert.ok(Object.hasOwn(patternRules[key], action.next));
+    }
+  }
+});
+
+test('sequence and repeated loop visit activities in order', () => {
+  assert.deepEqual(moves('sequence', ['Start process', 'Complete Review', 'Complete Approve']), [
+    ['review'], ['approve'], ['end'],
+  ]);
+  assert.deepEqual(moves('loop', [
+    'Start process', 'Complete Review', 'Repeat review', 'Complete Review', 'Repeat review', 'Complete Review', 'Exit loop',
+  ]), [['review'], ['split'], ['review'], ['split'], ['review'], ['split'], ['end']]);
+});
+
+test('exclusive and blocked joins behave differently for both choices', () => {
+  for (const [branch, task, arrival] of [
+    ['full', 'upper', 'join-upper'],
+    ['summary', 'lower', 'join-lower'],
+  ]) {
+    const label = ['Start process', 'Choose ' + branch + ' review', 'Complete ' + branch + ' review'];
+    assert.deepEqual(moves('choice', label), [['split'], [task], ['end']]);
+    assert.deepEqual(moves('blocked', label), [['split'], [task], [arrival]]);
+  }
+  assert.deepEqual(patternRules.blocked.blockedFull.actions, []);
+  assert.deepEqual(patternRules.blocked.blockedSummary.actions, []);
+});
+
+test('parallel join waits after either first completion', () => {
+  assert.deepEqual(moves('parallel', ['Start process', 'Complete Check references', 'Complete File document']), [
+    ['upper', 'lower'], ['join-upper', 'lower'], ['end'],
+  ]);
+  assert.deepEqual(moves('parallel', ['Start process', 'Complete File document', 'Complete Check references']), [
+    ['upper', 'lower'], ['upper', 'join-lower'], ['end'],
+  ]);
+});

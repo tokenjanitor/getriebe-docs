@@ -1,0 +1,83 @@
+---
+title: BPMN control-flow patterns
+description: Follow tokens through basic BPMN routing with static diagrams and step-by-step simulations.
+---
+
+import PatternDemo from '../../../components/PatternDemo.astro';
+
+A **token** marks a point a process can continue from. These teaching
+simulations show one process instance and one step per action. Filled
+circles indicate tokens once you start a simulation. The diagrams and
+descriptions also explain each example on their own.
+
+## Sequence
+
+The start activates **Review**. Once the reviewer finishes, the token
+moves to **Approve**. Completion of **Approve** leads to the end event.
+
+<PatternDemo kind="sequence" />
+
+A [sequence flow](/catalogues/bpmn-features/#bpmn-003--sequence-flow)
+connects the activities in a defined order.
+
+## Exclusive split and simple merge
+
+The first exclusive gateway selects either full review or summary review.
+The merge forwards the one arriving token to the end. Try both routes
+and compare which task becomes active. A deployed Getriebe model selects
+the branch by condition and default rules. The buttons stand for the
+results of those rules.
+
+<PatternDemo kind="choice" />
+
+See [exclusive routing](/specification/mvp/#wf-003--exclusive-routing)
+and the [modelling example](/tutorials/model-a-process/choice/).
+
+## Parallel split and join
+
+The split activates **Check references** and **File document** together.
+After either task finishes, its token waits on its incoming flow to the
+join. The other branch can still run. When both arrivals are present, the
+join passes one token to the end.
+
+<PatternDemo kind="parallel" />
+
+See the [parallel routing contract](/specification/mvp/#wf-004--parallel-routing)
+and the [modelling example](/tutorials/model-a-process/parallel/).
+
+## Structured loop
+
+The merge before **Review** accepts the first entry or the loopback.
+After each review, the decision either sends the token back for another
+iteration or forwards it to the end. Repeat twice, then leave the loop.
+The simulation represents a graph loop with a single entry and regular
+exit, with a manual choice standing in for the route condition.
+
+<PatternDemo kind="loop" />
+
+See the [iteration contract](/specification/mvp/#wf-005--iteration).
+
+## Blocked join
+
+This example intentionally connects an exclusive split to a parallel join.
+Only one review receives a token. Whichever path you complete, the join is
+still waiting for the other input. The end remains unreachable along this run.
+
+<PatternDemo kind="blocked" />
+
+Open [the blocked model](/examples/blocked-join.bpmn) in the Modeler and
+choose **Validate**. The structural report identifies the two gateways
+as `unmatched-gateway` and blocks deployment. That check runs before
+behavioural analysis. See [how to read a model report](/guides/modeling/#validate-the-exact-model).
+
+## Process data and Service Tasks
+
+A Service Task can read a typed process field and map its result to another
+field. In the [modelling tutorial](/tutorials/model-a-process/service/),
+**Check amount** receives the exact decimal string `"125.50"` and its
+registered handler returns the Boolean `true` for `eligible`.
+
+<PatternDemo kind="service" />
+
+The [service work contract](/specification/mvp/#wf-008--service-work)
+explains when the engine accepts a result.

@@ -38,4 +38,6 @@ The second sends `detailed: true` and the reviewer sees `reviewFull`.
 Both instances complete after their one review. Compare the rules in
 [exclusive routing](/specification/mvp/#wf-003--exclusive-routing).
 
+Try both choices in the [interactive routing diagram](/concepts/patterns/#exclusive-split-and-simple-merge).
+
 Continue to [run two checks in parallel](/tutorials/model-a-process/parallel/).

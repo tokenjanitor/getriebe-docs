@@ -47,7 +47,8 @@ pnpm check
 pnpm preview
 ```
 
-`pnpm check` type-checks the site, builds it into `dist/`, and checks local
+`pnpm check` type-checks the site, tests the pattern state transitions, builds
+it into `dist/`, and checks local
 links and fragments in the rendered HTML. External links are checked during
 editorial review. The production preview includes the Pagefind search index.
 Run `pnpm build` to produce the static files on their own.

@@ -34,4 +34,6 @@ worker, so reversing it produces the same completion. The
 [parallel routing contract](/specification/mvp/#wf-004--parallel-routing)
 describes which split and join structures the engine supports.
 
+Watch where the first token waits in the [interactive split and join](/concepts/patterns/#parallel-split-and-join).
+
 Continue to [add data and a Service Task](/tutorials/model-a-process/service/).

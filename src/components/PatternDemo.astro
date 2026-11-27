@@ -1,0 +1,142 @@
+---
+import { diagrams, type Diagram, type DiagramName } from '../lib/patterns/layouts.ts';
+
+interface Props { kind: DiagramName }
+const { kind } = Astro.props;
+const diagram: Diagram = diagrams[kind];
+const interactive = kind !== 'service';
+const marker = kind + '-flow-tip';
+const titleId = kind + '-title';
+const descriptionId = kind + '-description';
+---
+
+<figure data-pattern={interactive ? kind : undefined} class="pattern-demo">
+  <div class="diagram-scroll" role="region" aria-label={diagram.title + ' diagram'} tabindex="0">
+    <svg viewBox={`0 0 510 ${diagram.height}`} role="img" aria-labelledby={titleId + ' ' + descriptionId}>
+      <title id={titleId}>{diagram.title}</title>
+      <desc id={descriptionId}>{diagram.description}</desc>
+      <defs>
+        <marker id={marker} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+          <path class="arrow" d="M0 0 L8 4 L0 8 Z" />
+        </marker>
+      </defs>
+      <g class="flows">
+        {diagram.edges.map((edge) => <path d={edge} marker-end={`url(#${marker})`} />)}
+      </g>
+      <g class="nodes">
+        {diagram.nodes.map(({ id, shape, label, x, y, labelAt }) => (
+          <g transform={`translate(${x} ${y})`} data-node={id}>
+            {shape === 'start' || shape === 'end' ? (
+              <>
+                <circle class:list={['symbol', shape === 'end' && 'strong']} r="16" />
+                <text y="34">{label}</text>
+              </>
+            ) : shape === 'task' || shape === 'service' ? (
+              <>
+                <rect class="symbol" x="-64" y="-22" width="128" height="44" rx="8" />
+                <text y="5">{label}</text>
+              </>
+            ) : (
+              <>
+                <path class="symbol" d="M0 -20 L20 0 L0 20 L-20 0 Z" />
+                <path class="gateway-mark" d={shape === 'parallel' ? 'M-7 0H7M0 -7V7' : 'M-5 -5L5 5M5 -5L-5 5'} />
+                {label && <text x={labelAt?.[0] ?? 0} y={labelAt?.[1] ?? 38}>{label}</text>}
+              </>
+            )}
+          </g>
+        ))}
+      </g>
+      {diagram.labels?.map(({ x, y, text }) => <text {x} {y}>{text}</text>)}
+      {Object.entries(diagram.tokens).map(([id, [x, y]]) => (
+        <circle data-token={id} class="token" cx={x} cy={y} r="6.5" aria-hidden="true" />
+      ))}
+    </svg>
+  </div>
+  <figcaption>{diagram.description} <span class="diagram-hint">Scroll to see the full diagram.</span></figcaption>
+  {interactive && <div class="simulator" data-pagefind-ignore>
+    <p class="demo-status" data-status role="status"></p>
+    <button type="button" data-load hidden>Try the simulation</button>
+    <div class="actions" data-actions></div>
+    <button type="button" data-reset hidden>Reset</button>
+  </div>}
+</figure>
+
+<script>
+  for (const host of document.querySelectorAll<HTMLElement>('[data-pattern]')) {
+    const launch = host.querySelector<HTMLButtonElement>('[data-load]');
+    const status = host.querySelector<HTMLElement>('[data-status]');
+    if (!launch || !status) continue;
+    launch.hidden = false;
+    launch.addEventListener('click', async () => {
+      launch.disabled = true;
+      status.textContent = 'Loading the simulation…';
+      try {
+        const { mountPattern } = await import('../lib/patterns/player.ts');
+        mountPattern(host);
+        launch.hidden = true;
+      } catch {
+        status.textContent = 'The simulation could not load. You can read the diagram and steps above.';
+      } finally {
+        launch.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .pattern-demo {
+    margin-inline: 0;
+    container-type: inline-size;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.8rem;
+    background: var(--sl-color-bg-sidebar);
+    padding: 0.9rem;
+  }
+  .diagram-scroll { overflow-x: auto; border-radius: 0.35rem; }
+  svg { display: block; min-inline-size: 28rem; width: 100%; }
+  text {
+    text-anchor: middle;
+    fill: var(--sl-color-white);
+    font-family: var(--sl-font);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .arrow { fill: var(--sl-color-gray-2); }
+  .flows, .gateway-mark {
+    fill: none;
+    stroke: var(--sl-color-gray-2);
+    stroke-width: 1.5;
+  }
+  .gateway-mark { stroke-width: 2.4; }
+  .symbol { fill: var(--sl-color-bg); stroke: var(--sl-color-gray-2); stroke-width: 1.7; }
+  .symbol.strong { stroke-width: 3.4; }
+  [data-active] .symbol { stroke: var(--sl-color-accent-high); stroke-width: 2.8; }
+  .token {
+    display: none;
+    fill: var(--sl-color-accent-high);
+    stroke: var(--sl-color-bg);
+    stroke-width: 1.5;
+  }
+  .token[data-visible] { display: inline; }
+  figcaption {
+    padding-block: 0.7rem;
+    color: var(--sl-color-gray-2);
+    font-size: 0.92rem;
+  }
+  .diagram-hint { display: none; }
+  @container (width < 28rem) { .diagram-hint { display: inline; } }
+  .simulator { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .demo-status { width: 100%; margin: 0; font-weight: 600; }
+  .demo-status:empty, .actions:empty { display: none; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  button, .actions :global(button) {
+    min-height: 2.6rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--sl-color-accent);
+    border-radius: 0.35rem;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-accent-high);
+    font: inherit;
+    cursor: pointer;
+  }
+</style>

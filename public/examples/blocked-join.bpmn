@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:getriebe="https://tokenjanitor.github.io/getriebe/bpmn/extensions/v1"
+  targetNamespace="urn:getriebe:tutorial"
+  expressionLanguage="https://tokenjanitor.github.io/getriebe/languages/expression/v1">
+  <bpmn:itemDefinition id="BooleanValue" structureRef="xsd:boolean" />
+  <bpmn:resource id="reviewer" name="Reviewer" />
+  <bpmn:process id="blockedJoin" name="Blocked join example" isExecutable="true">
+    <bpmn:dataObject id="detailed" itemSubjectRef="BooleanValue" />
+    <bpmn:startEvent id="start" name="Received" />
+    <bpmn:exclusiveGateway id="choose" name="Detailed?" gatewayDirection="Diverging" default="summaryPath" />
+    <bpmn:userTask id="reviewFull" name="Review full document">
+      <bpmn:potentialOwner><bpmn:resourceRef>reviewer</bpmn:resourceRef></bpmn:potentialOwner>
+    </bpmn:userTask>
+    <bpmn:userTask id="reviewSummary" name="Review summary">
+      <bpmn:potentialOwner><bpmn:resourceRef>reviewer</bpmn:resourceRef></bpmn:potentialOwner>
+    </bpmn:userTask>
+    <bpmn:parallelGateway id="merge" name="Merge" gatewayDirection="Converging" />
+    <bpmn:endEvent id="end" name="Finished" />
+    <bpmn:sequenceFlow id="begin" sourceRef="start" targetRef="choose" />
+    <bpmn:sequenceFlow id="detailedPath" sourceRef="choose" targetRef="reviewFull" name="Detailed">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">detailed</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="summaryPath" sourceRef="choose" targetRef="reviewSummary" name="Summary" />
+    <bpmn:sequenceFlow id="fullReviewed" sourceRef="reviewFull" targetRef="merge" />
+    <bpmn:sequenceFlow id="summaryReviewed" sourceRef="reviewSummary" targetRef="merge" />
+    <bpmn:sequenceFlow id="finish" sourceRef="merge" targetRef="end" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="reviewDiagram">
+    <bpmndi:BPMNPlane id="reviewPlane" bpmnElement="blockedJoin">
+      <bpmndi:BPMNShape id="startShape" bpmnElement="start">
+        <dc:Bounds x="45" y="152" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="chooseShape" bpmnElement="choose">
+        <dc:Bounds x="110" y="145" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="reviewFullShape" bpmnElement="reviewFull">
+        <dc:Bounds x="228" y="65" width="126" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="reviewSummaryShape" bpmnElement="reviewSummary">
+        <dc:Bounds x="228" y="208" width="126" height="68" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="mergeShape" bpmnElement="merge">
+        <dc:Bounds x="420" y="145" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="endShape" bpmnElement="end">
+        <dc:Bounds x="540" y="152" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="beginEdge" bpmnElement="begin">
+        <di:waypoint x="81" y="170" />
+        <di:waypoint x="110" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="detailedPathEdge" bpmnElement="detailedPath">
+        <di:waypoint x="160" y="170" />
+        <di:waypoint x="194" y="170" />
+        <di:waypoint x="194" y="99" />
+        <di:waypoint x="228" y="99" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="summaryPathEdge" bpmnElement="summaryPath">
+        <di:waypoint x="160" y="170" />
+        <di:waypoint x="194" y="170" />
+        <di:waypoint x="194" y="242" />
+        <di:waypoint x="228" y="242" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="fullReviewedEdge" bpmnElement="fullReviewed">
+        <di:waypoint x="354" y="99" />
+        <di:waypoint x="387" y="99" />
+        <di:waypoint x="387" y="170" />
+        <di:waypoint x="420" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="summaryReviewedEdge" bpmnElement="summaryReviewed">
+        <di:waypoint x="354" y="242" />
+        <di:waypoint x="387" y="242" />
+        <di:waypoint x="387" y="170" />
+        <di:waypoint x="420" y="170" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="finishEdge" bpmnElement="finish">
+        <di:waypoint x="470" y="170" />
+        <di:waypoint x="540" y="170" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
