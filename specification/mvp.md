@@ -16,6 +16,8 @@ unpublished contract may be reorganized before its first publication.
 
 ### NET-001 — Firing
 
+[TypeScript firing and token allocation evidence](evidence.md#net-001-evidence).
+
 The net can be used independently of BPMN and workflow. A firing is enabled
 only when its inputs are present in the marking. Firing consumes the specified
 inputs and produces the specified outputs in a single state change. An
@@ -248,6 +250,8 @@ profile. A potentially spurious counterexample does not demonstrate a concrete
 violation.
 
 ### CHECK-002 — Property results
+
+[TypeScript behavior checker evidence](evidence.md#check-001-and-check-002-evidence).
 
 Behavior checks report each property's outcome, including established,
 concrete counterexample, undecided or unchecked. Record the assumptions,

@@ -30,19 +30,54 @@ tool and version, reproduction command or guide, result, assumptions,
 bounds, and known gaps. A release or source revision is sufficient to pin the
 target when it identifies the code and artifact unambiguously.
 
-## Evidence index
+## TypeScript evidence revision
 
-| Contract targets | Evidence status |
+The recorded implementation revision is `c5fde08cc3f6cc6a6ab2175bbe6f601090db1317`
+in `getriebe-ts`. Paths and commands below are relative to that revision of the
+implementation repository. The evidence is reproducible from a local checkout of
+that revision. The TypeScript repository currently has no public release URL.
+
+| Contract targets | Evidence and scope |
 | --- | --- |
-| [NET-001](mvp.md#net-001--firing) | Open for the TypeScript MVP. |
-| [WF-001 to WF-008](mvp.md#workflow-control) | Open for the TypeScript MVP. |
-| [DATA-001 to DATA-004](mvp.md#process-data) | Open for the TypeScript MVP. |
-| [RES-001 to RES-003](mvp.md#resources-and-audit) | Open for the standard server composition. |
-| [STORE-001 to STORE-003](mvp.md#persistence) | Open for SQLite and PostgreSQL integrations. |
-| [API-001 to API-004](mvp.md#server) | Open for the standard server composition. |
-| [CHECK-001 and CHECK-002](mvp.md#model-checking) | Open for the TypeScript MVP. |
+| [NET-001](mvp.md#net-001--firing) | [Implementation contract, model analyses and trace checks](#net-001-evidence). Unit tests separately exercise weighted arcs, explicit bindings, snapshots and allocation boundaries. |
+| [WF-001 to WF-006](mvp.md#workflow-control) | Tests in `packages/workflow/test` cover embedded execution and restart from a saved state, first-match XOR, default and missing-route behavior, matching AND joins, independent ends and supported loop examples. Model conformance beyond the small Petri firing scenarios remains open. |
+| [WF-007 and WF-008](mvp.md#wf-007--human-work) | Tests in `apps/server/test/worklist.test.ts` and `apps/server/test/service-tasks.test.ts` exercise role claims and task completion, typed registered handlers, stale results, explicit retries and an unresolved service attempt across restart. External effect guarantees require separate evidence. |
+| [DATA-001 to DATA-004](mvp.md#process-data) | `packages/process-values/process-values.test.ts` and `packages/expressions/expressions.test.ts` exercise exact values and arithmetic boundaries, typed conditions and errors. `apps/server/test/task-data.test.ts` exercises stale results and explicit retries under SQLite and PostgreSQL. Complete arithmetic and data-isolation proofs remain open. |
+| [RES-001 to RES-003](mvp.md#resources-and-audit) | `apps/server/test/worklist.test.ts`, `admin.test.ts` and `audit.test.ts` exercise exclusive claiming, authorization, administrative release, historical roles, actor and result records, and stable cursor order. The evidence comes from the tested scenarios. |
+| [STORE-001 to STORE-003](mvp.md#persistence) | `packages/persistence/test/contract.test.ts` covers atomic writes, rollback, conflict, schema checks and reopened stores on SQLite and PostgreSQL. Server tests cover retained models, account records, version references and unresolved service attempts after an orderly restart. Crash durability and recovery beyond those cases remain open. |
+| [API-001 to API-004](mvp.md#server) | The tests in `apps/server/test` cover model history, validation, version-bound start, visibility, auth and capability handling for the tested routes. The [HTTP session contract](http-session.md) specifies browser integration. The full demo and conformance across all clients remain separate work. |
+| [CHECK-001 and CHECK-002](mvp.md#model-checking) | [Bounded behavior checker evidence](#check-001-and-check-002-evidence). A proven property is relative to closed reachable-state exploration and the stated abstraction. |
 
-The experimental study uses Quint, LemmaScript and Veil where they fit the
-property. No one tool is required for every property. Verification also uses
-model-based, integration and end-to-end tests where appropriate. The initial
-index makes no statement about prior or alternative implementations.
+## NET-001 evidence
+
+| Kind | Target and result | Reproduce |
+| --- | --- | --- |
+| Implementation check | `packages/petri/src/token-allocation.ts` and its `planTokenAllocation` contract check the bounded counter used by `PetriNet.fire`. Dafny reported two verified items and no errors. The precondition covers a validated nonnegative counter and output count. The proof concerns the helper under LemmaScript's translation, separate from token placement or the rest of the runtime. | `pnpm --filter @getriebe/petri verify:lemma` with Dafny 4.11.0. The driver pins LemmaScript 0.6.12. |
+| Model analysis and model-to-implementation check | `packages/petri/verification/firing.qnt` models one fixed weighted net. Quint found no violations of three invariants in 500 sampled traces of 12 attempts. `check-firing.ts` replays 1,200 attempts from 100 of those traces against the TypeScript package and checks each marking and outcome. Sampling limits the claim to the explored cases. | `pnpm --filter @getriebe/petri verify:firing` with Quint 0.34.0 and the Rust simulator. The driver sets the seed. |
+| Model analysis | `packages/petri/verification/veil/Firing.lean` models firing, sink draining and rejection with explicit issued and retired ID history. Veil found no violation in 99 reachable states over `Fin 4` and checked seven inductive properties with SMT trust disabled and Lean reconstruction enabled. The inference assumes the model's fresh-ID guard. | Build the pinned [Veil revision](https://github.com/verse-lab/veil/tree/b1128cc5e0df337443b268e3c78dd2aaabf2706e) with Lean 4.35.0. Set `VEIL_CHECKOUT` and run `pnpm --filter @getriebe/petri verify:veil`. |
+| Model-to-implementation check | `packages/petri/verification/check-veil.ts` builds symbolic queries from two actual TypeScript firing, drain and rejection traces. Veil accepts both projections. Token names can be renamed independently at each observation; the check compares the observed set partitions and action sequence. | Same Veil command. Native cvc5 library options are in `packages/petri/README.md`. |
+
+## CHECK-001 and CHECK-002 evidence
+
+`packages/model-check/test/behavior.test.ts` exercises the checker against
+imported BPMN models, including parallel End Events, a concrete XOR failure,
+a potentially spurious XOR failure, looping and a search budget hit.
+`apps/server/test/models.test.ts` checks that validation and deployment share
+the policy and that a rejected model creates no new usable version. The checker
+tracks token counts at sequence flows, assumes that activities can complete
+and separates results for literal and data-dependent branches. Its default
+limits are 1,000 states, 10,000 attempts and 64 live tokens per marking. An
+exhausted budget alone yields an undecided result. Concrete-data behavior,
+external effects and persistence are outside that abstraction.
+
+## Reproducing the test coverage
+
+Run `pnpm install --frozen-lockfile` then `pnpm check` with Node.js 26.13.1 and
+pnpm 12.23.0. The default run uses SQLite. To include PostgreSQL 18.7, use three
+separate disposable databases and set `GETRIEBE_TEST_POSTGRES_URL` for the
+adapter tests, `GETRIEBE_TEST_PROCESS_START_POSTGRES_URL` for serial start and
+archival, and `GETRIEBE_TEST_TASK_DATA_POSTGRES_URL` for concurrent task data.
+The recorded SQLite and PostgreSQL run passed all 86 tests. The implementation
+README documents the local PostgreSQL container. The three
+formal tools run as separate local checks so the standard test command stays
+available without their toolchains.
