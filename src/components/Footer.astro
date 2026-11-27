@@ -1,0 +1,20 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+import revisions from '../../reference-source.json';
+
+const { id } = Astro.locals.starlightRoute.entry;
+---
+
+{(id === 'documentation' || id === 'reference') && (
+  <p class="source-revisions">
+    <strong>Documented source revisions</strong>
+    <span>Engine and server <code>{revisions.engine.slice(0, 12)}</code></span>
+    <span>UI <code>{revisions.ui.slice(0, 12)}</code></span>
+    <span>Modeler <code>{revisions.modeler.slice(0, 12)}</code></span>
+  </p>
+)}
+<Default />
+
+<style>
+  p { display: flex; flex-wrap: wrap; gap: 0.35rem 0.8rem; color: var(--sl-color-gray-2); font-size: 0.9rem; }
+</style>

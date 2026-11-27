@@ -51,3 +51,23 @@ pnpm preview
 links and fragments in the rendered HTML. External links are checked during
 editorial review. The production preview includes the Pagefind search index.
 Run `pnpm build` to produce the static files on their own.
+
+### Regenerate the API reference
+
+`reference-source.json` identifies the matching engine, server, UI, and
+Modeler source revisions. The reference generator reads the declarations
+from the engine and UI distributions and calls the Effect server's OpenAPI
+export. The website builds from the checked-in generated files.
+
+Use the Node.js version of the TypeScript source distribution to regenerate
+the reference. Check out the pinned revisions and build the TypeScript and
+UI workspaces using their README instructions. Then run from this project:
+
+```sh
+node scripts/generate-reference.ts "$ENGINE_SOURCE" "$UI_SOURCE"
+node scripts/generate-reference.ts "$ENGINE_SOURCE" "$UI_SOURCE" --check
+```
+
+Use paths to the built, clean source checkouts for `ENGINE_SOURCE` and
+`UI_SOURCE`. When those source revisions change, update the pin, regenerate
+the output and review the resulting reference changes with the implementation.

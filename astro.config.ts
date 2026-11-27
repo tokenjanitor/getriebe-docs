@@ -33,6 +33,7 @@ export default defineConfig({
         './src/styles/site.css',
       ],
       components: {
+        Footer: './src/components/Footer.astro',
         Hero: './src/components/HomeHero.astro',
         PageTitle: './src/components/PageTitle.astro',
       },

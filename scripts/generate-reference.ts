@@ -1,0 +1,183 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import ts from 'typescript';
+import revisions from '../reference-source.json' with { type: 'json' };
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const [enginePath, uiPath, mode, ...extra] = process.argv.slice(2);
+if (!enginePath || !uiPath || extra.length || (mode && mode !== '--check')) {
+  throw new Error('Usage: node scripts/generate-reference.ts ENGINE_SOURCE UI_SOURCE [--check]');
+}
+const check = mode === '--check';
+const docs = 'src/content/docs/reference';
+const engine = resolve(enginePath);
+const ui = resolve(uiPath);
+const section = {
+  workflow: 'Execute workflow definitions and snapshot running instances.',
+  petri: 'Inspect and fire Petri nets with explicit token bindings.',
+  bpmn: 'Import BPMN into Getriebe’s workflow model and inspect import diagnostics.',
+  'model-check': 'Analyse supported model behaviour with bounded exploration.',
+  'process-values': 'Represent and validate scalar process data and typed values.',
+  expressions: 'Compile and evaluate expressions over typed process data.',
+  resource: 'Evaluate role and membership rules at the resource boundary.',
+  persistence: 'Connect the storage adapters and their transaction interfaces.',
+  'http-client': 'Call the same-origin worklist and session API from a browser host.',
+  worklist: 'Embed the React worklist in an application that owns the session.',
+  server: 'Compose an Effect server and register Service Task handlers.',
+} as const;
+
+function requireRevision(checkout: string, revision: string) {
+  const current = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: checkout, encoding: 'utf8' }).trim();
+  if (current !== revision) throw new Error('Expected source ' + revision + ', found ' + current);
+  execFileSync('git', ['diff', '--exit-code', '--quiet', 'HEAD'], { cwd: checkout });
+}
+
+requireRevision(engine, revisions.engine);
+requireRevision(ui, revisions.ui);
+
+type PackageSource = {
+  name: string;
+  exports: { '.': { types: string; import: string } } & Record<string, unknown>;
+};
+
+const targets = Object.entries(section).map(([slug, description]) => {
+  const source = slug === 'http-client' || slug === 'worklist' ? ui : engine;
+  const directory = resolve(source, slug === 'server' ? 'apps/server' : 'packages/' + slug);
+  const pkg = JSON.parse(readFileSync(resolve(directory, 'package.json'), 'utf8')) as PackageSource;
+  return {
+    slug,
+    description,
+    pkg,
+    directory,
+    path: resolve(directory, pkg.exports['.'].types),
+    revision: source === ui ? revisions.ui : revisions.engine,
+  };
+});
+
+const program = ts.createProgram(targets.map(({ path }) => path), {
+  module: ts.ModuleKind.NodeNext,
+  target: ts.ScriptTarget.ESNext,
+  skipLibCheck: true,
+  noEmit: true,
+});
+const checker = program.getTypeChecker();
+
+function markdown(title: string, description: string, body: string) {
+  return [
+    '---',
+    'title: ' + JSON.stringify(title),
+    'description: ' + JSON.stringify(description),
+    '---',
+    '',
+    '<!-- Generated from the pinned source. See the documentation README. -->',
+    '',
+    body.trimEnd(),
+    '',
+  ].join('\n');
+}
+
+const outputs = new Map<string, string>();
+for (const target of targets) {
+  const source = program.getSourceFile(target.path);
+  const moduleSymbol = source && checker.getSymbolAtLocation(source);
+  if (!moduleSymbol) throw new Error('Build the declarations for ' + target.pkg.name + ' before generating its reference.');
+
+  const symbols = checker.getExportsOfModule(moduleSymbol).sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  if (!symbols.length) throw new Error('No exported declarations for ' + target.pkg.name);
+  const lines = [target.description, '', 'Source revision `' + target.revision + '`.', ''];
+  const subpaths = Object.keys(target.pkg.exports).filter((path) => path !== '.');
+  if (subpaths.length) {
+    lines.push('Additional import paths:', '', ...subpaths.map((path) => '- `' + target.pkg.name + path.slice(1) + '`'), '');
+  }
+
+  for (const symbol of symbols) {
+    if (target.slug === 'server' && symbol.name === 'getriebeApi') {
+      lines.push(
+        '## getriebeApi',
+        '',
+        'The typed Effect HTTP API value for `HttpApiClient.make`. See the',
+        '[HTTP operation and schema reference](/reference/server/) for its groups and endpoints.',
+        '',
+      );
+      continue;
+    }
+    const declaration = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+    const signatures = declaration.declarations?.map((node) => {
+      const statement = ts.isVariableDeclaration(node) ? node.parent.parent : node;
+      return statement.getText().replace(/^\s*#private;\r?\n/gm, '');
+    });
+    if (!signatures?.length) throw new Error('Could not resolve the declaration of ' + symbol.name + ' in ' + target.pkg.name);
+    const description = ts.displayPartsToString(declaration.getDocumentationComment(checker)).trim();
+    lines.push('## ' + symbol.name, '');
+    if (description) lines.push(description, '');
+    lines.push('```ts', ...signatures, '```', '');
+  }
+
+  outputs.set(docs + '/libraries/' + target.slug + '.md', markdown(target.pkg.name, target.description, lines.join('\n')));
+}
+
+type Operation = {
+  summary?: string;
+  operationId?: string;
+  tags?: string[];
+  responses?: Record<string, unknown>;
+};
+type OpenApi = { openapi: string; paths: Record<string, Record<string, Operation>> };
+const server = targets.find(({ slug }) => slug === 'server');
+if (!server) throw new Error('Missing server declaration target');
+const moduleUrl = pathToFileURL(resolve(server.directory, server.pkg.exports['.'].import)).href;
+const serverModule = await import(moduleUrl) as { getriebeOpenApi(): OpenApi };
+const spec = serverModule.getriebeOpenApi();
+if (!spec.openapi.startsWith('3.') || !Object.keys(spec.paths).length) {
+  throw new Error('Expected a populated OpenAPI 3 document');
+}
+outputs.set('public/reference/getriebe.openapi.json', JSON.stringify(spec, null, 2) + '\n');
+
+const groupLabels: Record<string, string> = {
+  adminProblems: 'Open process problems',
+  administration: 'Accounts and roles',
+  health: 'Readiness',
+  instances: 'Process instances',
+  models: 'Models and deployments',
+  serviceTasks: 'Service Tasks',
+  session: 'Sessions',
+  worklist: 'Worklist and User Tasks',
+};
+const groups = new Map<string, string[]>();
+const methods = new Set(['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace']);
+for (const [path, operations] of Object.entries(spec.paths).sort(([a], [b]) => a.localeCompare(b, 'en'))) {
+  for (const [method, operation] of Object.entries(operations)) {
+    if (!methods.has(method)) continue;
+    const group = operation.tags?.[0] ?? 'Operations';
+    const rows = groups.get(group) ?? [];
+    const summary = (operation.summary ?? operation.operationId ?? '').replaceAll('|', '\\|').replaceAll('\n', ' ');
+    const codes = Object.keys(operation.responses ?? {}).join(', ');
+    rows.push('| `' + method.toUpperCase() + ' ' + path + '` | ' + summary + ' | ' + codes + ' |');
+    groups.set(group, rows);
+  }
+}
+const api = [
+  'This reference lists the Effect server operations at source revision `' + revisions.engine + '`.',
+  'Download [the full OpenAPI document](/reference/getriebe.openapi.json) for request and response schemas.',
+  '',
+  'See the [HTTP session contract](/specification/http-session/) and the',
+  '[server integration guide](/guides/integration/server/) for session and CSRF handling.',
+  '',
+];
+for (const [group, rows] of groups) {
+  api.push('## ' + (groupLabels[group] ?? group), '', '| Method and path | Operation | Response status |', '| --- | --- | --- |', ...rows, '');
+}
+outputs.set(docs + '/server.md', markdown('Server HTTP API', 'Operations and OpenAPI schemas for the Getriebe Effect server.', api.join('\n')));
+
+for (const [file, contents] of outputs) {
+  const destination = resolve(root, file);
+  if (check) {
+    if (readFileSync(destination, 'utf8') !== contents) throw new Error('Generated reference differs in ' + file);
+  } else {
+    mkdirSync(dirname(destination), { recursive: true });
+    writeFileSync(destination, contents);
+  }
+}
+console.log((check ? 'Verified ' : 'Generated ') + outputs.size + ' reference files.');

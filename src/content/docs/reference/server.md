@@ -1,0 +1,98 @@
+---
+title: "Server HTTP API"
+description: "Operations and OpenAPI schemas for the Getriebe Effect server."
+---
+
+<!-- Generated from the pinned source. See the documentation README. -->
+
+This reference lists the Effect server operations at source revision `0ed8fb52f7dcec4a6218cd88bfdc416bf0cab5ff`.
+Download [the full OpenAPI document](/reference/getriebe.openapi.json) for request and response schemas.
+
+See the [HTTP session contract](/specification/http-session/) and the
+[server integration guide](/guides/integration/server/) for session and CSRF handling.
+
+## Open process problems
+
+| Method and path | Operation | Response status |
+| --- | --- | --- |
+| `GET /api/v1/admin/problems` | adminProblems.listProblems | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+
+## Models and deployments
+
+| Method and path | Operation | Response status |
+| --- | --- | --- |
+| `GET /api/v1/capabilities` | models.getCapabilities | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `POST /api/v1/deployments` | models.deployModel | 201, 400, 401, 403, 409, 413, 415, 422, 500, 503 |
+| `GET /api/v1/deployments/{deploymentId}` | models.getDeployment | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/model-validations` | models.validateModel | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `GET /api/v1/model-versions/{versionId}` | models.getVersion | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/model-versions/{versionId}/archive` | models.archive | 204, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/model-versions/{versionId}/bpmn` | models.getBpmn | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/model-versions/{versionId}/reactivate` | models.reactivate | 204, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/model-versions/{versionId}/start-data-schema` | models.getStartSchema | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/models` | models.listModels | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `GET /api/v1/models/{modelId}` | models.getModel | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/models/{modelId}/history` | models.getHistory | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/models/{modelId}/versions` | models.listVersions | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+
+## Readiness
+
+| Method and path | Operation | Response status |
+| --- | --- | --- |
+| `GET /api/v1/health/ready` | health.ready | 200, 503 |
+
+## Process instances
+
+| Method and path | Operation | Response status |
+| --- | --- | --- |
+| `GET /api/v1/instances` | instances.list | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `GET /api/v1/instances/{instanceId}` | instances.get | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/models/{modelId}/instances` | instances.start | 201, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
+
+## Sessions
+
+| Method and path | Operation | Response status |
+| --- | --- | --- |
+| `POST /api/v1/login` | session.login | 200, 400, 401, 403, 409, 413, 415, 422, 429, 500, 503 |
+| `POST /api/v1/logout` | session.logout | 204, 400, 401, 403, 409, 413, 415, 422, 429, 500, 503 |
+| `GET /api/v1/profile` | session.profile | 200, 400, 401, 403, 409, 413, 415, 422, 429, 500, 503 |
+| `GET /api/v1/session/csrf` | session.csrf | 200, 400, 401, 403, 409, 413, 415, 422, 429, 500, 503 |
+
+## Accounts and roles
+
+| Method and path | Operation | Response status |
+| --- | --- | --- |
+| `POST /api/v1/profile/password` | administration.changePassword | 204, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `GET /api/v1/roles` | administration.listRoles | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `POST /api/v1/roles` | administration.createRole | 201, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `GET /api/v1/roles/{roleKey}` | administration.getRole | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `PATCH /api/v1/roles/{roleKey}` | administration.renameRole | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `DELETE /api/v1/roles/{roleKey}` | administration.deleteRole | 204, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/users` | administration.listUsers | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `POST /api/v1/users` | administration.createUser | 201, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/users/{userId}` | administration.getUser | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `PATCH /api/v1/users/{userId}` | administration.updateUser | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `DELETE /api/v1/users/{userId}` | administration.deleteUser | 204, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/users/{userId}/password` | administration.resetPassword | 204, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `PUT /api/v1/users/{userId}/roles` | administration.replaceRoles | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+
+## Service Tasks
+
+| Method and path | Operation | Response status |
+| --- | --- | --- |
+| `GET /api/v1/service-tasks/{executionId}` | serviceTasks.get | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/service-tasks/{executionId}/attempts` | serviceTasks.retry | 201, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/service-tasks/{executionId}/attempts/{attemptId}` | serviceTasks.getAttempt | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+
+## Worklist and User Tasks
+
+| Method and path | Operation | Response status |
+| --- | --- | --- |
+| `GET /api/v1/tasks/{taskId}` | worklist.get | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/tasks/{taskId}/attempts` | worklist.startAttempt | 201, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/tasks/{taskId}/attempts/{attemptId}` | worklist.getAttempt | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/tasks/{taskId}/claim` | worklist.claim | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/tasks/{taskId}/complete` | worklist.complete | 200, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
+| `GET /api/v1/tasks/{taskId}/history` | worklist.history | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/tasks/{taskId}/release` | worklist.release | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/worklist` | worklist.list | 200, 400, 401, 403, 409, 413, 415, 500, 503 |

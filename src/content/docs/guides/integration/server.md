@@ -103,3 +103,5 @@ rmdir "$session_dir"
 ```
 
 For the next step, see how to [validate a model and manage its versions](/guides/modeling/).
+
+Look up requests and schemas in the [Server HTTP API reference](/reference/server/).

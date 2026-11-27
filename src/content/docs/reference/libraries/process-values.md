@@ -1,0 +1,149 @@
+---
+title: "@getriebe/process-values"
+description: "Represent and validate scalar process data and typed values."
+---
+
+<!-- Generated from the pinned source. See the documentation README. -->
+
+Represent and validate scalar process data and typed values.
+
+Source revision `0ed8fb52f7dcec4a6218cd88bfdc416bf0cab5ff`.
+
+## calculate
+
+```ts
+export declare function calculate(operation: NumericOperation, left: NumericValue, right: NumericValue): NumericValue;
+```
+
+## compareNumbers
+
+```ts
+export declare function compareNumbers(left: NumericValue, right: NumericValue): -1 | 0 | 1;
+```
+
+## DECIMAL_INTEGER_DIGITS
+
+```ts
+export declare const DECIMAL_INTEGER_DIGITS = 128;
+```
+
+## DECIMAL_SCALE
+
+```ts
+export declare const DECIMAL_SCALE = 128;
+```
+
+## DecimalRounding
+
+```ts
+export type DecimalRounding = "HALF_UP" | "HALF_EVEN";
+```
+
+## DecimalValue
+
+```ts
+export type DecimalValue = Readonly<{
+    kind: "decimal";
+    value: string;
+    [validNumber]: true;
+}>;
+```
+
+## decodeProcessData
+
+```ts
+export declare function decodeProcessData(fields: Readonly<Record<string, ValueKind>>, input: unknown): ProcessData;
+```
+
+## decodeProcessValue
+
+```ts
+export declare function decodeProcessValue<K extends ValueKind>(kind: K, input: unknown): Extract<ProcessValue, {
+    kind: K;
+}>;
+```
+
+## divideRounded
+
+```ts
+export declare function divideRounded(left: NumericValue, right: NumericValue, scale: number, mode: DecimalRounding): DecimalValue;
+```
+
+## encodeProcessValue
+
+```ts
+export declare function encodeProcessValue(value: ProcessValue): string | boolean;
+```
+
+## LONG_MAX
+
+```ts
+export declare const LONG_MAX: bigint;
+```
+
+## LONG_MIN
+
+```ts
+export declare const LONG_MIN: bigint;
+```
+
+## longValue
+
+```ts
+export declare function longValue(value: bigint): LongValue;
+```
+
+## LongValue
+
+```ts
+export type LongValue = Readonly<{
+    kind: "long";
+    value: bigint;
+    [validNumber]: true;
+}>;
+```
+
+## NumericValue
+
+```ts
+export type NumericValue = LongValue | DecimalValue;
+```
+
+## ProcessData
+
+```ts
+export type ProcessData = Readonly<Partial<Record<string, ProcessValue>>>;
+```
+
+## ProcessValue
+
+```ts
+export type ProcessValue = NumericValue | Readonly<{
+    kind: "string";
+    value: string;
+}> | Readonly<{
+    kind: "boolean";
+    value: boolean;
+}>;
+```
+
+## ValueError
+
+```ts
+export declare class ValueError extends Error {
+    readonly code: ValueErrorCode;
+    constructor(code: ValueErrorCode, message: string);
+}
+```
+
+## ValueErrorCode
+
+```ts
+export type ValueErrorCode = "invalid_value" | "out_of_range" | "division_by_zero" | "inexact_division";
+```
+
+## ValueKind
+
+```ts
+export type ValueKind = "string" | "boolean" | "long" | "decimal";
+```

@@ -89,3 +89,5 @@ removes it when done. Read the
 [embedded-execution contract](/specification/mvp/#wf-001--embedded-execution)
 and [persistence contracts](/specification/mvp/#persistence) for those
 boundaries.
+
+Find the declarations in the [workflow package reference](/reference/libraries/workflow/).
