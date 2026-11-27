@@ -10,6 +10,8 @@ conformance, production suitability, or compatibility between study revisions.
   CSRF handling for clients.
 - [HTTP task assignment binding](specification/http-task-assignment.md) defines
   personal assignment and its observable error behavior.
+- [Embedded React worklist](specification/react-worklist.md) defines the host
+  boundary and observable component behavior.
 - [HTTP administrative problem overview](specification/http-admin-problems.md)
   defines the open-problem list and its visibility boundaries.
 - [MVP capability profile](specification/capabilities.md) relates those
