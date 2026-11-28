@@ -120,6 +120,31 @@ and repeated timer requests leave the current state unchanged.
 See [BPMN-012](../catalogues/bpmn-features.md#bpmn-012--interrupting-boundary-timer)
 for the supported attachment, duration literal and graph rules.
 
+### WF-010 — Parallel Multi-Instance User Task
+
+At activation the workflow reads the complete ordered input collection.
+Each entry must be unique and present in the Resource lookup. A missing,
+empty or invalid collection fails activation before any member becomes
+available. Each member has its own activation identity, a zero-based index
+and a model-selected role. The task input exposes the local item and any
+shared inputs. All votes in the round concern the same input data.
+
+Each member completes with one boolean value. While members remain open,
+completed votes belong to the round and its outgoing flow stays blocked.
+The last completion publishes the full boolean collection in input order
+and enables the outgoing flow once. Every new round gets its own identity
+and member identities.
+
+The embedded workflow snapshot preserves a pending round, its member
+identities and recorded votes. A completion call returns the process-data
+update only when the round finishes. An embedded host applies that update
+before advancing the resulting state. The server persists each vote and
+its audit together with the workflow state. The final vote also includes
+the collection update and progression in that transaction.
+
+See [BPMN-013](../catalogues/bpmn-features.md#bpmn-013--parallel-multi-instance-user-task)
+for modeling and Resource-lookup constraints.
+
 ## Process data
 
 ### DATA-001 — Scalar values
@@ -160,6 +185,13 @@ prevents progression. For User Tasks the task remains open and claimed, and
 the assignee may explicitly begin a new attempt with refreshed inputs. The
 history preserves the earlier inputs and the conflict and distinguishes them
 from a successful result.
+
+### DATA-005 — Collections
+
+The model may declare flat homogeneous collections of strings or
+booleans. JSON carries each collection as an array of native values of
+the declared element type. The order is significant. Collection fields
+are otherwise subject to the same rules for absence and null as scalars.
 
 ## Resources and audit
 

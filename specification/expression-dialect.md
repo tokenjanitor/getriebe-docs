@@ -32,6 +32,7 @@ Tables 8.1 and 8.43.
 | Arithmetic | Unary `+` and `-`, binary `+`, `-`, `*` and `/` take numbers. Binary arithmetic on two longs returns a long. A decimal operand makes the result a decimal. |
 | Comparison | `=`, `!=`, `<`, `<=`, `>` and `>=` compare numeric values and return boolean. `=` and `!=` also compare two strings or two booleans. String equality compares the actual string values, without case folding or Unicode normalization. |
 | Boolean operations | `and`, `or` and `not(value)` take booleans and return boolean. |
+| Boolean collection | `all(values)` takes a boolean collection and returns true when every value is true. An empty boolean collection gives true. A parallel review requires a nonempty input independently of this expression. |
 | Explicit rounding | `round_div_half_up(a, b, scale)` and `round_div_half_even(a, b, scale)` take two numbers and a nonnegative long scale. Both return decimal. |
 
 Parentheses and calls bind most tightly, then unary signs, multiplication and
@@ -40,9 +41,18 @@ arithmetic of equal precedence groups from the left. Use parentheses to
 make the grouping explicit.
 
 The available operations are pure and deterministic. General function
-calls, exponentiation, lists, contexts, temporal values and external effects
-are outside the dialect. An expression has no access to the clock, random
+calls, exponentiation, collection literals and comparisons, contexts,
+temporal values and external effects are outside the dialect.
+An expression has no access to the clock, random
 values, storage, a network or host functions.
+
+The Resource Parameter Binding on a parallel Multi-Instance User Task
+has a separate expression context. Its complete expression has the form
+`lookup(localItem, "key", "resourceId", ...)`. The first argument names the
+local string input item. Each following key and target is a string literal.
+Keys are unique and every target is the ID of a declared unparameterized
+BPMN Resource. The lookup compares exact strings. Deployment resolves all
+targets, and activation requires a matching key for every input item.
 
 ## Evaluation and limits
 

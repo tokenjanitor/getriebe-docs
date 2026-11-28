@@ -124,7 +124,8 @@ identities and complex resource expressions are outside the profile. See
 The profile supports Standard Loop Characteristics on User and Service
 Tasks, with before/after condition checks and an optional iteration maximum.
 A structured Sequence Flow cycle with exclusive routing is a distinct
-modeling form. Multi-instance activities are outside the profile.
+modeling form. See [BPMN-013](#bpmn-013--parallel-multi-instance-user-task)
+for the separate Multi-Instance form.
 See §10.3.8 and Table 10.28, and
 [WF-005](../specification/mvp.md#wf-005--iteration).
 
@@ -176,6 +177,36 @@ units, negative and zero durations, dynamic expressions, `timeDate`,
 `timeCycle`, and non-interrupting events. The dialect is a Getriebe
 interoperability constraint expressed through BPMN's standard language
 declaration. See [WF-009](../specification/mvp.md#wf-009--interrupting-user-task-deadline).
+
+## BPMN-013 — Parallel Multi-Instance User Task
+
+BPMN 2.0.2 defines loop data references and local input and output items
+on Multi-Instance Loop Characteristics. Task input/output specification
+and direct Data Associations connect the collection ports to process
+data. A Potential Owner can reference a Resource and bind a value to a
+declared Resource Parameter. See §§10.3.1, 10.3.4, 10.3.8 and 13.3.7 of
+the [BPMN specification](https://www.omg.org/spec/BPMN/2.0.2/PDF).
+
+Getriebe supports parallel User Tasks with `isSequential="false"` and
+`behavior="All"` or their BPMN defaults. A model declares one string
+collection input, one boolean collection output and the corresponding
+scalar local items. Use `loopDataInputRef` and `loopDataOutputRef` to
+reference the task ports. The collection Item Definitions use
+`isCollection="true"` with `xsd:string` or `xsd:boolean` as the
+`structureRef`. The task may also read shared scalar inputs.
+
+The Potential Owner refers to a Resource with one string parameter.
+Its Resource Parameter Binding uses a formal expression in the
+[Getriebe dialect](../specification/expression-dialect.md) to map the local
+input item to a declared Resource ID. Getriebe resolves those target
+IDs to identically named server role keys at deployment. The Resource
+that declares the parameter needs no server role for this use.
+Membership in a bound role is evaluated through the current worklist rules.
+
+This profile covers full synchronization of a fixed input list.
+Sequential instances, loop cardinality expressions, early completion,
+personal recipients and Boundary Timers on the Multi-Instance task
+are outside the profile. See [WF-010](../specification/mvp.md#wf-010--parallel-multi-instance-user-task).
 
 ## Scope boundaries
 

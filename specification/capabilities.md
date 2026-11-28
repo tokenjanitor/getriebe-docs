@@ -19,6 +19,7 @@ revision. Restart protection applies to supported durable configurations.
 | CAP-008 Versioned deployment and process access | [API-001 to API-004](mvp.md#server), [BPMN-011](../catalogues/bpmn-features.md#bpmn-011--xml-interchange-and-diagram) | One executable process per document. |
 | CAP-009 Model checks | [CHECK-001 and CHECK-002](mvp.md#model-checking) | The result states the scope and limits of each property check. |
 | CAP-010 Interrupting User Task deadlines | [WF-009](mvp.md#wf-009--interrupting-user-task-deadline), [BPMN-012](../catalogues/bpmn-features.md#bpmn-012--interrupting-boundary-timer) | One interrupting fixed-duration timer per User Task. The import capability ID is `boundary-timer`. |
+| CAP-011 Parallel Multi-Instance User Tasks | [WF-010](mvp.md#wf-010--parallel-multi-instance-user-task), [DATA-005](mvp.md#data-005--collections), [BPMN-013](../catalogues/bpmn-features.md#bpmn-013--parallel-multi-instance-user-task) | Fixed ordered string input, one boolean per role-bound member and completion of every member. The import capability ID is `parallel-multi-instance`. |
 
 The TypeScript server advertises `personal-assignment` separately from
 `user-task`; a model with a Human Performer requires both capabilities.
