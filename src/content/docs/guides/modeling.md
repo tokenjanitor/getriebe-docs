@@ -62,6 +62,21 @@ assignment time. Personal work appears already assigned. Follow the
 [task assignment contract](/specification/http-task-assignment/) when
 implementing clients that handle both modes.
 
+## Add a User Task deadline
+
+Select a User Task and choose **Add deadline**. Set its **Duration** and
+connect the Boundary Timer's outgoing Sequence Flow to the timeout path.
+Use a User Task for the escalation when another person needs to take over.
+If the paths converge, merge the regular and timeout alternatives with an
+exclusive gateway before a shared continuation. Inside a synchronized
+parallel branch, both alternatives must reach that branch's join.
+
+A timer can attach to a User Task that repeats through the process graph.
+The combination with Standard Loop Characteristics on the same task is
+outside the supported profile. Validate against the server that will run
+the model. It must advertise `boundary-timer`. See the [BPMN profile](/catalogues/bpmn-features/#bpmn-012--interrupting-boundary-timer)
+and the [order deadline tutorial](/tutorials/model-a-process/deadline/).
+
 ## Bind a Service Task
 
 Set a **Handler key** and declare matching input and output names and

@@ -21,7 +21,8 @@ const descriptionId = kind + '-description';
         </marker>
       </defs>
       <g class="flows">
-        {diagram.edges.map((edge) => <path d={edge} marker-end={`url(#${marker})`} />)}
+        {diagram.edges.map((edge) => <path d={typeof edge === 'string' ? edge : edge.path}
+          data-edge={typeof edge === 'string' ? undefined : edge.id} marker-end={`url(#${marker})`} />)}
       </g>
       <g class="nodes">
         {diagram.nodes.map(({ id, shape, label, x, y, labelAt }) => (
@@ -35,6 +36,14 @@ const descriptionId = kind + '-description';
               <>
                 <rect class="symbol" x="-64" y="-22" width="128" height="44" rx="8" />
                 <text y="5">{label}</text>
+                {kind === 'deadline' && id === 'review' && <text class="withdrawal-status" y="-29">Withdrawn</text>}
+              </>
+            ) : shape === 'timer' ? (
+              <>
+                <circle class="symbol" r="15" />
+                <circle class="symbol" r="11.5" />
+                <path class="clock-hand" d="M0 -7V0L5 3" />
+                <text x={labelAt?.[0]} y={labelAt?.[1]}>{label}</text>
               </>
             ) : (
               <>
@@ -111,6 +120,11 @@ const descriptionId = kind + '-description';
   .symbol { fill: var(--sl-color-bg); stroke: var(--sl-color-gray-2); stroke-width: 1.7; }
   .symbol.strong { stroke-width: 3.4; }
   [data-active] .symbol { stroke: var(--sl-color-accent-high); stroke-width: 2.8; }
+  .flows [data-active] { stroke: var(--sl-color-accent-high); stroke-width: 3; }
+  .clock-hand { fill: none; stroke: var(--sl-color-gray-2); stroke-width: 1.7; stroke-linecap: round; }
+  [data-withdrawn] .symbol { stroke-dasharray: 4 3; }
+  .withdrawal-status { display: none; }
+  [data-withdrawn] .withdrawal-status { display: inline; }
   .token {
     display: none;
     fill: var(--sl-color-accent-high);

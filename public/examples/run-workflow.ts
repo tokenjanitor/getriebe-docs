@@ -6,7 +6,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65_535) {
   throw new Error('GETRIEBE_DEMO_PORT must be a TCP port number.');
 }
 const origin = 'http://127.0.0.1:' + port;
-type DemoUser = 'requester' | 'reviewer';
+type DemoUser = 'admin' | 'requester' | 'reviewer' | 'senior-reviewer';
 
 async function send(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(origin + '/api/v1' + path, {
@@ -60,7 +60,14 @@ async function signIn(username: DemoUser) {
 type Client = Awaited<ReturnType<typeof signIn>>;
 type Instance = { id: string; status: string; data: Record<string, unknown> };
 type Model = { id: string; bpmnIdentity: { processId: string }; defaultVersionId: string };
-type Task = { id: string; bpmnElementId: string; currentAttempt: { id: string; inputs: Record<string, unknown> } };
+type Task = {
+  id: string;
+  instanceId: string;
+  bpmnElementId: string;
+  dueAt?: string;
+  state: string;
+  currentAttempt: { id: string; inputs: Record<string, unknown> };
+};
 
 async function start(client: Client, processId: string, data: object): Promise<Instance> {
   const { items } = await client.get<{ items: Model[] }>('/models');
@@ -119,21 +126,99 @@ async function tutorial(requester: Client, reviewer: Client, stage: Stage, detai
   if (stage === 'service') assert.equal(completed.data.eligible, true);
 }
 
+async function prepareDeadline() {
+  const admin = await signIn('admin');
+  try {
+    const key = 'senior-reviewer';
+    const { items: roles } = await admin.get<{ items: { key: string }[] }>('/roles');
+    if (!roles.some(role => role.key === key))
+      await admin.post('/roles', { key, name: 'Senior reviewer' });
+    const { items: users } = await admin.get<{ items: { username: string; roles: string[] }[] }>('/users');
+    const user = users.find(({ username }) => username === key);
+    if (user === undefined) {
+      await admin.post('/users', { username: key, password: key, roles: [key] });
+    } else {
+      assert.ok(user.roles.includes(key), 'Assign the existing senior reviewer to the senior-reviewer role.');
+    }
+    console.log('Senior reviewer role and local account ready.');
+  } finally {
+    await admin.post('/logout');
+  }
+}
+
+async function runDeadline(requester: Client, reviewer: Client, step: string, id?: string, taskId?: string) {
+  if (step === 'resume') {
+    assert.ok(id && taskId);
+    const instance = await requester.get<Instance>('/instances/' + encodeURIComponent(id));
+    const senior = await signIn('senior-reviewer');
+    try {
+      const worklist = '/worklist?instanceId=' + encodeURIComponent(id);
+      for (let retry = 0; retry < 150; retry++) {
+        const { items } = await senior.get<{ items: Task[] }>(worklist);
+        if (items.some(({ bpmnElementId }) => bpmnElementId === 'seniorReview')) {
+          const taskPath = '/tasks/' + encodeURIComponent(taskId);
+          const previous = await reviewer.get<Task>(taskPath);
+          assert.equal(previous.instanceId, id);
+          assert.equal(previous.bpmnElementId, 'reviewOrder');
+          assert.equal(previous.state, 'withdrawn');
+          const { items: history } = await reviewer.get<{ items: { event: string; at: string; dueAt?: string }[] }>(
+            taskPath + '/history',
+          );
+          const withdrawal = history.find(({ event }) => event === 'withdrawn');
+          assert.ok(withdrawal);
+          console.log('Review order was withdrawn at', withdrawal.at, '(due', withdrawal.dueAt + ').');
+          await complete(senior, instance, 'seniorReview', { approved: true });
+          assert.equal((await finish(requester, instance)).data.approved, true);
+          return;
+        }
+        await sleep(500);
+      }
+      throw new Error('No Senior review arrived for instance ' + id + '. Check the stored deadline and the server capability.');
+    } finally {
+      await senior.post('/logout');
+    }
+  }
+
+  const { user } = await requester.get<{ user: { id: string } }>('/profile');
+  const process = step === 'normal' ? 'orderApprovalWithDeadline' : 'orderApprovalDeadlineDemo';
+  const instance = await start(requester, process, { amount: '125.50', requesterId: user.id });
+  if (step === 'normal') {
+    await complete(reviewer, instance, 'reviewOrder', { approved: true });
+    assert.equal((await finish(requester, instance)).data.approved, true);
+    return;
+  }
+  const { items } = await reviewer.get<{ items: Task[] }>('/worklist?instanceId=' + instance.id);
+  const task = items.find(({ bpmnElementId }) => bpmnElementId === 'reviewOrder');
+  assert.ok(task?.dueAt, 'Expected reviewOrder with a deadline');
+  await reviewer.post('/tasks/' + task.id + '/claim');
+  console.log('Claimed reviewOrder. Due at', task.dueAt);
+  console.log('Resume with: node run-workflow.ts deadline resume', instance.id, task.id);
+}
+
 async function main() {
-  const [command = 'order', stage, route = 'summary', order = 'references-first', ...extra] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const [command = 'order', stage, route = 'summary', order = 'references-first', ...extra] = args;
   const selected = stages.find((value) => value === stage);
   const validTutorial = command === 'tutorial' && selected &&
     ['summary', 'detailed'].includes(route) && ['references-first', 'file-first'].includes(order);
-  if (extra.length || !(validTutorial || (command === 'order' && stage === undefined))) {
-    throw new Error('Usage: node run-workflow.ts order | tutorial <linear|choice|parallel|service> [summary|detailed] [references-first|file-first]');
+  const validDeadline = command === 'deadline' &&
+    (stage === 'resume' ? args.length === 4 : ['prepare', 'normal', 'wait'].includes(stage ?? '') && args.length === 2);
+  if (extra.length || !(validTutorial || validDeadline || (command === 'order' && stage === undefined))) {
+    throw new Error('Usage: node run-workflow.ts order | tutorial <linear|choice|parallel|service> [summary|detailed] [references-first|file-first] | deadline <prepare|normal|wait|resume INSTANCE_ID TASK_ID>');
   }
 
   const ready = await read<{ ready: boolean }>(await send('/health/ready'));
   assert.equal(ready.ready, true);
+  if (command === 'deadline' && stage === 'prepare') {
+    await prepareDeadline();
+    return;
+  }
   const requester = await signIn('requester');
   const reviewer = await signIn('reviewer');
   try {
-    if (command === 'order') {
+    if (command === 'deadline' && stage !== undefined) {
+      await runDeadline(requester, reviewer, stage, args[2], args[3]);
+    } else if (command === 'order') {
       const { user } = await requester.get<{ user: { id: string } }>('/profile');
       const instance = await start(requester, 'orderApproval', { amount: '125.50', requesterId: user.id });
       await complete(reviewer, instance, 'reviewOrder', { approved: true });

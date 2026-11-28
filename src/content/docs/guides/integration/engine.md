@@ -91,3 +91,48 @@ and [persistence contracts](/specification/mvp/#persistence) for those
 boundaries.
 
 Find the declarations in the [workflow package reference](/reference/libraries/workflow/).
+
+## Run a User Task deadline
+
+The embedding supplies UTC epoch milliseconds when `advance` activates
+timed work. Use the returned `nextTimer` to schedule a wake-up. Pass the
+current time and the intended activation ID to `fireDueTimer`. After firing,
+call `advance` to continue along the timeout flow. This example uses the
+imports from the first example and a clock you can set explicitly.
+
+```ts
+const timed = new Workflow({
+  id: "timed-review",
+  nodes: [
+    { id: "start", kind: "start" },
+    { id: "review", kind: "userTask" },
+    { id: "deadline", kind: "boundaryTimer", attachedTo: "review", durationMs: 500 },
+    { id: "accepted", kind: "end" },
+    { id: "expired", kind: "end" },
+  ],
+  flows: [
+    { id: "begin", source: "start", target: "review" },
+    { id: "normal", source: "review", target: "accepted" },
+    { id: "timeout", source: "deadline", target: "expired" },
+  ],
+});
+
+const now = 1_800_000_000_000;
+const beforeReview = timed.advance(timed.start()).instance;
+const pending = timed.advance(beforeReview, {}, { now }).instance;
+const restored = timed.restore(pending.snapshot());
+const deadline = restored.nextTimer;
+assert.ok(deadline);
+assert.equal(deadline.dueAt, now + 500);
+assert.equal(timed.fireDueTimer(restored, deadline.dueAt - 1).status, "ignored");
+
+const fired = timed.fireDueTimer(restored, deadline.dueAt, deadline.activityId);
+assert.equal(fired.status, "fired");
+assert.deepEqual(timed.advance(fired.instance).instance.reachedEnds, ["expired"]);
+```
+
+Use one transaction or serialized command path for completion and
+interruption. Read the current committed snapshot before deciding either
+operation. An early or stale timer leaves the instance unchanged.
+[The deadline contract](/specification/mvp/#wf-009--interrupting-user-task-deadline)
+defines the time range and race semantics.

@@ -57,6 +57,24 @@ exit, with a manual choice standing in for the route condition.
 
 See the [iteration contract](/specification/mvp/#wf-005--iteration).
 
+## Cancel Activity (WCP-19)
+
+The order-review deadline illustrates the **Cancel Activity** pattern from
+Russell and colleagues' revised 2006 catalogue. The deadline is an
+interrupting BPMN Boundary Timer attached to **Review order**. The two
+outcomes consume the same waiting activation.
+[Workflow Control-Flow Patterns, §3.3.6](https://pure.tue.nl/ws/portalfiles/portal/2456784/710796038377571.pdf).
+
+<PatternDemo kind="deadline" />
+
+| First event processed | Result |
+| --- | --- |
+| The reviewer completes the task | **Review order** completes and the regular path continues. |
+| The timer fires at or after the deadline | **Review order** is withdrawn. The timeout path activates **Senior review**. |
+
+The buttons represent processing order. For a live clock, task history
+and restart, use the [order deadline tutorial](/tutorials/model-a-process/deadline/).
+
 ## Blocked join
 
 This example intentionally connects an exclusive split to a parallel join.

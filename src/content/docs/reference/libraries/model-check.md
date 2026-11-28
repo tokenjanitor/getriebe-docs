@@ -7,7 +7,7 @@ description: "Analyse supported model behaviour with bounded exploration."
 
 Analyse supported model behaviour with bounded exploration.
 
-Source revision `0ed8fb52f7dcec4a6218cd88bfdc416bf0cab5ff`.
+Source revision `8cf52c1d12673ccf0e78b727ddfcf68428006fc4`.
 
 ## BehavioralCheck
 
@@ -70,7 +70,7 @@ export type BehaviorResult = "proven" | "violated" | "unknown" | "not_checked";
 ## checkerVersion
 
 ```ts
-export declare const checkerVersion = "marking-search/v1";
+export declare const checkerVersion = "marking-search/v2";
 ```
 
 ## checkModelBehavior

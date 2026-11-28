@@ -14,6 +14,11 @@ and use the same path when restarting. To select PostgreSQL, set
 server account can use. The server checks its schema and identity state
 before listening. Check `GET /api/v1/health/ready` for readiness.
 
+A newly initialized Effect-server database supports task deadlines. With
+a signed-in session, check `GET /api/v1/capabilities` before deploying a timed
+model. The `boundary-timer` feature must have status `supported`. A database
+initialized with the previous schema can continue to run its existing profile.
+
 Use `GETRIEBE_DEMO=false` for a separate installation with operator
 credentials. A new store in this mode requires `GETRIEBE_ADMIN_PASSWORD`;
 `GETRIEBE_ADMIN_USERNAME` defaults to `admin`. Changing demo settings
@@ -51,6 +56,21 @@ it before an administrator requests a fresh attempt at
 `POST /api/v1/service-tasks/{executionId}/attempts`. The retry response
 identifies the new attempt. A current running attempt or completed
 execution cannot be retried.
+
+## Recover and investigate deadlines
+
+The server checks persistent deadlines when it starts and processes overdue
+work. If storage is temporarily unavailable, it retries and logs repeated
+processing failures. An unconfirmed timer commit is followed by a read of
+the stored activation. The worker may retry if that same activation remains
+open and due. A personal assignment that cannot be resolved on the timeout
+path appears as an instance problem.
+
+Use task history to compare the `withdrawn` event's `at` and `dueAt`
+timestamps. The event also identifies the Boundary Event, activation and
+the attempt when one was present. Firing can occur after the due time according to server clock,
+load and retry conditions. The supported configuration has one server
+process. See the [deadline transaction contract](/specification/mvp/#store-001--atomic-changes).
 
 See the [administrative problem contract](/specification/http-admin-problems/)
 for the visibility rules and the fields returned by the live list.

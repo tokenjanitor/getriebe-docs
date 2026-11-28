@@ -7,7 +7,7 @@ description: "Evaluate role and membership rules at the resource boundary."
 
 Evaluate role and membership rules at the resource boundary.
 
-Source revision `0ed8fb52f7dcec4a6218cd88bfdc416bf0cab5ff`.
+Source revision `8cf52c1d12673ccf0e78b727ddfcf68428006fc4`.
 
 ## assertCanAct
 
@@ -27,7 +27,7 @@ export declare class AssignmentError extends Error {
 ## AssignmentErrorCode
 
 ```ts
-export type AssignmentErrorCode = "forbidden" | "task-not-open" | "task-already-claimed" | "task-not-assigned";
+export type AssignmentErrorCode = "forbidden" | "task-not-open" | "task-withdrawn" | "task-already-claimed" | "task-not-assigned";
 ```
 
 ## availableActions
@@ -78,7 +78,7 @@ export interface TaskActor extends Person {
 export interface TaskAssignment {
     readonly roleKey?: string;
     readonly recipientId?: string;
-    readonly state: "open" | "completed";
+    readonly state: "open" | "completed" | "withdrawn";
     readonly assignee?: Person;
 }
 ```

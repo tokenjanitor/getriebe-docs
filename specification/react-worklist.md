@@ -14,6 +14,12 @@ representation as authorization: the server checks every command again. If a
 command conflicts with a concurrent change, the component reports the conflict
 and reloads current state. A missing or expired session is reported to the host.
 
+For a timed offer the component renders the optional `dueAt` in local time.
+A withdrawn task offers no worklist actions. A conflicting action that
+receives `task-withdrawn` reports the withdrawal and refreshes the list.
+Authorized task history remains available through the
+[HTTP binding](http-task-assignment.md#task-deadlines).
+
 The embedding contract separates required functional CSS from an optional
 visual theme and provides a small documented set of design tokens with
 defaults. No global CSS reset is required. Styles are scoped against typical

@@ -22,6 +22,8 @@ test('each state refers to its own diagram and has defined successors', () => {
     for (const state of Object.values(patternRules[key])) {
       for (const token of state.tokens) assert.ok(Object.hasOwn(diagrams[key].tokens, token));
       for (const action of state.actions) assert.ok(Object.hasOwn(patternRules[key], action.next));
+      if (state.path) assert.ok(diagrams[key].edges.some(edge => typeof edge !== 'string' && edge.id === state.path));
+      if (state.withdrawn) assert.ok(diagrams[key].nodes.some(node => node.id === state.withdrawn));
     }
   }
 });
@@ -55,4 +57,15 @@ test('parallel join waits after either first completion', () => {
   assert.deepEqual(moves('parallel', ['Start process', 'Complete File document', 'Complete Check references']), [
     ['upper', 'lower'], ['upper', 'join-lower'], ['end'],
   ]);
+});
+
+test('deadline has exactly one winner and marks the withdrawn activity only on timeout', () => {
+  assert.deepEqual(moves('deadline', ['Complete review']), [['end']]);
+  assert.deepEqual(moves('deadline', ['Fire timer']), [['senior']]);
+  assert.equal(patternRules.deadline.completed.withdrawn, undefined);
+  assert.equal(patternRules.deadline.completed.path, 'completed');
+  assert.equal(patternRules.deadline.timedOut.withdrawn, 'review');
+  assert.equal(patternRules.deadline.timedOut.path, 'timeout');
+  assert.deepEqual(patternRules.deadline.completed.actions, []);
+  assert.deepEqual(patternRules.deadline.timedOut.actions, []);
 });

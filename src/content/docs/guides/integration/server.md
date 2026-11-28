@@ -105,3 +105,19 @@ rmdir "$session_dir"
 For the next step, see how to [validate a model and manage its versions](/guides/modeling/).
 
 Look up requests and schemas in the [Server HTTP API reference](/reference/server/).
+
+## Handle task deadlines in a client
+
+Show `dueAt` in the user's local timezone when the field is present.
+The worklist server returns active offers. Authorized historical reads
+can return a `withdrawn` task without a current attempt or actions.
+Read its history to see the timer event and the time it was processed.
+On `409 task-withdrawn`, refresh the task or list and discard the stale
+completion form. The server checks current visibility before returning
+that outcome. See the [HTTP deadline binding](/specification/http-task-assignment/#task-deadlines).
+
+To see the deadline display locally, run `pnpm install --frozen-lockfile`
+in the UI source distribution, then run `pnpm dev:worklist` and open the
+URL printed by Vite. Set `GETRIEBE_API_ORIGIN` if the Effect server listens
+elsewhere. The lab uses the same browser client and supports
+claim and release. Submit task results with the [tutorial helper](/tutorials/model-a-process/deadline/).

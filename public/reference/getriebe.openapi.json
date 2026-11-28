@@ -12087,6 +12087,7 @@
                               "graph-loop",
                               "activity-loop",
                               "user-task",
+                              "boundary-timer",
                               "personal-assignment",
                               "service-task"
                             ]
@@ -13262,10 +13263,14 @@
                             "type": "string",
                             "enum": [
                               "open",
-                              "completed"
+                              "completed",
+                              "withdrawn"
                             ]
                           },
                           "createdAt": {
+                            "type": "string"
+                          },
+                          "dueAt": {
                             "type": "string"
                           },
                           "role": {
@@ -15043,10 +15048,14 @@
                             "type": "string",
                             "enum": [
                               "open",
-                              "completed"
+                              "completed",
+                              "withdrawn"
                             ]
                           },
                           "createdAt": {
+                            "type": "string"
+                          },
+                          "dueAt": {
                             "type": "string"
                           },
                           "role": {
@@ -15419,10 +15428,14 @@
                       "type": "string",
                       "enum": [
                         "open",
-                        "completed"
+                        "completed",
+                        "withdrawn"
                       ]
                     },
                     "createdAt": {
+                      "type": "string"
+                    },
+                    "dueAt": {
                       "type": "string"
                     },
                     "role": {
@@ -15499,7 +15512,8 @@
                           "enum": [
                             "current",
                             "completed",
-                            "superseded"
+                            "superseded",
+                            "withdrawn"
                           ]
                         },
                         "resultSchema": {
@@ -15960,6 +15974,7 @@
                                   "claimed",
                                   "released",
                                   "completed",
+                                  "withdrawn",
                                   "data_conflict",
                                   "attempt_started"
                                 ]
@@ -15989,6 +16004,18 @@
                                 "additionalProperties": false
                               },
                               "attemptId": {
+                                "type": "string"
+                              },
+                              "dueAt": {
+                                "type": "string"
+                              },
+                              "activityId": {
+                                "type": "string"
+                              },
+                              "taskId": {
+                                "type": "string"
+                              },
+                              "boundaryEventId": {
                                 "type": "string"
                               },
                               "result": {
@@ -16064,6 +16091,7 @@
                                   "claimed",
                                   "released",
                                   "completed",
+                                  "withdrawn",
                                   "data_conflict",
                                   "attempt_started"
                                 ]
@@ -16093,6 +16121,18 @@
                                 "additionalProperties": false
                               },
                               "attemptId": {
+                                "type": "string"
+                              },
+                              "dueAt": {
+                                "type": "string"
+                              },
+                              "activityId": {
+                                "type": "string"
+                              },
+                              "taskId": {
+                                "type": "string"
+                              },
+                              "boundaryEventId": {
                                 "type": "string"
                               },
                               "result": {
@@ -16493,10 +16533,14 @@
                       "type": "string",
                       "enum": [
                         "open",
-                        "completed"
+                        "completed",
+                        "withdrawn"
                       ]
                     },
                     "createdAt": {
+                      "type": "string"
+                    },
+                    "dueAt": {
                       "type": "string"
                     },
                     "role": {
@@ -16573,7 +16617,8 @@
                           "enum": [
                             "current",
                             "completed",
-                            "superseded"
+                            "superseded",
+                            "withdrawn"
                           ]
                         },
                         "resultSchema": {
@@ -17014,10 +17059,14 @@
                       "type": "string",
                       "enum": [
                         "open",
-                        "completed"
+                        "completed",
+                        "withdrawn"
                       ]
                     },
                     "createdAt": {
+                      "type": "string"
+                    },
+                    "dueAt": {
                       "type": "string"
                     },
                     "role": {
@@ -17094,7 +17143,8 @@
                           "enum": [
                             "current",
                             "completed",
-                            "superseded"
+                            "superseded",
+                            "withdrawn"
                           ]
                         },
                         "resultSchema": {
@@ -17535,10 +17585,14 @@
                       "type": "string",
                       "enum": [
                         "open",
-                        "completed"
+                        "completed",
+                        "withdrawn"
                       ]
                     },
                     "createdAt": {
+                      "type": "string"
+                    },
+                    "dueAt": {
                       "type": "string"
                     },
                     "role": {
@@ -17615,7 +17669,8 @@
                           "enum": [
                             "current",
                             "completed",
-                            "superseded"
+                            "superseded",
+                            "withdrawn"
                           ]
                         },
                         "resultSchema": {
@@ -18153,7 +18208,8 @@
                       "enum": [
                         "current",
                         "completed",
-                        "superseded"
+                        "superseded",
+                        "withdrawn"
                       ]
                     },
                     "resultSchema": {
@@ -18581,7 +18637,8 @@
                       "enum": [
                         "current",
                         "completed",
-                        "superseded"
+                        "superseded",
+                        "withdrawn"
                       ]
                     },
                     "resultSchema": {

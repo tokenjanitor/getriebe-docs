@@ -30,6 +30,9 @@ function run(command: string, args: string[], cwd = root, env = process.env) {
 
 run(node, ['scripts/generate-reference.ts', engine, ui, '--check']);
 run(node, ['scripts/check-verification.ts', engine]);
+for (const file of ['order-approval-with-deadline.bpmn', 'order-approval-deadline-demo.bpmn']) {
+  assert.deepEqual(readFileSync(resolve(cases, file)), readFileSync(resolve(engine, 'apps/server/examples', file)));
+}
 
 function snippet(file: string, language: string, expected: number): string {
   const source = readFileSync(resolve(root, 'src/content/docs/guides/integration', file), 'utf8');
@@ -46,23 +49,22 @@ try {
   symlinkSync(resolve(engine, 'packages/workflow'), join(scratch, 'node_modules/@getriebe/workflow'), 'dir');
   symlinkSync(resolve(root, 'node_modules/@types'), join(scratch, 'node_modules/@types'), 'dir');
   writeFileSync(join(scratch, 'package.json'), '{"type":"module"}\n');
-  writeFileSync(join(scratch, 'engine.ts'), snippet('engine.md', 'ts', 1));
+  writeFileSync(join(scratch, 'engine.ts'), snippet('engine.md', 'ts', 2));
+  writeFileSync(join(scratch, 'run-workflow.ts'), readFileSync(resolve(cases, 'run-workflow.ts')));
   writeFileSync(join(scratch, 'server.sh'), 'set -e\n' + snippet('server.md', 'sh', 4));
 
   run(node, [resolve(root, 'node_modules/typescript/bin/tsc'), '--noEmit', '--strict',
-    '--module', 'nodenext', '--target', 'es2024', '--types', 'node', '--skipLibCheck', 'engine.ts'], scratch);
+    '--module', 'nodenext', '--target', 'es2024', '--types', 'node', '--skipLibCheck', 'engine.ts', 'run-workflow.ts'], scratch);
   run(node, ['engine.ts'], scratch);
   await checkServer();
+  await checkDeadlineTutorial(scratch);
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
-console.log('Pinned sources, generated reference, verification commands, the quickstart, tutorial fixtures, and both integration paths passed.');
+console.log('Pinned sources, generated reference, verification commands, the quickstart, tutorial fixtures, and deadline recovery passed.');
 
 async function checkServer() {
-  const server = spawn(node, ['apps/server/dist/cli.js'], {
-    cwd: engine,
-    env: {
-      ...process.env,
+  return withServer('apps/server/dist/cli.js', {
       GETRIEBE_HOST: '127.0.0.1',
       GETRIEBE_PORT: '0',
       GETRIEBE_DEMO: 'true',
@@ -70,7 +72,18 @@ async function checkServer() {
       GETRIEBE_SECURE_COOKIES: 'false',
       GETRIEBE_STORAGE: 'sqlite',
       GETRIEBE_SQLITE_PATH: ':memory:',
-    },
+  }, async (origin) => {
+    const env = { ...process.env, GETRIEBE_DEMO_PORT: origin.port };
+    run(node, [resolve(cases, 'run-workflow.ts'), 'order'], root, env);
+    run('sh', ['server.sh'], scratch, env);
+    await checkTutorial(origin, env);
+  });
+}
+
+async function withServer<A>(entryPoint: string, env: NodeJS.ProcessEnv, check: (origin: URL) => Promise<A>) {
+  const server = spawn(node, [entryPoint], {
+    cwd: engine,
+    env: { ...process.env, ...env },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   const exited = new Promise<number | null>((done, fail) => {
@@ -80,7 +93,7 @@ async function checkServer() {
   const endpoint = Promise.withResolvers<URL>();
   const output = createInterface({ input: server.stdout });
   output.on('line', (line) => {
-    const match = /^Getriebe listening at (http:\/\/127\.0\.0\.1:\d+)$/.exec(line);
+    const match = /\b(http:\/\/127\.0\.0\.1:\d+)\s*$/.exec(line);
     if (match?.[1]) endpoint.resolve(new URL(match[1]));
   });
 
@@ -90,10 +103,7 @@ async function checkServer() {
       exited.then((code) => { throw new Error('Example server stopped before readiness: ' + code); }),
       delay(10_000, undefined, { ref: false }).then(() => { throw new Error('Example server did not start.'); }),
     ]);
-    const env = { ...process.env, GETRIEBE_DEMO_PORT: origin.port };
-    run(node, [resolve(cases, 'run-workflow.ts'), 'order'], root, env);
-    run('sh', ['server.sh'], scratch, env);
-    await checkTutorial(origin, env);
+    return await check(origin);
   } finally {
     output.close();
     if (server.exitCode === null && server.signalCode === null) server.kill('SIGTERM');
@@ -107,7 +117,7 @@ async function checkServer() {
   }
 }
 
-async function checkTutorial(origin: URL, env: NodeJS.ProcessEnv) {
+async function adminSession(origin: URL) {
   async function request(path: string, init?: RequestInit) {
     return fetch(new URL('/api/v1' + path, origin), { ...init, signal: AbortSignal.timeout(5_000) });
   }
@@ -132,6 +142,11 @@ async function checkTutorial(origin: URL, env: NodeJS.ProcessEnv) {
   assert.equal(session.status, 200);
   const { csrfToken } = await session.json() as { csrfToken: string };
   const headers = { Cookie, 'X-CSRF-Token': csrfToken, 'Content-Type': 'application/xml' };
+  return { request, headers };
+}
+
+async function checkTutorial(origin: URL, env: NodeJS.ProcessEnv) {
+  const { request, headers } = await adminSession(origin);
 
   const scenarios = {
     linear: [[]],
@@ -156,4 +171,41 @@ async function checkTutorial(origin: URL, env: NodeJS.ProcessEnv) {
   assert.ok(report.diagnostics.some(({ code }) => code === 'unmatched-gateway'));
   const rejected = await request('/deployments', { headers, method: 'POST', body });
   assert.equal(rejected.status, 422);
+}
+
+async function checkDeadlineTutorial(scratch: string) {
+  const now = 1_800_000_000_000;
+  const clock = resolve(scratch, 'clock');
+  const helper = resolve(cases, 'run-workflow.ts');
+  const server = 'apps/server/test-support/deadline-browser-server.ts';
+  const settings = {
+    GETRIEBE_TEST_SERVER_PORT: '0',
+    GETRIEBE_TEST_CLOCK_FILE: clock,
+    GETRIEBE_TEST_SQLITE_PATH: resolve(scratch, 'deadlines.sqlite'),
+  };
+  writeFileSync(clock, String(now));
+  const ids = await withServer(server, settings, async (origin) => {
+    const env = { ...process.env, GETRIEBE_DEMO_PORT: origin.port };
+    run(node, [helper, 'deadline', 'prepare'], root, env);
+    const { request, headers } = await adminSession(origin);
+    for (const file of ['order-approval-with-deadline.bpmn', 'order-approval-deadline-demo.bpmn']) {
+      const body = readFileSync(resolve(cases, file), 'utf8');
+      const deployed = await request('/deployments', { headers, method: 'POST', body });
+      assert.equal(deployed.status, 201, await deployed.text());
+    }
+    run(node, [helper, 'deadline', 'normal'], root, env);
+    const output = execFileSync(node, [helper, 'deadline', 'wait'], {
+      cwd: root, env, encoding: 'utf8', timeout: 10_000,
+    });
+    process.stdout.write(output);
+    const match = /^Resume with: node run-workflow\.ts deadline resume ([\da-f-]+) ([\da-f-]+)$/m.exec(output);
+    assert.ok(match?.[1] && match[2], 'Expected the waiting instance and task IDs.');
+    return [match[1], match[2]];
+  });
+  writeFileSync(clock, String(now + 60_000));
+  await withServer(server, settings, async (origin) => {
+    run(node, [helper, 'deadline', 'resume', ...ids], root, {
+      ...process.env, GETRIEBE_DEMO_PORT: origin.port,
+    });
+  });
 }

@@ -207,3 +207,37 @@ before-due/due clock. Recovery models reported and unconfirmed outcomes
 around an atomic store. The TypeScript tests exercise the corresponding
 completion, interruption and recovery paths. The embedded graph-loop
 test exercises stale activation identity as the task is revisited.
+
+## Deadline example integration
+
+| Source | Checked revision |
+| --- | --- |
+| TypeScript engine and Effect server | `8cf52c1d12673ccf0e78b727ddfcf68428006fc4` |
+| Modeler | `4129047428420a95424f83795514bde0fcce60f6` |
+| HTTP client and React Worklist | `53dbe004607608e574a1dc3f0474a29042fb8109` |
+
+The [48-hour and one-minute examples](/tutorials/model-a-process/deadline/)
+and their Modeler exports validate against the normative OMG BPMN XML
+schemas. Chromium exercised opening, exporting, reopening and deploying
+both examples against the Effect server. The Worklist showed the due times,
+then the normal task left the list after approval. For the one-minute
+example, moving the test clock to the deadline opened Senior review. A late
+action showed the regular task's withdrawal and removed its controls.
+The TypeScript workspace passed 157 tests with SQLite and PostgreSQL, the
+UI workspace passed 35 tests, and the Modeler passed 21 local and five
+live-server Chromium cases.
+
+The documentation release check compares the downloadable BPMN files to
+the pinned examples and runs the tutorial helper against Effect and SQLite.
+It runs the regular approval, holds a claimed task while the server stops,
+advances the clock to the due time and restarts using the same SQLite file.
+The helper reads the stored withdrawal, accepts the senior review result,
+and confirms the process completes. It also type-checks and runs the
+embedded deadline example and verifies the generated OpenAPI and package
+references against the pinned sources.
+
+The [WCP-19 diagram](/concepts/patterns/#cancel-activity-wcp-19) was checked
+in Chromium with both choices, keyboard activation and reset, and with
+JavaScript disabled. Its static diagram and table explain the same outcomes.
+The simulation illustrates token and task state changes. The server and
+Quint evidence cover their own execution and model assumptions.

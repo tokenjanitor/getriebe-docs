@@ -15,13 +15,18 @@ export function mountPattern(host: HTMLElement) {
   const resetButton = reset;
   const tokens = host.querySelectorAll<SVGElement>('[data-token]');
   const nodes = host.querySelectorAll<SVGElement>('[data-node]');
+  const paths = host.querySelectorAll<SVGElement>('[data-edge]');
 
   function render(key: string) {
     const state = states[key];
     if (!state) throw new Error('Unknown pattern state: ' + key);
     statusOutput.textContent = state.text;
     for (const token of tokens) token.toggleAttribute('data-visible', state.tokens.includes(token.dataset.token ?? ''));
-    for (const node of nodes) node.toggleAttribute('data-active', state.tokens.includes(node.dataset.node ?? ''));
+    for (const node of nodes) {
+      node.toggleAttribute('data-active', state.tokens.includes(node.dataset.node ?? ''));
+      node.toggleAttribute('data-withdrawn', node.dataset.node === state.withdrawn);
+    }
+    for (const path of paths) path.toggleAttribute('data-active', path.dataset.edge === state.path);
     actionBar.replaceChildren(...state.actions.map(({ label, next }) => {
       const button = document.createElement('button');
       button.type = 'button';

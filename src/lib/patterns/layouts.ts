@@ -1,6 +1,6 @@
 export type DiagramNode = {
   id: string;
-  shape: 'start' | 'end' | 'task' | 'exclusive' | 'parallel' | 'service';
+  shape: 'start' | 'end' | 'task' | 'exclusive' | 'parallel' | 'service' | 'timer';
   label: string;
   x: number;
   y: number;
@@ -13,7 +13,7 @@ export type Diagram = {
   description: string;
   height: number;
   nodes: readonly DiagramNode[];
-  edges: readonly string[];
+  edges: readonly (string | { id: string; path: string })[];
   labels?: readonly { x: number; y: number; text: string }[];
   tokens: Record<string, Spot>;
 };
@@ -96,6 +96,28 @@ export const diagrams = {
     tokens: { start: [38, 115], review: [295, 98], split: [385, 101], end: [465, 115] },
   },
   blocked: branchDiagram('blocked'),
+  deadline: {
+    title: 'Interrupting deadline on an order review',
+    description: 'A timer is attached to Review order. Completion follows the upper path. If the timer fires first, it withdraws Review order and activates Senior review on the lower path.',
+    height: 196,
+    nodes: [
+      { id: 'start', shape: 'start', label: 'Start', x: 38, y: 62 },
+      { id: 'review', shape: 'task', label: 'Review order', x: 165, y: 62 },
+      { id: 'timer', shape: 'timer', label: 'Deadline', x: 196, y: 84, labelAt: [46, 5] },
+      { id: 'end', shape: 'end', label: 'Completed', x: 425, y: 62 },
+      { id: 'senior', shape: 'task', label: 'Senior review', x: 354, y: 151 },
+    ],
+    edges: [
+      'M54 62H100',
+      { id: 'completed', path: 'M229 62H408' },
+      { id: 'timeout', path: 'M196 99V151H289' },
+    ],
+    labels: [
+      { x: 325, y: 48, text: 'On completion' },
+      { x: 243, y: 139, text: 'On timeout' },
+    ],
+    tokens: { review: [212, 47], end: [425, 62], senior: [402, 134] },
+  },
   service: {
     title: 'Typed data and a Service Task',
     description: 'The Check amount Service Task passes the decimal amount to a handler and maps its Boolean result back to process data.',

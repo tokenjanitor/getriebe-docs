@@ -1,7 +1,13 @@
 import type { PatternName } from './layouts.ts';
 
 type Action = { label: string; next: string };
-export type State = { text: string; tokens: readonly string[]; actions: readonly Action[] };
+export type State = {
+  text: string;
+  tokens: readonly string[];
+  actions: readonly Action[];
+  path?: string;
+  withdrawn?: string;
+};
 export type Rules = Record<string, State>;
 
 const start = (next: string): State => ({
@@ -78,4 +84,25 @@ export const patternRules: Record<PatternName, Rules> = {
     done: atEnd('The process left the loop and reached the end.'),
   },
   blocked: choice(true),
+  deadline: {
+    ready: {
+      text: 'Review order is active. Choose which event happens first.',
+      tokens: ['review'],
+      actions: [
+        { label: 'Complete review', next: 'completed' },
+        { label: 'Fire timer', next: 'timedOut' },
+      ],
+    },
+    completed: {
+      ...atEnd('Review order completed. The regular path continues.'),
+      path: 'completed',
+    },
+    timedOut: {
+      text: 'Review order was withdrawn. Senior review is active.',
+      tokens: ['senior'],
+      actions: [],
+      path: 'timeout',
+      withdrawn: 'review',
+    },
+  },
 };

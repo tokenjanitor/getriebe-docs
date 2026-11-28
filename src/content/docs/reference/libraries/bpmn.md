@@ -7,7 +7,7 @@ description: "Import BPMN into Getriebe’s workflow model and inspect import di
 
 Import BPMN into Getriebe’s workflow model and inspect import diagnostics.
 
-Source revision `0ed8fb52f7dcec4a6218cd88bfdc416bf0cab5ff`.
+Source revision `8cf52c1d12673ccf0e78b727ddfcf68428006fc4`.
 
 ## BPMN_NAMESPACE
 
@@ -25,10 +25,22 @@ export interface BpmnActivityLoop {
 }
 ```
 
+## BpmnBoundaryTimer
+
+```ts
+export interface BpmnBoundaryTimer {
+    readonly id: string;
+    readonly kind: "boundaryTimer";
+    readonly attachedTo: string;
+    readonly duration: BpmnExpression;
+    readonly durationMs: number;
+}
+```
+
 ## BpmnCapability
 
 ```ts
-export type BpmnCapability = "sequence" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "personal-assignment" | "service-task" | "typed-data" | "expressions";
+export type BpmnCapability = "sequence" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "personal-assignment" | "service-task" | "typed-data" | "expressions";
 ```
 
 ## BpmnDataInput
@@ -127,7 +139,7 @@ export interface BpmnModel {
 ## BpmnNode
 
 ```ts
-export type BpmnNode = {
+export type BpmnNode = BpmnBoundaryTimer | {
     readonly id: string;
     readonly kind: "start" | "end" | "and";
 } | {

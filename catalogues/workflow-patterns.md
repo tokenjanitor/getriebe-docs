@@ -85,6 +85,21 @@ obtain current inputs where the task contract allows it. See
 [DATA-004](../specification/mvp.md#data-004--attempt-isolation).
 
 
+## Cancellation
+
+### PAT-011 — Cancel Activity at a deadline
+
+In the 2006 catalogue, WCP-19 describes withdrawing an activity that is
+enabled or already active. Getriebe's fixed-duration interrupting Boundary
+Timer is one application of that pattern. It withdraws the current User Task
+when the timer wins and follows the event's outgoing path. The order example
+uses a separate Senior Review task on that path. The support claim covers
+this timer profile on a User Task.
+[Russell et al., 2006, §3.3.6](https://pure.tue.nl/ws/portalfiles/portal/2456784/710796038377571.pdf).
+
+See [BPMN-012](bpmn-features.md#bpmn-012--interrupting-boundary-timer) and
+[WF-009](../specification/mvp.md#wf-009--interrupting-user-task-deadline).
+
 ## Relationship to specifications and evidence
 
 A catalogue entry identifies a concept. The

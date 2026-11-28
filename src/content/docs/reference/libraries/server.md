@@ -7,7 +7,7 @@ description: "Compose an Effect server and register Service Task handlers."
 
 Compose an Effect server and register Service Task handlers.
 
-Source revision `0ed8fb52f7dcec4a6218cd88bfdc416bf0cab5ff`.
+Source revision `8cf52c1d12673ccf0e78b727ddfcf68428006fc4`.
 
 ## AdministratorOptions
 
@@ -222,6 +222,7 @@ export type StorageOptions = {
 
 ```ts
 export interface StorageTransaction {
+    readonly timers?: TimerTable;
     get(namespace: string, id: string): Effect.Effect<JsonValue | undefined, StorageFailure>;
     list(namespace: string): Effect.Effect<readonly StoredRecord[], StorageFailure>;
     put(namespace: string, id: string, value: JsonValue): Effect.Effect<void, StorageFailure>;

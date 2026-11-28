@@ -93,8 +93,10 @@ node scripts/check-release.ts "$ENGINE_SOURCE" "$UI_SOURCE" "$MODELER_SOURCE"
 
 The command checks revision pins, regenerates the reference in memory,
 checks the documented verification commands, and runs the quickstart,
-the tutorial fixtures, and both integration examples. It starts the built server on an ephemeral loopback
-port with an in-memory database. Use `pnpm check` separately with the
+the tutorial fixtures, and the embedded and HTTP integration examples.
+It uses an in-memory example server and a separate temporary SQLite database
+to exercise the deadline tutorial across a restart with a controlled clock.
+Both servers listen on ephemeral loopback ports. Use `pnpm check` separately with the
 website's pinned Node.js version for the website build and static checks.
 
 See [publishing the documentation](docs/publishing.md) for CI, hosting,

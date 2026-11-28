@@ -7,7 +7,7 @@ description: "Execute workflow definitions and snapshot running instances."
 
 Execute workflow definitions and snapshot running instances.
 
-Source revision `0ed8fb52f7dcec4a6218cd88bfdc416bf0cab5ff`.
+Source revision `8cf52c1d12673ccf0e78b727ddfcf68428006fc4`.
 
 ## ActivityLoop
 
@@ -36,8 +36,11 @@ export interface SequenceFlow {
 export declare class Workflow {
     constructor(definition: WorkflowDefinition);
     start(): WorkflowInstance;
-    advance(instance: WorkflowInstance, data?: ProcessData): WorkflowAdvance;
+    advance(instance: WorkflowInstance, data?: ProcessData, options?: {
+        readonly now?: number;
+    }): WorkflowAdvance;
     completeActivity(instance: WorkflowInstance, id: string): WorkflowAdvance;
+    fireDueTimer(instance: WorkflowInstance, now: number, activityId?: string | undefined): WorkflowTimerResult;
     restore(snapshot: string): WorkflowInstance;
 }
 ```
@@ -50,6 +53,7 @@ export interface WorkflowActivity {
     readonly nodeId: string;
     readonly kind: WorkflowActivityKind;
     readonly iteration: number;
+    readonly dueAt?: number;
 }
 ```
 
@@ -102,7 +106,7 @@ export declare class WorkflowDefinitionError extends Error {
 ## WorkflowDefinitionErrorCode
 
 ```ts
-export type WorkflowDefinitionErrorCode = "invalid-id" | "duplicate-id" | "unknown-node" | "unsupported-node" | "invalid-start" | "invalid-connections" | "invalid-condition" | "invalid-loop" | "invalid-activity" | "disconnected";
+export type WorkflowDefinitionErrorCode = "invalid-id" | "duplicate-id" | "unknown-node" | "unsupported-node" | "invalid-start" | "invalid-connections" | "invalid-condition" | "invalid-loop" | "invalid-activity" | "invalid-timer" | "disconnected";
 ```
 
 ## WorkflowExpression
@@ -137,6 +141,7 @@ declare class WorkflowInstance {
     constructor(state: State, definitionKey: string, activities: readonly WorkflowActivity[]);
     get status(): WorkflowStatus;
     get reachedEnds(): readonly string[];
+    get nextTimer(): WorkflowTimer | undefined;
     get failure(): WorkflowFailure | undefined;
     snapshot(): string;
 }
@@ -145,17 +150,48 @@ declare class WorkflowInstance {
 ## WorkflowNode
 
 ```ts
-export interface WorkflowNode {
-    readonly id: string;
+export type WorkflowNode = FlowNode & ({
     readonly kind: "start" | "step" | "end" | "xor" | "and" | WorkflowActivityKind;
-    readonly requiredInputs?: readonly string[];
-    readonly defaultFlowId?: string;
-    readonly loop?: ActivityLoop;
-}
+} | {
+    readonly kind: "boundaryTimer";
+    readonly attachedTo: string;
+    readonly durationMs: number;
+});
 ```
 
 ## WorkflowStatus
 
 ```ts
 export type WorkflowStatus = "running" | "completed" | "failed";
+```
+
+## WorkflowTimeError
+
+```ts
+export declare class WorkflowTimeError extends RangeError {
+    constructor(message: string);
+}
+```
+
+## WorkflowTimer
+
+```ts
+export interface WorkflowTimer {
+    readonly activityId: string;
+    readonly dueAt: number;
+}
+```
+
+## WorkflowTimerResult
+
+```ts
+export type WorkflowTimerResult = {
+    readonly status: "ignored" | "failed";
+    readonly instance: WorkflowInstance;
+} | {
+    readonly status: "fired";
+    readonly instance: WorkflowInstance;
+    readonly timer: WorkflowTimer;
+    readonly executedNodeId: string;
+};
 ```

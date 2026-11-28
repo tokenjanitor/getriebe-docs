@@ -7,7 +7,7 @@ description: "Represent and validate scalar process data and typed values."
 
 Represent and validate scalar process data and typed values.
 
-Source revision `0ed8fb52f7dcec4a6218cd88bfdc416bf0cab5ff`.
+Source revision `8cf52c1d12673ccf0e78b727ddfcf68428006fc4`.
 
 ## calculate
 
@@ -101,6 +101,24 @@ export type LongValue = Readonly<{
     value: bigint;
     [validNumber]: true;
 }>;
+```
+
+## MAX_TIMER_DURATION_MS
+
+```ts
+export declare const MAX_TIMER_DURATION_MS: number;
+```
+
+## MAX_UTC_TIMESTAMP_MS
+
+```ts
+export declare const MAX_UTC_TIMESTAMP_MS = 253402300799999;
+```
+
+## MIN_UTC_TIMESTAMP_MS
+
+```ts
+export declare const MIN_UTC_TIMESTAMP_MS = -62135596800000;
 ```
 
 ## NumericValue

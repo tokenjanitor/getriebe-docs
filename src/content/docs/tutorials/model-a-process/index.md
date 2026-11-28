@@ -75,3 +75,6 @@ process completes. If the helper says it cannot find the task, check that you
 deployed the linear version most recently to this local server.
 
 Continue to [choose a review path](/tutorials/model-a-process/choice/).
+
+The separate [order deadline tutorial](/tutorials/model-a-process/deadline/)
+starts from a completed order model and exercises timer interruption.

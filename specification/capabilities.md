@@ -39,3 +39,6 @@ govern concrete execution.
 
 See the [evidence index](evidence.md) for proof and test status. Delivery of a
 capability does not itself change the recorded coverage of any property.
+
+The [deadline example integration](evidence.md#deadline-example-integration)
+records the Modeler, Worklist and Effect-server revisions used together.
