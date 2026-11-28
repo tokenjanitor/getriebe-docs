@@ -184,3 +184,26 @@ same fixture also closes with a one-token limit. A possible missing XOR route
 following an abstract timeout is `unknown` and emits a deployment warning.
 These results describe the explored marking graph. Concrete task handling,
 server transactions and elapsed-time behavior require their own evidence.
+
+## Server deadline evidence
+
+TypeScript revision `474a03a5c8f10976e8edf6d9994fac95a6e3009f` passed
+`pnpm check` with 156 tests on Node 26.13.1, SQLite and PostgreSQL 18.7.
+Point `GETRIEBE_TEST_POSTGRES_URL` at a disposable database to include
+PostgreSQL. The deadline suite covers both transaction orders, a claimed
+task, role changes and new attempts, HTTP visibility, restart before and
+after expiry, the original version after a newer deployment, and a backlog
+that covers more than one query batch. Commit-outcome fault injection
+returns an unconfirmed outcome after an actual commit or an actual rollback,
+and tests readback and retry against both backends.
+
+`pnpm --filter @getriebe/server verify:deadline` uses Quint 0.35.0.
+Four explicit scenarios passed. The Rust simulator found no violation of
+`oneWinner`, `noEarlyInterrupt` or `atomicEffects` in 1,000 traces of 24
+steps with seed 42. The stale request was observed in 732 traces, readback
+of a settled transaction in 34, and readback of a pending retry in 13.
+The model uses one task with at most two activations and an abstract
+before-due/due clock. Recovery models reported and unconfirmed outcomes
+around an atomic store. The TypeScript tests exercise the corresponding
+completion, interruption and recovery paths. The embedded graph-loop
+test exercises stale activation identity as the task is revisited.

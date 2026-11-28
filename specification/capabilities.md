@@ -35,6 +35,7 @@ govern concrete execution.
 | --- | --- | --- | --- |
 | TypeScript study | CAP-001 to CAP-009 | Local source revision `c5fde08cc3f6cc6a6ab2175bbe6f601090db1317`; standard SQLite and PostgreSQL configurations | Implemented for the recorded subset and tested combinations. See the [evidence index](evidence.md#historical-typescript-evidence-revision) for scope, results and open properties. |
 | TypeScript study | CAP-010 | Source revision `4323d3cb4f068464d01161b6f02428d0ec1cb1a1`; BPMN import and embedded Workflow | Implemented and tested in the embedded configuration. See the [timer evidence](evidence.md#embedded-boundary-timer-evidence). |
+| Effect server | CAP-010 | Source revision `474a03a5c8f10976e8edf6d9994fac95a6e3009f`; SQLite and PostgreSQL with freshly initialized schemas | Automatic deadline processing, durable restart and task withdrawal. See the [server deadline evidence](evidence.md#server-deadline-evidence). |
 
 See the [evidence index](evidence.md) for proof and test status. Delivery of a
 capability does not itself change the recorded coverage of any property.

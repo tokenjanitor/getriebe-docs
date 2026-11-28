@@ -54,3 +54,22 @@ client should inform the user and reload current state rather than blindly
 retrying. Protected requests with an expired or missing session return 401;
 a forbidden action or invalid CSRF token can return 403. The
 [session binding](http-session.md) defines the origin and cookie requirements.
+
+## Task deadlines
+
+An activation with a deadline includes `dueAt` as a UTC timestamp with
+milliseconds. Claim, release, role changes and a new input attempt retain
+that timestamp. The Worklist contains eligible open work. After a timer
+interrupts a task, an authorized historical read shows `state: "withdrawn"`,
+the deadline and no available actions. The task detail has no
+`currentAttempt`. Its previous attempt can be read by ID with state
+`withdrawn`. A visible late mutation returns HTTP 409 with
+`task-withdrawn`. A caller outside the task's historical access scope
+receives the usual `task-not-found` response.
+
+The system `withdrawn` event carries `taskId`, `activityId`,
+`boundaryEventId`, `dueAt`, `at` and the prior `attemptId` when present.
+The processing timestamp `at` is the time observed for the committed
+decision. If an attempted start or user task completion would activate a
+task with an unrepresentable deadline, the server returns HTTP 422
+`task-deadline-out-of-range` and rolls back the command.

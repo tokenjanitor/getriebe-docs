@@ -206,6 +206,13 @@ successful results. Task and model-version role references retain their
 historical meaning. History is readable only within the relevant access
 scope. Application interfaces do not rewrite successful audit events.
 
+When a deadline wins, the task and its current attempt become
+`withdrawn`. The task offers no further actions. The system event records
+the task, activation, Boundary Event, deadline, processing time and the
+withdrawn attempt when present. Earlier assignments and their history
+remain available within the historical access scope. Withdrawal does not
+accept the attempt's result.
+
 ## Persistence
 
 ### STORE-001 — Atomic changes
@@ -218,6 +225,13 @@ releases commit together with their corresponding audit. Success is returned
 only after confirmed commit. The server reports an unknown commit outcome
 as HTTP `503 commit-unknown` without automatically retrying the mutation.
 A subsequent read can show either the committed state or the original state.
+
+The deadline worker uses the same transaction boundary to decide the active
+occurrence, withdraw the task and current attempt, advance the workflow,
+write the system event and retire the pending timer. The deadline index is
+derived from the activation and follows the same transaction. On an
+unconfirmed commit, the worker first reads the same activation's durable
+state. A still-open due activation remains available for retry.
 
 ### STORE-002 — Adapter capability
 
@@ -234,6 +248,10 @@ operations. After restart, waiting User Tasks and accepted results remain
 available. A pending follow-on workflow step can continue. An external service
 attempt with an unsettled outcome is exposed as unknown. The minimum contract
 covers orderly restarts.
+
+The deadline worker checks stored deadlines on startup and makes another
+attempt after transient storage failures. Processing time depends on its
+clock and workload. The deadline contract covers a single server process.
 
 ## Server
 
