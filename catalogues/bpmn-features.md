@@ -148,10 +148,39 @@ execution. The server diagnoses unsupported executable semantics. See
 §8.2.1 and Chapter 12, and
 [API-001](../specification/mvp.md#api-001--deployment-and-versions).
 
+## BPMN-012 — Interrupting Boundary Timer
+
+BPMN 2.0.2 defines an interrupting Boundary Event that cancels its attached
+Activity and follows the event's outgoing Sequence Flow. A Timer Event
+Definition can use `timeDuration`. The default for `cancelActivity` is
+`true`. See §8.4.6, Tables 10.90–10.92 and 10.101–10.102, and §13.4.3 of
+the [BPMN specification](https://www.omg.org/spec/BPMN/2.0.2/PDF).
+
+The Getriebe profile supports one interrupting Boundary Timer on a User Task.
+The timer has no incoming Sequence Flow and exactly one unconditional
+outgoing Sequence Flow. Its path stays within the attached task's structured
+region. The regular and timer paths may converge at an XOR merge or reach
+separate ends under the normal routing rules. Every possible path within a
+synchronized AND branch must reach its join. The timer may recur on a new
+activation in a graph loop. A timer on a task with Standard Loop
+Characteristics is outside this profile.
+
+Use a `timeDuration` string literal in the [Getriebe expression dialect](../specification/expression-dialect.md).
+Declare its language on Definitions or override it on `timeDuration` with
+`xsi:type="bpmn:tFormalExpression"`. The literal uses ISO 8601 days, hours,
+minutes and seconds, with up to three fractional digits on seconds. A day
+is 24 elapsed hours. Examples are `"PT48H"`, `"P1DT12H"` and `"PT0.5S"`.
+The duration range is 1 through 315,537,897,599,999 milliseconds, subject to
+the absolute due-time range at activation. The profile excludes calendar
+units, negative and zero durations, dynamic expressions, `timeDate`,
+`timeCycle`, and non-interrupting events. The dialect is a Getriebe
+interoperability constraint expressed through BPMN's standard language
+declaration. See [WF-009](../specification/mvp.md#wf-009--interrupting-user-task-deadline).
+
 ## Scope boundaries
 
-The MVP also excludes timer and message triggers, intermediate and boundary
-events, inclusive gateways, and unsupported activity types, including
+The MVP also excludes start timers, message triggers, intermediate events,
+other boundary events, inclusive gateways, and unsupported activity types, including
 subprocess and call activity execution. These are limits of this profile.
 Use the [workflow pattern catalogue](workflow-patterns.md) for relationships
 between BPMN modeling constructs and reusable workflow concepts.

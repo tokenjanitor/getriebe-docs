@@ -99,6 +99,27 @@ exactly-once external effects, execution timeout, or external cancellation.
 A technical attempt failure does not by itself establish a BPMN Activity
 failure or BPMN Error event.
 
+### WF-009 — Interrupting User Task deadline
+
+Each successful activation of a timed User Task sets a deadline from the
+provided UTC clock and the fixed duration. The duration and timestamp use
+exact integer milliseconds. The timestamp range is 0001-01-01T00:00:00.000Z
+through 9999-12-31T23:59:59.999Z. An activation with an unrepresentable due
+time fails before publishing the occurrence. The deadline is bound to the
+activation and its model version and survives snapshot restore. A later
+activation receives its own deadline.
+
+The embedded interface exposes the earliest deadline and can try a timer
+with explicit time, optionally targeting a particular activation. Firing is
+permitted at or after the deadline. Completion and interruption consume the
+same waiting activation. Completion takes the regular outgoing path.
+Interruption takes the Boundary Event's path. Completion may win after the
+deadline if the timer has yet to consume that activation. Early, obsolete
+and repeated timer requests leave the current state unchanged.
+
+See [BPMN-012](../catalogues/bpmn-features.md#bpmn-012--interrupting-boundary-timer)
+for the supported attachment, duration literal and graph rules.
+
 ## Process data
 
 ### DATA-001 — Scalar values

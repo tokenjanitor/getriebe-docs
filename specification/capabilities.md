@@ -18,6 +18,7 @@ revision. Restart protection applies to supported durable configurations.
 | CAP-007 Durable server operation | [STORE-002 and STORE-003](mvp.md#persistence) | SQLite and PostgreSQL. Orderly restart. |
 | CAP-008 Versioned deployment and process access | [API-001 to API-004](mvp.md#server), [BPMN-011](../catalogues/bpmn-features.md#bpmn-011--xml-interchange-and-diagram) | One executable process per document. |
 | CAP-009 Model checks | [CHECK-001 and CHECK-002](mvp.md#model-checking) | The result states the scope and limits of each property check. |
+| CAP-010 Interrupting User Task deadlines | [WF-009](mvp.md#wf-009--interrupting-user-task-deadline), [BPMN-012](../catalogues/bpmn-features.md#bpmn-012--interrupting-boundary-timer) | One interrupting fixed-duration timer per User Task. The import capability ID is `boundary-timer`. |
 
 The TypeScript server advertises `personal-assignment` separately from
 `user-task`; a model with a Human Performer requires both capabilities.
@@ -33,6 +34,7 @@ govern concrete execution.
 | Implementation | Capability IDs | Revision and configuration | Status |
 | --- | --- | --- | --- |
 | TypeScript study | CAP-001 to CAP-009 | Local source revision `c5fde08cc3f6cc6a6ab2175bbe6f601090db1317`; standard SQLite and PostgreSQL configurations | Implemented for the recorded subset and tested combinations. See the [evidence index](evidence.md#historical-typescript-evidence-revision) for scope, results and open properties. |
+| TypeScript study | CAP-010 | Source revision `4323d3cb4f068464d01161b6f02428d0ec1cb1a1`; BPMN import and embedded Workflow | Implemented and tested in the embedded configuration. See the [timer evidence](evidence.md#embedded-boundary-timer-evidence). |
 
 See the [evidence index](evidence.md) for proof and test status. Delivery of a
 capability does not itself change the recorded coverage of any property.

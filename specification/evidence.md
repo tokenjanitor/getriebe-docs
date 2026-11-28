@@ -161,3 +161,26 @@ The recorded SQLite and PostgreSQL run passed all 86 tests. The implementation
 README documents the local PostgreSQL container. The three
 formal tools run as separate local checks so the standard test command stays
 available without their toolchains.
+
+## Embedded Boundary Timer evidence
+
+TypeScript revision `4323d3cb4f068464d01161b6f02428d0ec1cb1a1` covers
+[WF-009](mvp.md#wf-009--interrupting-user-task-deadline) and
+[BPMN-012](../catalogues/bpmn-features.md#bpmn-012--interrupting-boundary-timer)
+in the embedded workflow. The BPMN fixture validates with `xmllint --schema`
+against the [OMG normative BPMN 2.0.2 schemas](https://www.omg.org/spec/BPMN/2.0.2/).
+Import tests cover attachment, duration and language, separate ends, an XOR
+merge in a synchronized AND branch, an invalid exit from that branch, and
+graph-loop placement. Workflow tests cover controlled activation and firing
+times, restore, competing successors, several pending deadlines and stale
+requests after revisiting a task.
+
+`marking-search/v2` represents a timed task with a waiting token consumed by
+one of two alternative transitions. It omits elapsed time, concrete data,
+storage and recovery. Within the default budget of 1,000 states, 10,000
+attempts and 64 live tokens, a structurally accepted fixture gives a closed
+search with deadlock freedom and clean completion in the abstraction. The
+same fixture also closes with a one-token limit. A possible missing XOR route
+following an abstract timeout is `unknown` and emits a deployment warning.
+These results describe the explored marking graph. Concrete task handling,
+server transactions and elapsed-time behavior require their own evidence.
