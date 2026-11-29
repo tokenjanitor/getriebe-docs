@@ -1,9 +1,11 @@
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse, type DefaultTreeAdapterTypes } from 'parse5';
+import { siteBase } from '../src/lib/site-paths.ts';
 
 const root = resolve('dist');
 const site = 'https://docs.example';
+const base = siteBase(process.env.DOCS_BASE);
 const pages = new Map<string, { anchors: Set<string>; links: string[] }>();
 
 function inspect(node: DefaultTreeAdapterTypes.Node, anchors: Set<string>, links: string[]) {
@@ -32,7 +34,7 @@ for (const file of globSync('**/*.html', { cwd: root })) {
 const failures = new Set<string>();
 let checked = 0;
 for (const [source, { links }] of pages) {
-  const page = new URL('/' + source.replace(/(^|\/)index\.html$/, '$1'), site);
+  const page = new URL(base + '/' + source.replace(/(^|\/)index\.html$/, '$1'), site);
   for (const href of links) {
     let target: URL;
     try {
@@ -46,7 +48,8 @@ for (const [source, { links }] of pages) {
 
     try {
       const pathname = decodeURIComponent(target.pathname);
-      const path = resolve(root, '.' + pathname);
+      if (base && !pathname.startsWith(base + '/')) throw new Error('target is outside the site base path');
+      const path = resolve(root, '.' + pathname.slice(base.length));
       if (!path.startsWith(root + '/') && path !== root) throw new Error('path escapes the build');
       const candidate = existsSync(path) && statSync(path).isDirectory() ? resolve(path, 'index.html') : path;
       if (!existsSync(candidate) || !statSync(candidate).isFile()) throw new Error('target does not exist');

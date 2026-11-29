@@ -5,8 +5,10 @@ import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import { remarkSpecifications } from './src/lib/remark-specifications.ts';
 import { sections } from './src/lib/sections.ts';
+import { siteBase } from './src/lib/site-paths.ts';
 
 const site = process.env.DOCS_SITE;
+const base = siteBase(process.env.DOCS_BASE);
 if (site) {
   const url = new URL(site);
   if (url.protocol !== 'https:' || site.replace(/\/$/, '') !== url.origin) {
@@ -29,9 +31,10 @@ const sidebar = sections
 export default defineConfig({
   output: 'static',
   site,
+  base: base || '/',
   trailingSlash: 'always',
   server: { host: '127.0.0.1', port: 4321 },
-  markdown: { processor: unified({ remarkPlugins: [remarkSpecifications] }) },
+  markdown: { processor: unified({ remarkPlugins: [[remarkSpecifications, base]] }) },
   integrations: [
     starlight({
       title: 'Getriebe',

@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Default from '@astrojs/starlight/components/Hero.astro';
+import { withSiteBase } from '../lib/site-paths.ts';
 
 const { entry } = Astro.locals.starlightRoute;
 const pages = new Set((await getCollection('docs', ({ data }) => !data.draft)).map(({ id }) => id));
@@ -19,7 +20,7 @@ const paths = [
       <div class="intro-copy">
         <h1 id="_top">{entry.data.hero?.title}</h1>
         <p class="lede">Model a process in BPMN, run it with TypeScript, and inspect the rules that govern its execution.</p>
-        <a class="docs-link" href="/documentation/">Browse documentation</a>
+        <a class="docs-link" href={withSiteBase('/documentation/', import.meta.env.BASE_URL)}>Browse documentation</a>
         <p class="study">Getriebe is an experimental study. APIs and persisted formats may change between revisions. It offers no compatibility guarantees.</p>
       </div>
       <figure class="process">
@@ -36,7 +37,7 @@ const paths = [
       <h2 id="paths-heading">Find your starting point</h2>
       <ul>
         {paths.map(({ id, title, detail }) => (
-          <li><a href={`/${id}/`}>{title}</a><p>{detail}</p></li>
+          <li><a href={withSiteBase(`/${id}/`, import.meta.env.BASE_URL)}>{title}</a><p>{detail}</p></li>
         ))}
       </ul>
     </nav>

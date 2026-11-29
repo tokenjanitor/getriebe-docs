@@ -1,65 +1,55 @@
 # Publish the documentation
 
-## Static hosting
+The documentation will be published as a GitHub Pages project site at
+`https://tokenjanitor.github.io/getriebe/`. GitHub uses the repository name
+`getriebe` as the project path. [GitHub Pages site types](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages).
 
-Use Cloudflare Pages with the Git integration. The free plan accommodates the
-site's static assets and build frequency, and a Pages project serves them at
-the root of its own hostname. It supports a custom subdomain later. GitHub
-Pages would also host the static files, but its default project URL uses a
-repository path prefix. A runtime deployment adds an application lifecycle
-that this documentation does not need.
+## Check the production build locally
 
-[Cloudflare Pages limits](https://developers.cloudflare.com/pages/platform/limits/)
-and [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
+Use the Node.js and pnpm versions pinned by the repository.
 
-## Before enabling production
+```sh
+pnpm install --frozen-lockfile
+DOCS_SITE=https://tokenjanitor.github.io DOCS_BASE=/getriebe pnpm check
+DOCS_SITE=https://tokenjanitor.github.io DOCS_BASE=/getriebe pnpm preview
+```
 
-Complete a local release check with the matching engine, UI, and Modeler
-source revisions. Run the production preview and walk through Getting Started,
-the complete Modeling tutorial, and both integration guides. Inspect the
-generated reference and linked verification evidence. Update the release
-source references when the matching distributions are publicly reachable.
+Open `http://127.0.0.1:4321/getriebe/`. Check a direct link, search for a
+specification page, and follow a BPMN or OpenAPI download. The build writes
+the search index and sitemap and checks links and anchors under the project
+path. For local development at the root URL, leave `DOCS_SITE` and
+`DOCS_BASE` unset.
 
-The `Documentation / Build and check` job checks every pull request and
-push to `main`. Configure the repository's merge policy to require that
-check before merging. A successful run retains the static site as an
-artifact named for its commit.
+Complete the local release check with the matching engine, UI and Modeler
+source revisions and walk through Getting Started, the complete Modeling
+tutorial and both integration guides. Update the release links once the
+matching distributions are publicly reachable.
 
-## Pages settings after release approval
+## Enable publication after release approval
 
-Connect the documentation repository to a new Cloudflare Pages project
-using the approved account. Use `main` as the production branch and
-disable automatic preview deployments. The local production preview is
-the review path for changes before merge.
+1. Rename the documentation repository to `tokenjanitor/getriebe`. Update
+   existing checkout remotes to use its new address and make the repository
+   public as part of the release.
+2. In **Settings → Pages**, select **GitHub Actions** as the publishing source.
+   Use the `github-pages` environment with `main` as its deployment branch.
+3. Require the `Build and check` job before merging into `main`. Set the
+   repository variable `DOCS_PUBLISH` to `true` when publication is approved.
+4. Run the **Documentation** workflow on `main` for the first release.
+   Subsequent pushes to `main` publish after the checks succeed.
 
-| Build setting | Value |
-| --- | --- |
-| Build image | v3 |
-| Repository root | `.` |
-| Install and build command | `pnpm install --frozen-lockfile && pnpm check` |
-| Output directory | `dist` |
-| `NODE_VERSION` | The version in `.node-version` |
-| `PNPM_VERSION` | The version in `package.json` |
-| `SKIP_DEPENDENCY_INSTALL` | `1` |
-| `DOCS_SITE` | The approved HTTPS origin for production |
-
-The build writes the search index and validates links against the files
-it will serve. `DOCS_SITE` supplies the production canonical origin and
-enables a sitemap. Set it to the Pages hostname or the approved custom
-subdomain. See the [Pages Git integration](https://developers.cloudflare.com/pages/configuration/git-integration/),
-[build image](https://developers.cloudflare.com/pages/configuration/build-image/),
-and [domain setup](https://developers.cloudflare.com/pages/configuration/custom-domains/).
+The workflow uses the Pages artifact from the same run as the checks.
+The deployment job receives the Pages permissions and GitHub's identity
+token. [Publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+and [custom Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
 ## Verify production and recover
 
-After an approved change reaches `main`, inspect the Pages check and the
-production deployment's commit. Open the homepage, try a search that
-returns a specification page, and download the OpenAPI document. Record the
-commit, deployment identifier, and canonical origin.
+Record the published commit, deployment status and URL. From the public
+site, follow a navigation link, open a search result, and download the
+OpenAPI document. Confirm that those URLs use `/getriebe/`.
 
-If a build or deploy fails, inspect its check and confirm which successful
-commit continues to serve production. If a successfully published change is
-faulty, restore the previous successful production deployment and correct
-the source before publishing again. Keep the rejected deployment's check
-and the restored deployment's identifier with the release record.
-[Cloudflare Pages rollbacks](https://developers.cloudflare.com/pages/configuration/rollbacks/).
+A failed build leaves the deployment job skipped. Use the GitHub Actions
+run to diagnose the failure and confirm the previous successful version at
+the public URL. For a faulty published change, revert its source commit and
+let the workflow publish the corrected version. Unset `DOCS_PUBLISH` to
+pause new deployments while investigating.

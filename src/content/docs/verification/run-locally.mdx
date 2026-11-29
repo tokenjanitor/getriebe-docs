@@ -5,6 +5,7 @@ sidebar:
   order: 2
 ---
 
+import { withSiteBase } from '../../../lib/site-paths.ts';
 import { verificationChecks } from '../../../lib/verification-checks.ts';
 
 Use the Getriebe TypeScript source distribution and the
@@ -20,7 +21,7 @@ pnpm install --frozen-lockfile
   <tbody>
     {verificationChecks.map((check) => (
       <tr>
-        <td><a href={'/specification/evidence/#' + check.evidence}>{check.label}</a></td>
+        <td><a href={withSiteBase('/specification/evidence/#' + check.evidence, import.meta.env.BASE_URL)}>{check.label}</a></td>
         <td><code>{'pnpm ' + ('package' in check ? '--filter ' + check.package + ' ' : '') + check.script}</code></td>
       </tr>
     ))}
