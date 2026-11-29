@@ -7,7 +7,7 @@ description: "Inspect and fire Petri nets with explicit token bindings."
 
 Inspect and fire Petri nets with explicit token bindings.
 
-Source revision `bb0797487490d8b6ac0351772a667c000ea0fb7f`.
+Source revision `00d144dd892c7fac336ddab43d477db2f9504b43`.
 
 ## Arc
 
@@ -79,6 +79,7 @@ export declare class PetriNet {
     isEnabled(marking: Marking, id: TransitionId): boolean;
     enabledTransitions(marking: Marking): readonly TransitionId[];
     fire(marking: Marking, id: TransitionId, binding?: readonly PlaceTokens[]): FiringResult;
+    clearPlaces(marking: Marking, places: ReadonlySet<PlaceId>): Marking;
 }
 ```
 

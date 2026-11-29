@@ -111,6 +111,21 @@ outcomes consume the same waiting activation.
 The buttons represent processing order. For a live clock, task history
 and restart, use the [order deadline tutorial](/tutorials/model-a-process/deadline/).
 
+## Cancel Region (WCP-25)
+
+The **Await order confirmation** Sub-Process is the region. Its parallel
+split starts **Confirm order** and the 30-second reminder wait. The
+attached **1 min deadline** withdraws outstanding work inside the region
+and opens **Senior sign-off** outside it. The revised workflow patterns
+catalogue describes this as **Cancel Region**. [Workflow Control-Flow Patterns, WCP-25](https://pure.tue.nl/ws/portalfiles/portal/2456784/710796038377571.pdf).
+
+<PatternDemo kind="cancelRegion" />
+
+Try early confirmation, an overdue deadline, and escalation while the
+reminder is running. Dashed outlines mark withdrawn work. The simulation
+advances on each button press. The [modeling guide](/guides/modeling/#confirm-an-order-with-reminder-and-escalation)
+runs the same scope in the Effect server.
+
 ## Blocked join
 
 This example intentionally connects an exclusive split to a parallel join.

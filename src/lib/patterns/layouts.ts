@@ -1,6 +1,6 @@
 export type DiagramNode = {
   id: string;
-  shape: 'start' | 'end' | 'task' | 'exclusive' | 'parallel' | 'service' | 'timer';
+  shape: 'start' | 'end' | 'terminate' | 'task' | 'exclusive' | 'parallel' | 'service' | 'timer';
   label: string;
   x: number;
   y: number;
@@ -142,6 +142,37 @@ export const diagrams = {
       { x: 243, y: 139, text: 'On timeout' },
     ],
     tokens: { review: [212, 47], end: [425, 62], senior: [402, 134] },
+  },
+  cancelRegion: {
+    title: 'Cancel Region in the order confirmation Sub-Process',
+    description: 'Confirm order and the reminder wait start together. Regular confirmation terminates work inside the scope. The attached deadline withdraws the scope and opens Senior sign-off outside it.',
+    width: 900,
+    height: 310,
+    scope: { x: 80, y: 24, width: 600, height: 226, label: 'Await order confirmation' },
+    nodes: [
+      { id: 'start', shape: 'start', label: 'Start', x: 38, y: 140 },
+      { id: 'scope-start', shape: 'start', label: '', x: 113, y: 140 },
+      { id: 'split', shape: 'parallel', label: '', x: 181, y: 140 },
+      { id: 'confirm', shape: 'task', label: 'Confirm order', x: 321, y: 92 },
+      { id: 'terminate', shape: 'terminate', label: 'Terminate', x: 636, y: 92 },
+      { id: 'reminder', shape: 'timer', label: '30 s wait', x: 255, y: 188, labelAt: [0, 33] },
+      { id: 'send', shape: 'service', label: 'Send reminder', x: 453, y: 188 },
+      { id: 'reminder-end', shape: 'end', label: '', x: 636, y: 188 },
+      { id: 'deadline', shape: 'timer', label: '1 min deadline', x: 606, y: 250, labelAt: [-70, 5] },
+      { id: 'senior', shape: 'task', label: 'Senior sign-off', x: 760, y: 280 },
+      { id: 'end', shape: 'end', label: 'Order approved', x: 822, y: 140 },
+    ],
+    edges: [
+      'M54 140H80', 'M129 140H161', 'M181 120V92H257', 'M181 160V188H239',
+      'M385 92H620', 'M271 188H389', 'M517 188H620',
+      { id: 'regular', path: 'M680 140H806' },
+      { id: 'escalate', path: 'M606 265V280H696' },
+      { id: 'approvedBySenior', path: 'M824 280H853V156H822' },
+    ],
+    tokens: {
+      start: [38, 140], confirm: [371, 77], reminder: [255, 170], send: [502, 173],
+      deadline: [606, 233], senior: [808, 265], end: [822, 140],
+    },
   },
   service: {
     title: 'Typed data and a Service Task',

@@ -24,7 +24,7 @@ test('each state refers to its own diagram and has defined successors', () => {
       for (const token of state.tokens) assert.ok(Object.hasOwn(diagrams[key].tokens, token));
       for (const action of state.actions) assert.ok(Object.hasOwn(patternRules[key], action.next));
       if (state.path) assert.ok(diagrams[key].edges.some(edge => typeof edge !== 'string' && edge.id === state.path));
-      if (state.withdrawn) assert.ok(diagrams[key].nodes.some(node => node.id === state.withdrawn));
+      for (const id of state.withdrawn ?? []) assert.ok(diagrams[key].nodes.some(node => node.id === id));
     }
   }
 });
@@ -65,7 +65,7 @@ test('deadline has exactly one winner and marks the withdrawn activity only on t
   assert.deepEqual(moves('deadline', ['Fire timer']), [['senior']]);
   assert.equal(patternRules.deadline.completed.withdrawn, undefined);
   assert.equal(patternRules.deadline.completed.path, 'completed');
-  assert.equal(patternRules.deadline.timedOut.withdrawn, 'review');
+  assert.deepEqual(patternRules.deadline.timedOut.withdrawn, ['review']);
   assert.equal(patternRules.deadline.timedOut.path, 'timeout');
   assert.deepEqual(patternRules.deadline.completed.actions, []);
   assert.deepEqual(patternRules.deadline.timedOut.actions, []);
@@ -98,4 +98,21 @@ test('implicit termination consumes each path and activates the enclosing task o
   }
   assert.equal(patternRules.embedded.result.actions.length, 1);
   assert.deepEqual(patternRules.embedded.done.actions, []);
+});
+
+test('Cancel Region withdraws the waiting or running reminder and opens one outer task', () => {
+  assert.deepEqual(moves('cancelRegion', ['Start process', 'Process both overdue timers', 'Complete Senior sign-off']), [
+    ['confirm', 'reminder', 'deadline'], ['senior'], ['end'],
+  ]);
+  assert.deepEqual(moves('cancelRegion', ['Start process', 'Reach 30 seconds', 'Reach 1 minute']), [
+    ['confirm', 'reminder', 'deadline'], ['confirm', 'send', 'deadline'], ['senior'],
+  ]);
+  assert.deepEqual(patternRules.cancelRegion.expiredWaiting.withdrawn, ['confirm', 'reminder']);
+  assert.deepEqual(patternRules.cancelRegion.expiredSending.withdrawn, ['confirm', 'send']);
+  assert.deepEqual(moves('cancelRegion', ['Start process', 'Reach 30 seconds', 'Complete reminder', 'Complete Confirm order']), [
+    ['confirm', 'reminder', 'deadline'], ['confirm', 'send', 'deadline'], ['confirm', 'deadline'], ['end'],
+  ]);
+  assert.deepEqual(moves('cancelRegion', ['Start process', 'Complete Confirm order']), [
+    ['confirm', 'reminder', 'deadline'], ['end'],
+  ]);
 });

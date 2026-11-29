@@ -12263,6 +12263,9 @@
                               "activity-loop",
                               "user-task",
                               "boundary-timer",
+                              "intermediate-timer",
+                              "subprocess-boundary-timer",
+                              "terminate-end",
                               "parallel-multi-instance",
                               "embedded-subprocess",
                               "business-rule-task",
@@ -13633,7 +13636,8 @@
                               "completed",
                               "failed",
                               "conflict",
-                              "unknown"
+                              "unknown",
+                              "withdrawn"
                             ]
                           },
                           "attempts": {
@@ -13652,7 +13656,8 @@
                                     "completed",
                                     "failed",
                                     "conflict",
-                                    "unknown"
+                                    "unknown",
+                                    "withdrawn"
                                   ]
                                 },
                                 "createdAt": {
@@ -13662,6 +13667,12 @@
                                   "type": "string"
                                 },
                                 "endedAt": {
+                                  "type": "string"
+                                },
+                                "terminateEventId": {
+                                  "type": "string"
+                                },
+                                "boundaryEventId": {
                                   "type": "string"
                                 }
                               },
@@ -14106,7 +14117,8 @@
                         "completed",
                         "failed",
                         "conflict",
-                        "unknown"
+                        "unknown",
+                        "withdrawn"
                       ]
                     },
                     "attempts": {
@@ -14125,7 +14137,8 @@
                               "completed",
                               "failed",
                               "conflict",
-                              "unknown"
+                              "unknown",
+                              "withdrawn"
                             ]
                           },
                           "createdAt": {
@@ -14135,6 +14148,12 @@
                             "type": "string"
                           },
                           "endedAt": {
+                            "type": "string"
+                          },
+                          "terminateEventId": {
+                            "type": "string"
+                          },
+                          "boundaryEventId": {
                             "type": "string"
                           }
                         },
@@ -14491,7 +14510,8 @@
                         "completed",
                         "failed",
                         "conflict",
-                        "unknown"
+                        "unknown",
+                        "withdrawn"
                       ]
                     },
                     "createdAt": {
@@ -14501,6 +14521,12 @@
                       "type": "string"
                     },
                     "endedAt": {
+                      "type": "string"
+                    },
+                    "terminateEventId": {
+                      "type": "string"
+                    },
+                    "boundaryEventId": {
                       "type": "string"
                     },
                     "executionId": {
@@ -14948,7 +14974,8 @@
                         "completed",
                         "failed",
                         "conflict",
-                        "unknown"
+                        "unknown",
+                        "withdrawn"
                       ]
                     },
                     "createdAt": {
@@ -14958,6 +14985,12 @@
                       "type": "string"
                     },
                     "endedAt": {
+                      "type": "string"
+                    },
+                    "terminateEventId": {
+                      "type": "string"
+                    },
+                    "boundaryEventId": {
                       "type": "string"
                     },
                     "executionId": {
@@ -16559,6 +16592,9 @@
                               "boundaryEventId": {
                                 "type": "string"
                               },
+                              "terminateEventId": {
+                                "type": "string"
+                              },
                               "scopePath": {
                                 "type": "array",
                                 "items": {
@@ -16705,6 +16741,9 @@
                                 "type": "string"
                               },
                               "boundaryEventId": {
+                                "type": "string"
+                              },
+                              "terminateEventId": {
                                 "type": "string"
                               },
                               "scopePath": {

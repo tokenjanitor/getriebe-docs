@@ -24,6 +24,7 @@ revision. Restart protection applies to supported durable configurations.
 | CAP-013 Business Rule Task with embedded decision | [WF-012](mvp.md#wf-012--business-rule-task), [BPMN-015](../catalogues/bpmn-features.md#bpmn-015--business-rule-task-with-embedded-decision) | One DMN 1.3 Unique table, exact decimal intervals and one ordered string-list result. The import capability ID is `business-rule-task`. |
 | CAP-014 Getriebe expression Script Task | [WF-013](mvp.md#wf-013--script-task), [BPMN-016](../catalogues/bpmn-features.md#bpmn-016--script-task) | Typed automatic expression result. Import capability `script-task-expression`. |
 | CAP-015 JavaScript Script Task | [WF-013](mvp.md#wf-013--script-task), [BPMN-016](../catalogues/bpmn-features.md#bpmn-016--script-task) | Synchronous JavaScript function body in a fresh timed Node context. Explicit opt-in. Import capability `script-task-javascript`. |
+| CAP-016 Confirmation reminders and scope withdrawal | [WF-014](mvp.md#wf-014--intermediate-waits-and-sub-process-withdrawal), [BPMN-017 to BPMN-019](../catalogues/bpmn-features.md#bpmn-017--intermediate-timer-catch-event), [PAT-014](../catalogues/workflow-patterns.md#pat-014--cancel-region-for-an-embedded-scope) | One-shot Intermediate Timer Catch Events, Terminate End Events inside embedded scopes, and interrupting Boundary Timers on embedded scopes. |
 
 The TypeScript server advertises `personal-assignment` separately from
 `user-task`; a model with a Human Performer requires both capabilities.
@@ -45,6 +46,7 @@ govern concrete execution.
 | TypeScript Workflow, Effect server and Modeler | CAP-012 | Runtime revision `23ce22cd3b5dcf06cf3b550c5da2ccb511fdd706`; SQLite and PostgreSQL 18.7; Chromium Modeler | Nested execution, local data, timer/review recovery and native diagram roundtrip. See the [Sub-Process evidence](evidence.md#embedded-sub-process-evidence) for the exact browser and example revisions. |
 | TypeScript Workflow, Effect server and Modeler | CAP-013 | TypeScript source revision `290f2391d8170d0a0fbdf01d2eb6142de7ea3842`; SQLite, PostgreSQL 18.7 and Chromium | Typed automatic decisions, version-bound recovery and native table editing. See the [decision-table evidence](evidence.md#embedded-decision-table-evidence). |
 | TypeScript Workflow, Effect server and Modeler | CAP-014 and CAP-015 | Source revision `bb0797487490d8b6ac0351772a667c000ea0fb7f`; SQLite, PostgreSQL 18.7, Chromium and explicitly enabled Node JavaScript | Typed automatic evaluation and committed continuation. See [Script Task evidence](evidence.md#script-task-evidence) for the Modeler revision and tested configurations. |
+| TypeScript Workflow, Effect server, Modeler and Worklist | CAP-016 | TypeScript revision `00d144dd892c7fac336ddab43d477db2f9504b43`. SQLite and PostgreSQL 18.7, Chromium and the React Worklist. | See the [confirmation scope evidence](evidence.md#confirmation-scope-evidence) for the tested source combination, XML and recovery cases. |
 
 See the [evidence index](evidence.md) for proof and test status. Delivery of a
 capability does not itself change the recorded coverage of any property.

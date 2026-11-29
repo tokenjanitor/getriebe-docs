@@ -100,6 +100,15 @@ this timer profile on a User Task.
 See [BPMN-012](bpmn-features.md#bpmn-012--interrupting-boundary-timer) and
 [WF-009](../specification/mvp.md#wf-009--interrupting-user-task-deadline).
 
+### PAT-014 — Cancel Region for an embedded scope
+
+WCP-25 describes withdrawing a group of activities while its process
+continues. Getriebe's example uses the work inside **Await order
+confirmation** as the region. At the scope deadline, the engine withdraws
+the confirmation and any remaining reminder work, then opens **Senior
+sign-off** in the parent process. See the [original pattern catalogue, WCP-25](https://pure.tue.nl/ws/portalfiles/portal/2456784/710796038377571.pdf)
+and [Getriebe's scope withdrawal contract](../specification/mvp.md#wf-014--intermediate-waits-and-sub-process-withdrawal).
+
 ## Multiple instances
 
 ### PAT-012 — Multiple Instances with a priori Run-Time Knowledge

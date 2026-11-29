@@ -157,9 +157,10 @@ Definition can use `timeDuration`. The default for `cancelActivity` is
 `true`. See §8.4.6, Tables 10.90–10.92 and 10.101–10.102, and §13.4.3 of
 the [BPMN specification](https://www.omg.org/spec/BPMN/2.0.2/PDF).
 
-The Getriebe profile supports one interrupting Boundary Timer on a User Task.
+The Getriebe profile supports one interrupting Boundary Timer on a User Task
+or an [embedded Sub-Process](#bpmn-019--interrupting-boundary-timer-on-a-sub-process).
 The timer has no incoming Sequence Flow and exactly one unconditional
-outgoing Sequence Flow. Its path stays within the attached task's structured
+outgoing Sequence Flow. Its path stays within the attached activity's structured
 region. The regular and timer paths may converge at an XOR merge or reach
 separate ends under the normal routing rules. Every possible path within a
 synchronized AND branch must reach its join. The timer may recur on a new
@@ -215,7 +216,7 @@ are outside the profile. See [WF-010](../specification/mvp.md#wf-010--parallel-m
 ## BPMN-014 — Embedded Sub-Process
 
 Use BPMN `subProcess` for a graph embedded in another graph. Each scope
-has an explicit None Start Event, at least one explicit None End Event and
+has an explicit None Start Event, at least one supported End Event and
 its own Sequence Flows. A None End Event closes its own path. The
 activity completes when all its internal paths and work end. Expanded
 and collapsed diagrams describe the same executable graph. The Modeler
@@ -224,8 +225,8 @@ uses the native bpmn-js controls for both forms.
 Data Objects and their direct typed Task Data Associations can connect
 an internal activity to visible fields in its own or enclosing scope.
 The Sub-Process activity itself has one incoming and one outgoing flow.
-It has no task I/O ports, attached Boundary Timer, Standard Loop or
-Multi-Instance characteristics in this profile. See
+It supports a fixed interrupting Boundary Timer as described below. Task I/O
+ports, Standard Loops and Multi-Instance characteristics are outside this profile. See
 [WF-011](../specification/mvp.md#wf-011--embedded-sub-process),
 [DATA-006](../specification/mvp.md#data-006--scoped-data) and the
 [BPMN specification, §§10.3.5, 10.4 and 13.3.4](https://www.omg.org/spec/BPMN/2.0.2/PDF).
@@ -270,10 +271,37 @@ JavaScript. Both formats use the execution and persistence rules in
 [BPMN 2.0.2, §§10.3.3, 10.4.1 and 13.3.3](https://www.omg.org/spec/BPMN/2.0.2/PDF),
 [RFC 9239, §6.1.1](https://www.rfc-editor.org/rfc/rfc9239.html#section-6.1.1).
 
+## BPMN-017 — Intermediate Timer Catch Event
+
+Use an `intermediateCatchEvent` with one `timerEventDefinition` and one
+`timeDuration` in the [fixed-duration profile](#bpmn-012--interrupting-boundary-timer).
+Connect one incoming and one outgoing Sequence Flow. Its wait begins when
+control reaches the event. The model requires the `intermediate-timer`
+capability.
+
+## BPMN-018 — Terminate End Event inside a Sub-Process
+
+Use an `endEvent` with one `terminateEventDefinition` inside an embedded
+Sub-Process. Enter it with one Sequence Flow. The runtime withdraws this
+scope's outstanding work, including nested work. The process continues
+through the regular Sequence Flow leaving the Sub-Process. The model
+requires `terminate-end`.
+
+## BPMN-019 — Interrupting Boundary Timer on a Sub-Process
+
+Use an interrupting [Boundary Timer](#bpmn-012--interrupting-boundary-timer)
+with `attachedToRef` referencing the embedded Sub-Process in the same graph.
+The timer starts when the scope activates. Its outgoing flow stays in the
+enclosing graph and is enabled after scope withdrawal. The model requires
+`subprocess-boundary-timer` in addition to `boundary-timer`.
+
+These events use standard BPMN XML. See the [BPMN 2.0.2 specification](https://www.omg.org/spec/BPMN/2.0.2/PDF)
+and [Getriebe's execution contract](../specification/mvp.md#wf-014--intermediate-waits-and-sub-process-withdrawal).
+
 ## Scope boundaries
 
-The MVP also excludes start timers, message triggers, intermediate events,
-other boundary events, inclusive gateways, Event Sub-Processes, Ad-Hoc
+The MVP also excludes start timers, message triggers, other intermediate
+and boundary events, inclusive gateways, Event Sub-Processes, Ad-Hoc
 Sub-Processes, Transactions and Call Activities.
 Use the [workflow pattern catalogue](workflow-patterns.md) for relationships
 between BPMN modeling constructs and reusable workflow concepts.

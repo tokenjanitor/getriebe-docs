@@ -66,9 +66,10 @@ implementing clients that handle both modes.
 
 Choose **Create expanded sub-process** in the palette. Connect its outer
 Sequence Flows to the Sub-Process shape. Inside, add one None Start Event
-and at least one None End Event. Parallel paths can each reach a separate
-end. The surrounding flow continues after every internal path and activity
-has finished. Try both orders in the [WCP-11 example](/concepts/patterns/#implicit-termination-wcp-11).
+and at least one End Event. Parallel paths can each reach a separate
+None End Event. The surrounding flow continues after every internal path
+and activity has finished. A Terminate End Event can end the whole scope
+earlier. Try both orders in the [WCP-11 example](/concepts/patterns/#implicit-termination-wcp-11).
 
 Use the native change-element menu to switch to a collapsed Sub-Process.
 Open it with the drill-down arrow. In the properties panel, **Local
@@ -164,6 +165,41 @@ that task. To try the timeout in the Worklist, leave the task open
 until **Senior sign-off** appears for `senior-reviewer`.
 See the [Business Rule Task profile](/catalogues/bpmn-features/#bpmn-015--business-rule-task-with-embedded-decision)
 and the [parallel review and decision evidence](/specification/evidence/#embedded-decision-table-evidence).
+
+## Confirm an order with reminder and escalation
+
+Run the [combined order example](#run-and-revise-the-order) with the demo
+accounts. Its `send-confirmation-reminder` handler records a successful
+invocation in the instance's Service Task history. Connect a notification
+handler for an external delivery integration.
+
+1. Start as `requester` with `{"amount":"9500"}`. Claim and approve the
+   budget and purchasing reviews as `budget` and `einkauf`.
+2. In **Await order confirmation**, the split opens **Confirm order** and
+   starts the 30-second reminder wait. The Worklist shows the Sub-Process's
+   one-minute deadline on **Confirm order**.
+3. Complete **Confirm order** before the wait fires in one run. The
+   Terminate End Event withdraws the wait and continues to **Order
+   approved**. In a separate run, wait 30 seconds. Read `serviceTasks` in
+   the [instance detail](/reference/server/#process-instances) to see
+   **Send confirmation reminder**. Complete the still-open confirmation.
+4. In another run, leave **Confirm order** open for the full minute. The
+   attached timer withdraws it and any remaining reminder work. Complete
+   **Senior sign-off** as `senior-reviewer`. If you claimed the original
+   confirmation, its history shows the withdrawal and the Boundary Event.
+
+For a restart walkthrough, run the demo with `GETRIEBE_STORAGE=sqlite` and
+a persistent `GETRIEBE_SQLITE_PATH`. Stop the server after **Confirm order**
+appears and before the reminder is due. Wait until the deadline shown in
+the Worklist has passed, then restart with the same database. **Senior
+sign-off** appears outside the original scope. With both timers due at
+restart, the deadline wins and the reminder activation is skipped.
+
+To edit the model, select **Await order confirmation** and choose **Edit
+deadline**. Select the Intermediate Timer Catch Event to edit its
+duration. Inside the Sub-Process, use the End Event replacement menu to
+choose **Terminate End Event**. Explore both cancellation paths in
+[Cancel Region](/concepts/patterns/#cancel-region-wcp-25).
 
 ## Evaluate a Script Task
 

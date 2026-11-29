@@ -18,7 +18,10 @@ For a timed offer the component renders the optional `dueAt` in local time.
 A withdrawn task offers no worklist actions. A conflicting action that
 receives `task-withdrawn` reports the withdrawal and refreshes the list.
 Authorized task history remains available through the
-[HTTP binding](http-task-assignment.md#task-deadlines).
+[HTTP binding](http-task-assignment.md#task-deadlines). A displayed deadline
+can come from an enclosing Sub-Process. When that deadline fires, the
+withdrawn task leaves the open list. A task opened outside the completed
+scope has its own deadlines.
 
 For a parallel review member, the component appends `multiInstance.item`
 to the BPMN element ID and passes the metadata to the host when the task

@@ -459,3 +459,37 @@ typed calculation with a different evaluator.
   `marking-search/v4` models a Script Task as one successful automatic
   transition. Concrete results, failures and persistence are covered by
   execution tests within the configurations listed above.
+
+## Confirmation scope evidence
+
+This run covers [WF-014](mvp.md#wf-014--intermediate-waits-and-sub-process-withdrawal),
+the scope deadline in the Worklist and the [Cancel Region example](/concepts/patterns/#cancel-region-wcp-25).
+The TypeScript revision is `00d144dd892c7fac336ddab43d477db2f9504b43`.
+The native Modeler revision is `4f8046e262b4f4a11df4a8f65f7d59209922b767`.
+The React Worklist revision is `ba52cf7ee00de44f7b076e77535afbc1d0dcc4a7`.
+
+| Check | Recorded result |
+| --- | --- |
+| TypeScript workspace | `pnpm check` passed 275 tests with Node 26.13.1, SQLite and PostgreSQL 18.7. The runtime scenarios cover both completion orders, stale timer candidates, recovery, interrupted attempts and authorized task history. |
+| Modeler | Playwright 1.65.1 with Chromium created and round-tripped the standard BPMN event types, durations, attachment and paths. The export passed the normative BPMN 2.0.2 XSD checks. |
+| Integrated order | The `runs an exported order with parallel reviews, a reminder and a scope deadline` case reopened and deployed its export, ran early confirmation, waited for one reminder and escalated another instance with both timers due. The real Worklist displayed the deadline and the outer task. |
+| Restart with the Modeler export | The same exported XML was deployed on SQLite and PostgreSQL in `apps/server/test/confirmation-reminder.test.ts`. The scope restored with both timers due, or with only the reminder due. The latter case kept the handler blocked while each scope exit became visible. |
+| Sampled model | Quint 0.35.0 passed five deterministic tests and 10,000 sampled traces of up to 20 steps. The model treats transitions as durable actions and abstracts physical database scheduling and the external handler effect. |
+| Pattern player | The documentation tests cover the waiting and running paths. Chromium ran the built diagram through regular confirmation and escalation with a running reminder. |
+
+The checked browser export has SHA-256
+`cf783d1af9d83f39c5a8c962fa762688a7ef2b6bfb30cf316c8ad8cad3c22bf4`.
+To reproduce it, use the browser integration setup in the Modeler README,
+set `GETRIEBE_PARALLEL_EXAMPLE` to the combined order example and
+`GETRIEBE_PARALLEL_EXPORT` to a writable XML file. Run the integrated Playwright
+case with a single worker. Set `GETRIEBE_CONFIRMATION_EXPORT` to that file,
+set `GETRIEBE_TEST_POSTGRES_URL` to a disposable database, then run the tests
+from the built TypeScript workspace:
+
+```sh
+pnpm exec vitest run apps/server/test/confirmation-reminder.test.ts
+pnpm --filter @getriebe/server verify:confirmation-deadline
+```
+
+Use the five [normative BPMN XSD files](https://www.omg.org/spec/BPMN/2.0.2/About-BPMN#Normative-Machine-Readable-Documents)
+with `xmllint --nonet --noout --schema "$schema_dir/BPMN20.xsd" "$GETRIEBE_CONFIRMATION_EXPORT"`.

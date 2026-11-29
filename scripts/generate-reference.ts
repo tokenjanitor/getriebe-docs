@@ -169,6 +169,23 @@ const api = [
 ];
 for (const [group, rows] of groups) {
   api.push('## ' + (groupLabels[group] ?? group), '', '| Method and path | Operation | Response status |', '| --- | --- | --- |', ...rows, '');
+  if (group === 'serviceTasks') {
+    api.push(
+      'When a Sub-Process is withdrawn, remaining Service Task attempts in it are visible as `withdrawn` to authorized readers.',
+      'Their audit includes `boundaryEventId` or `terminateEventId`. An already-started handler may still act externally.',
+      'Only a current attempt in an active scope can publish a result. Pending scope timers are read from durable storage at restart.',
+      'See the [scope deadline contract](/specification/mvp/#wf-014--intermediate-waits-and-sub-process-withdrawal).',
+      '',
+    );
+  }
+  if (group === 'worklist') {
+    api.push(
+      'Worklist `dueAt` reflects the earliest active interrupting deadline that can withdraw a task.',
+      'Authorized historical reads keep the withdrawn task and its audit event. The outer timeout task shows its own effective deadline.',
+      'See the [HTTP task deadline contract](/specification/http-task-assignment/#task-deadlines).',
+      '',
+    );
+  }
   if (group === 'instances') {
     api.push(
       'An authorized instance detail includes `decisionHistory` after its first committed Business Rule Task decision.',

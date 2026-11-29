@@ -7,7 +7,7 @@ description: "Import BPMN into Getriebe’s workflow model and inspect import di
 
 Import BPMN into Getriebe’s workflow model and inspect import diagnostics.
 
-Source revision `bb0797487490d8b6ac0351772a667c000ea0fb7f`.
+Source revision `00d144dd892c7fac336ddab43d477db2f9504b43`.
 
 ## BPMN_NAMESPACE
 
@@ -40,7 +40,7 @@ export interface BpmnBoundaryTimer {
 ## BpmnCapability
 
 ```ts
-export type BpmnCapability = "sequence" | "embedded-subprocess" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "parallel-multi-instance" | "personal-assignment" | "service-task" | "business-rule-task" | "script-task-expression" | "script-task-javascript" | "typed-data" | "expressions";
+export type BpmnCapability = "sequence" | "embedded-subprocess" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "intermediate-timer" | "subprocess-boundary-timer" | "terminate-end" | "parallel-multi-instance" | "personal-assignment" | "service-task" | "business-rule-task" | "script-task-expression" | "script-task-javascript" | "typed-data" | "expressions";
 ```
 
 ## BpmnDataInput
@@ -129,6 +129,17 @@ export type BpmnImportResult = {
 };
 ```
 
+## BpmnIntermediateTimer
+
+```ts
+export interface BpmnIntermediateTimer {
+    readonly id: string;
+    readonly kind: "intermediateTimer";
+    readonly duration: BpmnExpression;
+    readonly durationMs: number;
+}
+```
+
 ## BpmnModel
 
 ```ts
@@ -148,7 +159,10 @@ export interface BpmnModel extends BpmnScope {
 ## BpmnNode
 
 ```ts
-export type BpmnNode = BpmnBoundaryTimer | {
+export type BpmnNode = BpmnBoundaryTimer | BpmnIntermediateTimer | {
+    readonly id: string;
+    readonly kind: "terminateEnd";
+} | {
     readonly id: string;
     readonly kind: "subProcess";
     readonly scope: BpmnScope;

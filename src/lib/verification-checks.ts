@@ -8,4 +8,5 @@ export const verificationChecks = [
   { directory: 'apps/server', package: '@getriebe/server', script: 'verify:deadline', label: 'Quint deadline race and recovery', evidence: 'server-deadline-evidence' },
   { directory: 'apps/server', package: '@getriebe/server', script: 'verify:parallel-review', label: 'Quint parallel review rounds', evidence: 'parallel-review-evidence' },
   { directory: 'apps/server', package: '@getriebe/server', script: 'verify:embedded-subprocess', label: 'Quint Sub-Process completion and recovery', evidence: 'embedded-sub-process-evidence' },
+  { directory: 'apps/server', package: '@getriebe/server', script: 'verify:confirmation-deadline', label: 'Quint confirmation deadline and withdrawal', evidence: 'confirmation-scope-evidence' },
 ] as const;

@@ -7,7 +7,7 @@ description: "Connect the storage adapters and their transaction interfaces."
 
 Connect the storage adapters and their transaction interfaces.
 
-Source revision `bb0797487490d8b6ac0351772a667c000ea0fb7f`.
+Source revision `00d144dd892c7fac336ddab43d477db2f9504b43`.
 
 ## checkRecordKey
 

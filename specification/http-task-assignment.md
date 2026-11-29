@@ -58,8 +58,10 @@ a forbidden action or invalid CSRF token can return 403. The
 ## Task deadlines
 
 An activation with a deadline includes `dueAt` as a UTC timestamp with
-milliseconds. Claim, release, role changes and a new input attempt retain
-that timestamp. The Worklist contains eligible open work. After a timer
+milliseconds. It is the earliest of the task's own interrupting deadline
+and the interrupting deadlines of its active enclosing scopes. An
+Intermediate Timer Catch Event is a separate path. Claim, release, role
+changes and a new input attempt retain the task's deadline. The Worklist contains eligible open work. After a timer
 interrupts a task, an authorized historical read shows `state: "withdrawn"`,
 the deadline and no available actions. The task detail has no
 `currentAttempt`. Its previous attempt can be read by ID with state
@@ -67,8 +69,11 @@ the deadline and no available actions. The task detail has no
 `task-withdrawn`. A caller outside the task's historical access scope
 receives the usual `task-not-found` response.
 
-The system `withdrawn` event carries `taskId`, `activityId`,
-`boundaryEventId`, `dueAt`, `at` and the prior `attemptId` when present.
+The system `withdrawn` event carries `taskId`, `activityId`, `at` and the
+prior `attemptId` when present. Timer-driven withdrawal records
+`boundaryEventId` and the triggering timer's `dueAt`. Terminate End Event
+withdrawal records `terminateEventId`. A task opened by the outer
+timeout flow receives deadlines from its own active scopes.
 The processing timestamp `at` is the time observed for the committed
 decision. If an attempted start or user task completion would activate a
 task with an unrepresentable deadline, the server returns HTTP 422

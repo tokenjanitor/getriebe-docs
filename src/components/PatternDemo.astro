@@ -31,16 +31,17 @@ const descriptionId = kind + '-description';
       <g class="nodes">
         {diagram.nodes.map(({ id, shape, label, x, y, labelAt }) => (
           <g transform={`translate(${x} ${y})`} data-node={id}>
-            {shape === 'start' || shape === 'end' ? (
+            {shape === 'start' || shape === 'end' || shape === 'terminate' ? (
               <>
-                <circle class:list={['symbol', shape === 'end' && 'strong']} r="16" />
+                <circle class:list={['symbol', shape !== 'start' && 'strong']} r="16" />
+                {shape === 'terminate' && <circle class="termination-mark" r="8.5" />}
                 <text y="34">{label}</text>
               </>
             ) : shape === 'task' || shape === 'service' ? (
               <>
                 <rect class="symbol" x="-64" y="-22" width="128" height="44" rx="8" />
                 <text y="5">{label}</text>
-                {kind === 'deadline' && id === 'review' && <text class="withdrawal-status" y="-29">Withdrawn</text>}
+                {((kind === 'deadline' && id === 'review') || (kind === 'cancelRegion' && ['confirm', 'send'].includes(id))) && <text class="withdrawal-status" y="-29">Withdrawn</text>}
               </>
             ) : shape === 'timer' ? (
               <>
@@ -116,7 +117,7 @@ const descriptionId = kind + '-description';
     font-size: 12px;
     font-weight: 600;
   }
-  .arrow { fill: var(--sl-color-gray-2); }
+  .arrow, .termination-mark { fill: var(--sl-color-gray-2); }
   .flows, .gateway-mark {
     fill: none;
     stroke: var(--sl-color-gray-2);

@@ -7,7 +7,7 @@ description: "Execute workflow definitions and snapshot running instances."
 
 Execute workflow definitions and snapshot running instances.
 
-Source revision `bb0797487490d8b6ac0351772a667c000ea0fb7f`.
+Source revision `00d144dd892c7fac336ddab43d477db2f9504b43`.
 
 Additional import paths:
 
@@ -76,7 +76,7 @@ export declare class Workflow {
     }): WorkflowAdvance;
     writeScopeData(instance: WorkflowInstance, executionId: string, updates: ProcessData): WorkflowInstance;
     completeActivity(instance: WorkflowInstance, id: string, result?: boolean): WorkflowAdvance;
-    fireDueTimer(instance: WorkflowInstance, now: number, activityId?: string | undefined): WorkflowTimerResult;
+    fireDueTimer(instance: WorkflowInstance, now: number, id?: string | undefined): WorkflowTimerResult;
     restore(snapshot: string): WorkflowInstance;
 }
 ```
@@ -135,6 +135,7 @@ export interface WorkflowAdvance {
     readonly dataUpdates?: ProcessData;
     readonly decision?: WorkflowDecision;
     readonly script?: WorkflowScriptCompletion;
+    readonly termination?: ScopeWithdrawal;
 }
 ```
 
@@ -215,12 +216,25 @@ export type WorkflowFailure = {
 declare class WorkflowInstance {
     readonly activities: readonly WorkflowActivity[];
     readonly scopeExecutions: readonly WorkflowScopeExecution[];
-    constructor(state: State, definitionKey: string, activities: readonly WorkflowActivity[], scopeExecutions: readonly WorkflowScopeExecution[]);
+    readonly intermediateTimers: readonly WorkflowIntermediateTimer[];
+    readonly scopeTimers: readonly WorkflowScopeTimer[];
+    constructor(state: State, definitionKey: string, activities: readonly WorkflowActivity[], scopeExecutions: readonly WorkflowScopeExecution[], intermediateTimers: readonly WorkflowIntermediateTimer[], scopeTimers: readonly WorkflowScopeTimer[]);
     get status(): WorkflowStatus;
     get reachedEnds(): readonly string[];
     get nextTimer(): WorkflowTimer | undefined;
+    scopeDeadlines(scopeExecutionId: string | undefined): readonly WorkflowScopeTimer[];
+    effectiveDueAt(activity: WorkflowActivity): number | undefined;
     get failure(): WorkflowFailure | undefined;
     snapshot(): string;
+}
+```
+
+## WorkflowIntermediateTimer
+
+```ts
+export interface WorkflowIntermediateTimer extends WorkflowTimer {
+    readonly nodeId: string;
+    readonly scopeExecutionId?: string;
 }
 ```
 
@@ -235,6 +249,11 @@ export type WorkflowNode = FlowNode & ({
 } | WorkflowScriptTask | {
     readonly kind: "subProcess";
     readonly scope: WorkflowScope;
+} | {
+    readonly kind: "intermediateTimer";
+    readonly durationMs: number;
+} | {
+    readonly kind: "terminateEnd";
 } | {
     readonly kind: "boundaryTimer";
     readonly attachedTo: string;
@@ -269,6 +288,14 @@ export interface WorkflowScopeExecution {
     readonly parentId?: string;
     readonly fields: Readonly<Record<string, ValueKind>>;
     readonly data: ProcessData;
+}
+```
+
+## WorkflowScopeTimer
+
+```ts
+export interface WorkflowScopeTimer extends WorkflowIntermediateTimer {
+    readonly scopeExecutionId: string;
 }
 ```
 
@@ -339,5 +366,6 @@ export type WorkflowTimerResult = {
     readonly instance: WorkflowInstance;
     readonly timer: WorkflowTimer;
     readonly executedNodeId: string;
+    readonly termination?: ScopeWithdrawal;
 };
 ```

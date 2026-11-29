@@ -6,7 +6,7 @@ export type State = {
   tokens: readonly string[];
   actions: readonly Action[];
   path?: string;
-  withdrawn?: string;
+  withdrawn?: readonly string[];
 };
 export type Rules = Record<string, State>;
 
@@ -112,6 +112,66 @@ export const patternRules: Record<PatternName, Rules> = {
     },
     done: atEnd('Review result completed. The enclosing process reached its End Event.'),
   },
+  cancelRegion: {
+    ready: start('waiting'),
+    waiting: {
+      text: 'Confirm order is open. The reminder and the scope deadline are waiting.',
+      tokens: ['confirm', 'reminder', 'deadline'],
+      actions: [
+        { label: 'Complete Confirm order', next: 'confirmedWaiting' },
+        { label: 'Reach 30 seconds', next: 'sending' },
+        { label: 'Process both overdue timers', next: 'expiredWaiting' },
+      ],
+    },
+    sending: {
+      text: 'Send confirmation reminder is running. Confirm order is still open.',
+      tokens: ['confirm', 'send', 'deadline'],
+      actions: [
+        { label: 'Complete reminder', next: 'sent' },
+        { label: 'Complete Confirm order', next: 'confirmedSending' },
+        { label: 'Reach 1 minute', next: 'expiredSending' },
+      ],
+    },
+    sent: {
+      text: 'The reminder path ended. Confirm order and the scope deadline are still active.',
+      tokens: ['confirm', 'deadline'],
+      actions: [
+        { label: 'Complete Confirm order', next: 'confirmedSent' },
+        { label: 'Reach 1 minute', next: 'expiredSent' },
+      ],
+    },
+    confirmedWaiting: {
+      ...atEnd('Confirmation withdraws the waiting reminder and reaches Order approved.'),
+      path: 'regular', withdrawn: ['reminder', 'deadline'],
+    },
+    confirmedSending: {
+      ...atEnd('Confirmation withdraws running reminder work and reaches Order approved.'),
+      path: 'regular', withdrawn: ['send', 'deadline'],
+    },
+    confirmedSent: {
+      ...atEnd('Confirmation completes the scope and reaches Order approved.'),
+      path: 'regular', withdrawn: ['deadline'],
+    },
+    expiredWaiting: {
+      text: 'The deadline wins. Confirm order and the reminder are withdrawn. Senior sign-off is open outside the scope.',
+      tokens: ['senior'], withdrawn: ['confirm', 'reminder'], path: 'escalate',
+      actions: [{ label: 'Complete Senior sign-off', next: 'seniorDone' }],
+    },
+    expiredSending: {
+      text: 'The deadline withdraws confirmation and the running reminder. Senior sign-off can proceed immediately.',
+      tokens: ['senior'], withdrawn: ['confirm', 'send'], path: 'escalate',
+      actions: [{ label: 'Complete Senior sign-off', next: 'seniorDone' }],
+    },
+    expiredSent: {
+      text: 'The deadline withdraws confirmation. Senior sign-off is open outside the scope.',
+      tokens: ['senior'], withdrawn: ['confirm'], path: 'escalate',
+      actions: [{ label: 'Complete Senior sign-off', next: 'seniorDone' }],
+    },
+    seniorDone: {
+      ...atEnd('Senior sign-off completed. One token reached Order approved.'),
+      path: 'approvedBySenior',
+    },
+  },
   deadline: {
     ready: {
       text: 'Review order is active. Choose which event happens first.',
@@ -130,7 +190,7 @@ export const patternRules: Record<PatternName, Rules> = {
       tokens: ['senior'],
       actions: [],
       path: 'timeout',
-      withdrawn: 'review',
+      withdrawn: ['review'],
     },
   },
 };

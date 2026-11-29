@@ -33,16 +33,17 @@ server or modeler and without inspecting tokens or Petri-net structures.
 ### WF-002 — Structured model
 
 Each executable process and embedded Sub-Process has one explicit None
-Start Event and at least one explicit None End Event. Activities have at
-most one incoming and one outgoing Sequence Flow. A None End Event has
-exactly one incoming flow and no outgoing flow. Duplicate edges between the
+Start Event and at least one explicit End Event. The root uses None End
+Events. An embedded Sub-Process can also use Terminate End Events. Activities
+have at most one incoming and one outgoing Sequence Flow. An End Event has
+exactly one incoming flow and zero outgoing flows. Duplicate edges between the
 same source and target, and executable elements unreachable from the start,
 are outside this profile.
 
 Split and join roles are separate. Nested routing regions have matching join
 types and do not cross. An XOR alternative may end early. An AND split either
 has a matching join or every possible path on every parallel branch reaches a
-None End Event, including paths through nested choices. Direct edges to a
+supported End Event, including paths through nested choices. Direct edges to a
 matching join and one-input, one-output gateways are allowed.
 
 ### WF-003 — Exclusive routing
@@ -252,6 +253,35 @@ instance detail and administrative problem list.
 See [BPMN-016](../catalogues/bpmn-features.md#bpmn-016--script-task) and the
 [typed process values](#process-data).
 
+### WF-014 — Intermediate waits and Sub-Process withdrawal
+
+An Intermediate Timer Catch Event starts a one-shot wait when a token
+reaches it. The runtime records its occurrence ID and due time, with the
+containing execution ID when scoped. A successful timer transition consumes
+that occurrence and enables its outgoing Sequence Flow once.
+
+A Terminate End Event inside an embedded Sub-Process withdraws remaining
+work in that scope execution and its descendants and enables the regular
+outgoing flow of the Sub-Process once. An interrupting Boundary Timer
+attached to a Sub-Process starts on scope activation. When it fires, it
+makes the same withdrawal and enables its own outgoing flow.
+
+When processing a due intermediate wait, the runtime checks its active
+containing scopes and their deadlines in the same transition. If the wait
+and its enclosing interrupting deadline are both due, the deadline wins.
+Confirmation and escalation compete through the durable scope execution.
+Confirmation can win after the deadline time if its transaction commits
+first.
+
+The withdrawal, timer removal, audit and outer continuation commit in one
+transaction. Work from a withdrawn scope is stale. A Service Task result
+is accepted only for the active scope and current attempt. A handler
+that has already started can still affect an external system under the
+integration's delivery contract.
+
+See [BPMN-017 to BPMN-019](../catalogues/bpmn-features.md#bpmn-017--intermediate-timer-catch-event)
+and [confirmation evidence](evidence.md#confirmation-scope-evidence).
+
 ## Process data
 
 ### DATA-001 — Scalar values
@@ -361,10 +391,10 @@ successful results. Task and model-version role references retain their
 historical meaning. History is readable only within the relevant access
 scope. Application interfaces do not rewrite successful audit events.
 
-When a deadline wins, the task and its current attempt become
+When a deadline or Terminate End Event withdraws a task, the task and its current attempt become
 `withdrawn`. The task offers no further actions. The system event records
-the task, activation, Boundary Event, deadline, processing time and the
-withdrawn attempt when present. Earlier assignments and their history
+the task, activation, triggering event, processing time and the withdrawn
+attempt when present. A Boundary Timer event also records its deadline. Earlier assignments and their history
 remain available within the historical access scope. Withdrawal does not
 accept the attempt's result.
 

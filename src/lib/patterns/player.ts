@@ -24,7 +24,7 @@ export function mountPattern(host: HTMLElement) {
     for (const token of tokens) token.toggleAttribute('data-visible', state.tokens.includes(token.dataset.token ?? ''));
     for (const node of nodes) {
       node.toggleAttribute('data-active', state.tokens.includes(node.dataset.node ?? ''));
-      node.toggleAttribute('data-withdrawn', node.dataset.node === state.withdrawn);
+      node.toggleAttribute('data-withdrawn', state.withdrawn?.includes(node.dataset.node ?? '') ?? false);
     }
     for (const path of paths) path.toggleAttribute('data-active', path.dataset.edge === state.path);
     actionBar.replaceChildren(...state.actions.map(({ label, next }) => {
