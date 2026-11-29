@@ -141,6 +141,8 @@ const groupLabels: Record<string, string> = {
   health: 'Readiness',
   instances: 'Process instances',
   models: 'Models and deployments',
+  messages: 'Messages',
+  messageDispatches: 'Message dispatches',
   serviceTasks: 'Service Tasks',
   session: 'Sessions',
   worklist: 'Worklist and User Tasks',
@@ -170,6 +172,10 @@ for (const [group, rows] of groups) {
   api.push('## ' + (groupLabels[group] ?? group), '', '| Method and path | Operation | Response status |', '| --- | --- | --- |', ...rows, '');
   if (group === 'models') {
     api.push(
+      '### BPMN and XSD bundles',
+      '',
+      'For a model with local schema Imports, send application/json with the XML in `bpmn` and the local XSD texts in `schemaFiles`, keyed by Import location. A BPMN-only request can use application/xml. The schema-files operation returns the XSD files attached to the published version.',
+      '',
       '### Call Activity versions and history',
       '',
       'The capability endpoint advertises `call-activity`. The expanded BPMN `calledElement` and its Import namespace identify the target model series. Preflight and deployment select the newest startable version and compare its required input and output ports with the call.',
@@ -181,6 +187,26 @@ for (const [group, rows] of groups) {
       '`GET /api/v1/instances/{instanceId}` includes `callHistory` for authorized readers. The `executionId` stays the same from `started` to `returned` or `withdrawn`. A nested call may also have a `parentExecutionId`. Called tasks carry the root instance ID, their own model `versionId`, and a scope path whose call entries include `targetVersionId`. An incomplete or invalid result appears as `invalid-call-output`.',
       '',
       'See [Call Activity modeling](/guides/modeling/#reuse-a-process-with-a-call-activity) and the [execution contract](/specification/mvp/#wf-015--call-activity).',
+      '',
+    );
+  }
+  if (group === 'messages') {
+    api.push(
+      'Authenticate using the sending account and its exact message type grant. Send `message: { namespace, id }`, `messageId`, and a JSON object `payload`. Use JSON strings for long and decimal fields. An identical retry returns the original receipt with its current state.',
+      '',
+      'A receipt identifies the instance and published version. States are `started`, `buffered`, `consumed`, `late` and `cancelled`. Reading a receipt requires the original sender and a current grant.',
+      '',
+      'The server reports `message-forbidden` (403), `message-start-not-found` or `unknown-message-correlation` (404), `message-delivery-conflict`, `confirmation-already-received` or `message-correlation-closed` (409), and `invalid-message-payload` (422).',
+      '',
+      'Follow the [purchase order walkthrough](/guides/integration/purchase-orders/) or read the [delivery contract](/specification/mvp/#api-005--message-delivery-and-receipt).',
+      '',
+    );
+  }
+  if (group === 'messageDispatches') {
+    api.push(
+      'These administrative operations require an active administrator session. Retry a confirmed failure with its original outgoing ID, or submit an independently obtained transport reference for the adapter to verify an unknown outcome.',
+      '',
+      'See the [dispatch reconciliation contract](/specification/http-admin-problems/#uncertain-message-dispatch).',
       '',
     );
   }

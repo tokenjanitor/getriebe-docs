@@ -7,7 +7,7 @@ description: "Execute workflow definitions and snapshot running instances."
 
 Execute workflow definitions and snapshot running instances.
 
-Source revision `ac078ea4fac71d9b36496473bf56c74a2e575cb3`.
+Source revision `8535b5f0b3313e90728525e88086029dff8335df`.
 
 Additional import paths:
 
@@ -91,6 +91,10 @@ export interface WaitingParallelJoin {
 export declare class Workflow {
     constructor(definition: WorkflowDefinition, options?: WorkflowOptions);
     start(): WorkflowInstance;
+    startMessage(type: MessageType, payload: unknown): {
+        readonly instance: WorkflowInstance;
+        readonly data: ProcessData;
+    };
     waitingParallelJoins(instance: WorkflowInstance): readonly WaitingParallelJoin[];
     advance(instance: WorkflowInstance, rootData?: ProcessData, options?: {
         readonly now?: number;
@@ -133,7 +137,7 @@ export declare class WorkflowActivityError extends Error {
 ## WorkflowActivityKind
 
 ```ts
-export type WorkflowActivityKind = "userTask" | "serviceTask";
+export type WorkflowActivityKind = "userTask" | "serviceTask" | "sendTask" | "messageCatch";
 ```
 
 ## WorkflowActivityResultError
@@ -319,7 +323,7 @@ export type WorkflowNode = FlowNode & ({
 } | {
     readonly kind: "businessRuleTask";
     readonly decision: WorkflowDecisionTable;
-} | WorkflowScriptTask | WorkflowCallActivity | {
+} | WorkflowMessageStart | WorkflowScriptTask | WorkflowCallActivity | {
     readonly kind: "subProcess";
     readonly scope: WorkflowScope;
 } | {

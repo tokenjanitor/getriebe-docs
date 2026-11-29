@@ -41,3 +41,11 @@ The [worklist HTTP binding](http-task-assignment.md#worklist-http-representation
 and [session binding](http-session.md) define server behavior and origin,
 cookie and CSRF rules. Component implementation and accessibility evidence
 are specific to a tested revision and environment.
+
+
+## Task titles
+
+A host can supply a `taskTitle` function that maps a loaded task summary
+to the displayed title. The component uses the BPMN element ID when the
+host omits the function. The host continues to own the task-specific form
+and completion action.

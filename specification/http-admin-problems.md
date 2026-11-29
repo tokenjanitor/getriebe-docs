@@ -49,6 +49,27 @@ authorized instance viewers. Caught entries add `handler` with the Error
 Boundary Event, its model version and the call execution it interrupted.
 Getriebe Admin displays both outcomes in instance history.
 
+## Uncertain message dispatch
+
+An authorized instance detail includes `messageDispatches`. It identifies
+each dispatch, outgoing message ID, attempt, current state, the
+correlation value, and the recorded resolution or receipt when available.
+Administrators can inspect transport details using
+`GET /api/v1/message-dispatches/{dispatchId}`.
+
+`POST /api/v1/message-dispatches/{dispatchId}/attempts` retries a confirmed
+failure. The stored payload, recipient and outgoing ID are reused.
+A dispatch with an unknown outcome stays open for reconciliation.
+`POST /api/v1/message-dispatches/{dispatchId}/acceptance` submits the
+transport's `reference` for the configured adapter to verify. Verified
+acceptance completes the Send Task once. An unsuitable dispatch state
+returns `409 message-dispatch-state-conflict`. A reference the adapter
+cannot verify returns `422 unverified-message-acceptance`.
+
+The dispatch history records each transition and, for administrative
+actions, the actor. The normal instance timeline records the winning
+branch and any later reply with its receipt time.
+
 ## Administrative client
 
 A same-origin administrative client can use this endpoint with the session and

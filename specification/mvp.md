@@ -32,8 +32,10 @@ server or modeler and without inspecting tokens or Petri-net structures.
 
 ### WF-002 — Structured model
 
-Each executable process and embedded Sub-Process has one explicit None
-Start Event and at least one explicit End Event. The root uses None End
+Each executable process and embedded Sub-Process in the base profile has
+one explicit None Start Event and at least one explicit End Event. The
+top-level message extension allows alternative start triggers under
+[WF-017](#wf-017--versioned-message-start). The root uses None End
 Events. An embedded Sub-Process can also use Terminate End Events. Activities
 have at most one incoming and one outgoing Sequence Flow. An End Event has
 exactly one incoming flow and zero outgoing flows. Duplicate edges between the
@@ -364,6 +366,86 @@ Technical handler failures and modeled service faults have separate
 semantics. See [BPMN-021](../catalogues/bpmn-features.md#bpmn-021--explicit-bpmn-error)
 and the [BPMN Error evidence](evidence.md#bpmn-error-evidence).
 
+### WF-017 — Versioned message start
+
+A top-level process can define a None Start Event, one or more Message
+Start Events, or both. One trigger creates one instance. An embedded scope
+starts through its None Start Event. Each version has at most one start
+for each qualified message type.
+
+A message type is the BPMN target namespace and the full Message ID,
+such as `PurchaseRequestSubmitted.V1`. The version is part of the ID.
+The Message references a BPMN ItemDefinition. Its structure refers to a
+named complex type in a local XSD Import. The flat payload has named fields
+of type string, boolean, long or decimal. Each field occurs once or is
+optional. A field name, type or requiredness change requires a new
+qualified ID. Deployment binds the resolved contract to the model version.
+
+Direct typed BPMN Data Associations and Assignments bind the event
+output to process fields. A mapping copies a supplied payload field to a
+process field with the same type. An omitted optional field contributes no
+assignment. Start and reply are exclusive inbound purposes for each
+qualified type.
+
+A qualified start type is bound to one process series. For new deliveries
+the series selects its latest startable version. That version must declare
+a Start Event for the exact type. An archived version remains available to
+existing instances and can become active for new deliveries through the
+usual version selection rules. The registry retains the owning series so
+reactivation continues to use the same identity.
+
+### WF-018 — Send and correlate a reply
+
+A Send Task assembles its typed payload from process fields and selects
+an adapter registered for the exact outgoing message type and contract.
+Before the adapter obtains the payload, storage records the dispatch,
+outgoing message ID, expected reply, correlation value and authorized
+recipient account. The recipient is selected from the adapter's mapping
+of a required string field to an account ID. A correlation value belongs
+to one exchange for the modeled CorrelationKey. A duplicate dispatch for
+the same business key is rejected before adapter submission.
+
+A BPMN Conversation groups the outgoing and incoming Message Flows. The
+CorrelationKey references one CorrelationProperty. A retrieval expression
+for each Message extracts one required string. The Send Task and the
+later Message Catch Event belong to the same execution scope and exchange
+messages with the same external participant.
+
+The Send Task completes once after a verified transport acceptance is
+stored. A confirmed rejection permits an explicit retry using the same
+outgoing ID and payload. An uncertain outcome remains open for an
+administrator to verify against the adapter. The runtime submits queued
+work and recovers interrupted submissions as uncertain. The transport and
+the receiving application control any external deduplication.
+
+Once the correlation is stored, the first valid reply from its authorized
+recipient reserves the exchange. If the catch is already active, the
+reply advances it and copies mapped fields in the same transaction.
+Otherwise the server stores the reply as buffered and consumes it when
+the catch becomes active. A different valid reply to the same exchange
+is rejected, even if the first reply is still buffered.
+
+### WF-019 — Message or timer
+
+The profile supports a non-instantiating exclusive Event-Based Gateway
+with one Message Catch Event and one fixed-duration Timer Catch Event.
+It has one incoming flow. The two outgoing flows are unconditional and
+their targets have no other incoming flows.
+
+The deadline begins when execution reaches the message wait. The first
+committed effective transition selects one branch for that activation.
+A buffered reply is available at entry. The timer can win from its due
+time onward. A message can win after the due time while the timer's
+transition remains uncommitted.
+
+After the timer wins, the first valid later reply is recorded as late
+with its correlation and receipt time. The selected path and any
+follow-up work stay in place. If the scope ends before receiving a reply,
+its exchange closes. A buffered receipt becomes cancelled and remains
+readable. Another delivery for the cancelled exchange is rejected.
+Receipt state, correlation, winner and workflow changes share the
+durable transition.
+
 ## Process data
 
 ### DATA-001 — Scalar values
@@ -528,17 +610,18 @@ Each deployment submits one BPMN XML document with exactly one executable
 process. The server identifies the model by its target namespace and process
 ID. Successful deployments are versioned, assign a distinct version ID and an
 increasing per-model version number, and retain the submitted XML, validation
-results and role bindings. Deployment failure leaves existing versions and
-instances unchanged.
+results and role bindings. Message deployments also retain the local XSD
+files and resolved contracts. Deployment failure leaves existing versions
+and instances unchanged.
 
 ### API-002 — Start and visibility
 
-A start with an explicit version uses that admissible, non-archived version
+A direct start with an explicit version uses that admissible, non-archived version
 even when a newer one exists. When no version is specified, the newest
-startable version is selected. Archiving prevents new starts on that version
+version with an admissible None Start Event is selected. Archiving prevents new starts on that version
 and preserves existing instances and history. Instances always refer to the
 version that started them. Start data uses that version's schema. Bound
-calls follow [WF-015](#wf-015--call-activity).
+calls follow [WF-015](#wf-015--call-activity). Starts through message delivery follow [WF-017](#wf-017--versioned-message-start).
 
 Instance access is limited to administrators, starters, participants who have
 performed a task action and users currently authorized through an open task.
@@ -563,6 +646,28 @@ A structured report states the capabilities and limits effective in the
 configured runtime. Deployment checks that the concrete model and its required
 combination of capabilities can be supported. A capability version must not
 denote different observable semantics across implementations.
+
+### API-005 — Message delivery and receipt
+
+`POST /api/v1/messages` accepts a qualified type, sender-assigned
+`messageId` and JSON payload. The server obtains the sender ID from the
+authenticated account. A grant authorizes the exact message type.
+A reply additionally requires the recorded recipient. `long` and
+`decimal` values use exact JSON strings.
+
+The server checks the authenticated sender and grant before returning an
+existing receipt. It looks for the sender and delivery ID before routing
+the request. An identical retry returns the original receipt with its
+current status even after a newer deployment. A different type or
+content under the same sender and delivery ID is a conflict. JSON member
+order is immaterial. The receipt contains a fingerprint instead of
+retaining the full submitted payload after consumption, lateness or
+cancellation.
+
+`GET /api/v1/messages/{receiptId}` requires the sending account and its
+current grant. A successful read reports one of `started`, `buffered`,
+`consumed`, `late` or `cancelled`. Receipts and correlation assignments
+have no automatic expiry in this profile.
 
 ## Model checking
 

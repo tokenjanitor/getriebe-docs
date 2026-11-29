@@ -7,7 +7,7 @@ description: "Import BPMN into Getriebe’s workflow model and inspect import di
 
 Import BPMN into Getriebe’s workflow model and inspect import diagnostics.
 
-Source revision `ac078ea4fac71d9b36496473bf56c74a2e575cb3`.
+Source revision `8535b5f0b3313e90728525e88086029dff8335df`.
 
 ## BPMN_NAMESPACE
 
@@ -64,7 +64,7 @@ export interface BpmnCallActivity {
 ## BpmnCapability
 
 ```ts
-export type BpmnCapability = "sequence" | "embedded-subprocess" | "call-activity" | "bpmn-error" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "intermediate-timer" | "subprocess-boundary-timer" | "terminate-end" | "parallel-multi-instance" | "personal-assignment" | "service-task" | "business-rule-task" | "script-task-expression" | "script-task-javascript" | "typed-data" | "expressions";
+export type BpmnCapability = "sequence" | "message-start" | "correlated-messages" | "message-or-timer" | "embedded-subprocess" | "call-activity" | "bpmn-error" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "intermediate-timer" | "subprocess-boundary-timer" | "terminate-end" | "parallel-multi-instance" | "personal-assignment" | "service-task" | "business-rule-task" | "script-task-expression" | "script-task-javascript" | "typed-data" | "expressions";
 ```
 
 ## BpmnDataInput
@@ -145,6 +145,7 @@ export interface BpmnFlow {
 
 ```ts
 export interface BpmnImportOptions {
+    readonly schemaFiles?: Readonly<Record<string, string>>;
     readonly scriptEvaluators?: readonly ScriptEvaluator[];
     readonly availableCapabilities?: ReadonlySet<BpmnCapability>;
 }
@@ -174,6 +175,40 @@ export interface BpmnIntermediateTimer {
 }
 ```
 
+## BpmnMessageCatch
+
+```ts
+export interface BpmnMessageCatch {
+    readonly id: string;
+    readonly kind: "messageCatch";
+    readonly message: MessageContract;
+    readonly bindings: readonly MessageBinding[];
+}
+```
+
+## BpmnMessageExchange
+
+```ts
+export interface BpmnMessageExchange {
+    readonly keyId: string;
+    readonly sendTaskId: string;
+    readonly catchEventId: string;
+    readonly outgoingField: string;
+    readonly incomingField: string;
+}
+```
+
+## BpmnMessageStart
+
+```ts
+export interface BpmnMessageStart {
+    readonly id: string;
+    readonly kind: "messageStart";
+    readonly message: MessageContract;
+    readonly bindings: readonly MessageBinding[];
+}
+```
+
 ## BpmnModel
 
 ```ts
@@ -182,6 +217,9 @@ export interface BpmnModel extends BpmnScope {
     readonly processId: string;
     readonly processInterface?: BpmnProcessInterface;
     readonly originalXml: string;
+    readonly schemaFiles?: Readonly<Record<string, string>>;
+    readonly messages?: readonly MessageContract[];
+    readonly messageExchanges?: readonly BpmnMessageExchange[];
     readonly hasDiagram: boolean;
     readonly resources: readonly {
         readonly id: string;
@@ -202,7 +240,7 @@ export declare function bpmnNames(model: BpmnModel): ReadonlyMap<string, string>
 ## BpmnNode
 
 ```ts
-export type BpmnNode = BpmnCallActivity | BpmnErrorEnd | BpmnBoundaryError | BpmnBoundaryTimer | BpmnIntermediateTimer | {
+export type BpmnNode = BpmnCallActivity | BpmnMessageStart | BpmnSendTask | BpmnMessageCatch | BpmnErrorEnd | BpmnBoundaryError | BpmnBoundaryTimer | BpmnIntermediateTimer | {
     readonly id: string;
     readonly kind: "terminateEnd";
 } | {
@@ -212,6 +250,9 @@ export type BpmnNode = BpmnCallActivity | BpmnErrorEnd | BpmnBoundaryError | Bpm
 } | {
     readonly id: string;
     readonly kind: "start" | "end" | "and";
+} | {
+    readonly id: string;
+    readonly kind: "eventBasedGateway";
 } | {
     readonly id: string;
     readonly kind: "xor";
@@ -296,6 +337,17 @@ export interface BpmnScope {
 }
 ```
 
+## BpmnSendTask
+
+```ts
+export interface BpmnSendTask {
+    readonly id: string;
+    readonly kind: "sendTask";
+    readonly message: MessageContract;
+    readonly inputs: readonly BpmnDataInput[];
+}
+```
+
 ## checkDecisionInterchange
 
 ```ts
@@ -324,6 +376,14 @@ export declare function importBpmn(xml: string, options?: BpmnImportOptions): Bp
 
 ```ts
 export declare function nodeUsesCapability(node: BpmnNode, capability: BpmnCapability): boolean;
+```
+
+## noneStartScope
+
+The part of a process that can execute through its None Start Event.
+
+```ts
+export declare function noneStartScope(scope: BpmnScope): BpmnScope;
 ```
 
 ## scriptTaskCapability

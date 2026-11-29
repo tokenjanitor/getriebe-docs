@@ -348,3 +348,31 @@ the binding. When the task activates, the handler receives frozen inputs
 and a context with the attempt ID. The server accepts the result only for
 the current attempt and applies valid output mappings to the process data.
 For an example, see [the automatic amount check](/tutorials/model-a-process/service/).
+
+## Model versioned messages
+
+Open the BPMN diagram and its local XSD files together. The XSD type must
+describe a flat payload with named scalar fields. Each Message uses a full
+versioned ID such as `PurchaseOrderIssued.V1`. Set a new ID when the
+payload's field names, types or requiredness change.
+
+Select a Message Start Event, Send Task or Message Catch Event. In
+**Message contract**, select a declared Message or use **Add message** to
+create one from an attached XSD type. The field selector offers compatible
+process fields for each payload field. The model stores BPMN ItemDefinitions,
+Imports, Data Associations and XPath Assignments.
+
+For a supplier exchange, connect the Send Task and Catch Event to the
+same external participant with Message Flows. Use **Correlation** on the
+Send Task to select the reply event and a required string from both
+payloads. This creates the Conversation grouping and CorrelationKey.
+An Event-Based Gateway can branch to the Message Catch Event and a Timer
+Catch Event. Each branch target has just the incoming flow from the
+gateway.
+
+Validate or deploy to send the BPMN and schema files together. A loaded
+server version restores the schemas. Export the BPMN and use **XSD files**
+to save its schemas for offline work.
+
+Try the [purchase order walkthrough](/guides/integration/purchase-orders/)
+for a working model.

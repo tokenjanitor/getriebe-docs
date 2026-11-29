@@ -18,3 +18,6 @@ defines the part of the user interface the component supplies. Your host owns
 login and the current session. The
 [HTTP worklist representation](/specification/http-task-assignment/#worklist-http-representation)
 also supports a worklist you build yourself.
+
+The [purchase order walkthrough](/guides/integration/purchase-orders/)
+exercises ERP intake, typed dispatch and the message-or-timer result.

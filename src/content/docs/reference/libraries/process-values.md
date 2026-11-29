@@ -7,7 +7,13 @@ description: "Represent and validate scalar process data and typed values."
 
 Represent and validate scalar process data and typed values.
 
-Source revision `ac078ea4fac71d9b36496473bf56c74a2e575cb3`.
+Source revision `8535b5f0b3313e90728525e88086029dff8335df`.
+
+## bindMessagePayload
+
+```ts
+export declare function bindMessagePayload(values: ProcessData, bindings: readonly MessageBinding[]): ProcessData;
+```
 
 ## calculate
 
@@ -47,6 +53,12 @@ export type DecimalValue = Readonly<{
     value: string;
     [validNumber]: true;
 }>;
+```
+
+## decodeMessagePayload
+
+```ts
+export declare function decodeMessagePayload(contract: MessageContract, payload: unknown): ProcessData;
 ```
 
 ## decodeProcessData
@@ -119,6 +131,48 @@ export declare const MAX_TIMER_DURATION_MS: number;
 
 ```ts
 export declare const MAX_UTC_TIMESTAMP_MS = 253402300799999;
+```
+
+## MessageBinding
+
+```ts
+export interface MessageBinding {
+    readonly field: string;
+    readonly target: string;
+}
+```
+
+## MessageContract
+
+```ts
+export interface MessageContract {
+    readonly type: MessageType;
+    readonly fields: Readonly<Record<string, MessageField>>;
+}
+```
+
+## MessageField
+
+```ts
+export interface MessageField {
+    readonly kind: ScalarKind;
+    readonly required: boolean;
+}
+```
+
+## MessageType
+
+```ts
+export interface MessageType {
+    readonly namespace: string;
+    readonly id: string;
+}
+```
+
+## messageTypeKey
+
+```ts
+export declare function messageTypeKey({ namespace, id }: MessageType): string;
 ```
 
 ## MIN_UTC_TIMESTAMP_MS
