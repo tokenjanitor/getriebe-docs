@@ -24,7 +24,7 @@ unchecked items are planned.
 - [x] Terminate End Events within embedded Sub-Processes
 - [x] Call Activities with version-pinned references to separately deployed processes
 - [x] Message Start Events with versioned message contracts
-- [ ] Send Tasks and correlated Intermediate Message Catch Events
+- [x] Send Tasks and correlated Intermediate Message Catch Events
 - [ ] *Exploring* · Receive Tasks and Message Throw Events
 - [ ] *Exploring* · Non-interrupting Boundary Timer Events
 - [x] BPMN Error End Events and interrupting Error Boundary Events on Call Activities
