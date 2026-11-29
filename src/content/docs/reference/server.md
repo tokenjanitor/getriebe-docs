@@ -5,7 +5,7 @@ description: "Operations and OpenAPI schemas for the Getriebe Effect server."
 
 <!-- Generated from the pinned source. See the documentation README. -->
 
-This reference lists the Effect server operations at source revision `290f2391d8170d0a0fbdf01d2eb6142de7ea3842`.
+This reference lists the Effect server operations at source revision `bb0797487490d8b6ac0351772a667c000ea0fb7f`.
 Download [the full OpenAPI document](/reference/getriebe.openapi.json) for request and response schemas.
 
 See the [HTTP session contract](/specification/http-session/) and the
@@ -104,3 +104,17 @@ Model validation reports table and binding errors before deployment.
 | `GET /api/v1/tasks/{taskId}/history` | worklist.history | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
 | `POST /api/v1/tasks/{taskId}/release` | worklist.release | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
 | `GET /api/v1/worklist` | worklist.list | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+
+## Script Tasks
+
+The server advertises `script-task-expression` for the Getriebe dialect.
+Set `GETRIEBE_JAVASCRIPT_SCRIPT_TASKS=true` to enable `script-task-javascript` and accept `text/javascript` models.
+Set `GETRIEBE_JAVASCRIPT_SCRIPT_TIMEOUT_MS` to configure JavaScript execution time. The default is 100 ms.
+When composing with `makeServer`, supply `javascriptScripts: { timeoutMs: 100 }`.
+
+Preflight reports an unavailable language, invalid script syntax or invalid port binding at the BPMN task.
+An evaluation failure appears in the instance detail and administrative problem list with a problem type URI ending in `/script-task-error`.
+The server applies a successful typed output and its continuation in the same transaction, using the instance’s deployed version.
+
+Enable JavaScript only for models approved as application code.
+See [Script Task modeling](/guides/modeling/#evaluate-a-script-task) and the [execution contract](/specification/mvp/#wf-013--script-task).

@@ -254,6 +254,22 @@ task-loop characteristics. See [WF-012](../specification/mvp.md#wf-012--business
 [BPMN 2.0.2, §§8.3.3, 10.3.3 and 13.3.3](https://www.omg.org/spec/BPMN/2.0.2/PDF)
 and [DMN 1.3, §§8.2.11 and 10.3.2](https://www.omg.org/spec/DMN/1.3).
 
+## BPMN-016 — Script Task
+
+Use the standard BPMN `scriptTask` element with its `scriptFormat`
+attribute and inline `script` element. Declare input ports and exactly one result port
+in the I/O specification. Bind them to visible fields with direct Data
+Associations of matching types. Use one incoming and one outgoing
+Sequence Flow. Re-enter through ordinary sequence flow.
+
+The engine checks port bindings, the enabled language and script source
+before deployment. Getriebe uses `application/vnd.getriebe.expression-v1`
+for its expression dialect and `text/javascript` for explicitly enabled
+JavaScript. Both formats use the execution and persistence rules in
+[WF-013](../specification/mvp.md#wf-013--script-task).
+[BPMN 2.0.2, §§10.3.3, 10.4.1 and 13.3.3](https://www.omg.org/spec/BPMN/2.0.2/PDF),
+[RFC 9239, §6.1.1](https://www.rfc-editor.org/rfc/rfc9239.html#section-6.1.1).
+
 ## Scope boundaries
 
 The MVP also excludes start timers, message triggers, intermediate events,

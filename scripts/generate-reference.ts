@@ -182,6 +182,22 @@ for (const [group, rows] of groups) {
     );
   }
 }
+api.push(
+  '## Script Tasks',
+  '',
+  'The server advertises `script-task-expression` for the Getriebe dialect.',
+  'Set `GETRIEBE_JAVASCRIPT_SCRIPT_TASKS=true` to enable `script-task-javascript` and accept `text/javascript` models.',
+  'Set `GETRIEBE_JAVASCRIPT_SCRIPT_TIMEOUT_MS` to configure JavaScript execution time. The default is 100 ms.',
+  'When composing with `makeServer`, supply `javascriptScripts: { timeoutMs: 100 }`.',
+  '',
+  'Preflight reports an unavailable language, invalid script syntax or invalid port binding at the BPMN task.',
+  'An evaluation failure appears in the instance detail and administrative problem list with a problem type URI ending in `/script-task-error`.',
+  'The server applies a successful typed output and its continuation in the same transaction, using the instance’s deployed version.',
+  '',
+  'Enable JavaScript only for models approved as application code.',
+  'See [Script Task modeling](/guides/modeling/#evaluate-a-script-task) and the [execution contract](/specification/mvp/#wf-013--script-task).',
+  '',
+);
 outputs.set(docs + '/server.md', markdown('Server HTTP API', 'Operations and OpenAPI schemas for the Getriebe Effect server.', api.join('\n')));
 
 const hashes = Object.fromEntries([...outputs].map(([file, contents]) => [

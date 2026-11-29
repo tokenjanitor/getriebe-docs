@@ -101,8 +101,9 @@ and use **Edit decision table** to check both rules again. Keep the
 Select **Review order**. In **Parallel review**, the `reviewKinds` list
 supplies the role-bound tasks and the `reviewVotes` list collects their
 Boolean results. Both lists are local to the round. **Evaluate votes**
-uses the demo's `all-reviews-approved` handler and writes `approved` to
-the enclosing process.
+is a Script Task in the Getriebe expression dialect. Its input binds the
+local Boolean list as `reviewVotes`. The expression `all(reviewVotes)` writes
+its Boolean result to `approved` in the enclosing process.
 
 | Review kind | Role key |
 | --- | --- |
@@ -163,6 +164,34 @@ that task. To try the timeout in the Worklist, leave the task open
 until **Senior sign-off** appears for `senior-reviewer`.
 See the [Business Rule Task profile](/catalogues/bpmn-features/#bpmn-015--business-rule-task-with-embedded-decision)
 and the [parallel review and decision evidence](/specification/evidence/#embedded-decision-table-evidence).
+
+## Evaluate a Script Task
+
+Add a **Script Task** and select a **Script language**. Use **Add input
+mapping** and **Add output mapping** to bind the inputs and the single
+output. Enter **Script source** using the input port names. In the order example, `all(reviewVotes)`
+returns true for unanimous votes and false when any vote rejects the order.
+
+Download [Evaluate votes with JavaScript](/examples/script-task-javascript.bpmn)
+to try the same calculation with `text/javascript`. The function body is
+`return inputs.reviewVotes.every(vote => vote === true);`.
+
+1. Start the Effect server with `GETRIEBE_JAVASCRIPT_SCRIPT_TASKS=true`.
+2. Open the BPMN file in the Modeler, connect to that server as the demo
+   administrator, and choose **Validate and deploy**.
+3. As the requester, send
+   `{"versionId":"<deployed version ID>","data":{"reviewVotes":[true,false]}}`
+   to `POST /api/v1/models/{modelId}/instances`. Follow the
+   [session and CSRF setup](/guides/integration/server/) for HTTP requests.
+4. Read `GET /api/v1/instances/{instanceId}` using the returned instance ID.
+   Expect `status: "completed"` and `data.approved: false`. Votes
+   `[true,true]` give `data.approved: true`.
+
+The connected server determines which languages the Modeler offers. You can
+open and export a task with a disabled language and see the diagnostic at
+that task. For configuration and error details, see the
+[Script Task server reference](/reference/server/#script-tasks) and the
+[Node embedding guide](/guides/integration/engine/#run-a-javascript-script-task).
 
 ## Add a User Task deadline
 

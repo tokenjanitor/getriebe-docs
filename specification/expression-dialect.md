@@ -22,6 +22,11 @@ This is the integration contract. See
 [OMG BPMN 2.0.2](https://www.omg.org/spec/BPMN/2.0.2/PDF), §8.2.1 and §8.4.6,
 Tables 8.1 and 8.43.
 
+A [Script Task](mvp.md#wf-013--script-task) selects this dialect with
+`scriptFormat="application/vnd.getriebe.expression-v1"`. Its available field
+names come from its declared inputs and its expected type comes from its
+single output.
+
 ## Syntax and types
 
 | Construct | Syntax and result type |

@@ -12266,6 +12266,8 @@
                               "parallel-multi-instance",
                               "embedded-subprocess",
                               "business-rule-task",
+                              "script-task-expression",
+                              "script-task-javascript",
                               "personal-assignment",
                               "service-task"
                             ]

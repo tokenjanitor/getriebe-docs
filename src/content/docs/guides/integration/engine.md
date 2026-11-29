@@ -183,3 +183,72 @@ Store the final `dataUpdates` and the resulting snapshot in the same
 transaction. Use that data on the next `advance` call, including when the
 next step evaluates `all(reviewVotes)`. Restoring a partial snapshot
 preserves voters' activity identities and the votes already recorded in it.
+
+## Run a JavaScript Script Task
+
+In a Node application, register the JavaScript evaluator explicitly.
+The definition below uses the same input and result as the
+[JavaScript BPMN example](/examples/script-task-javascript.bpmn).
+
+```ts
+import assert from "node:assert/strict";
+import { Workflow, type WorkflowDefinition } from "@getriebe/workflow";
+import { createJavaScriptEvaluator } from "@getriebe/workflow/node";
+
+const scriptDefinition: WorkflowDefinition = {
+  id: "count-votes",
+  fields: { reviewVotes: "boolean-list", approved: "boolean" },
+  nodes: [
+    { id: "start", kind: "start" },
+    {
+      id: "evaluateVotes",
+      kind: "scriptTask",
+      scriptFormat: "text/javascript",
+      script: "return inputs.reviewVotes.every(vote => vote === true);",
+      inputs: [{ name: "reviewVotes", kind: "boolean-list", source: "reviewVotes" }],
+      outputs: [{ name: "approval", kind: "boolean", target: "approved" }],
+    },
+    { id: "end", kind: "end" },
+  ],
+  flows: [
+    { id: "evaluate", source: "start", target: "evaluateVotes" },
+    { id: "finish", source: "evaluateVotes", target: "end" },
+  ],
+};
+const scriptOptions = { scriptEvaluators: [createJavaScriptEvaluator({ timeoutMs: 100 })] };
+const scriptWorkflow = new Workflow(scriptDefinition, scriptOptions);
+
+for (const [votes, expected] of [[[true, true], true], [[true, false], false]] as const) {
+  const data = { reviewVotes: { kind: "boolean-list", value: votes } } as const;
+  const started = scriptWorkflow.advance(scriptWorkflow.start(), data).instance;
+  const snapshot = started.snapshot();
+  const calculated = scriptWorkflow.advance(scriptWorkflow.restore(snapshot), data);
+  assert.deepEqual(calculated.dataUpdates?.approved, { kind: "boolean", value: expected });
+  assert.equal(calculated.script?.nodeId, "evaluateVotes");
+  const committed = scriptWorkflow.restore(calculated.instance.snapshot());
+  const done = scriptWorkflow.advance(committed, { ...data, ...calculated.dataUpdates });
+  assert.equal(done.instance.status, "completed");
+  assert.equal(done.script, undefined);
+}
+
+const wrongResult: WorkflowDefinition = {
+  ...scriptDefinition,
+  nodes: scriptDefinition.nodes.map(node => node.kind === "scriptTask"
+    ? { ...node, script: 'return "yes";' }
+    : node),
+};
+const invalidWorkflow = new Workflow(wrongResult, scriptOptions);
+const invalidStart = invalidWorkflow.advance(invalidWorkflow.start()).instance;
+const problem = invalidWorkflow.advance(invalidStart, {
+  reviewVotes: { kind: "boolean-list", value: [true] },
+});
+assert.equal(problem.instance.failure?.code, "script-task-error");
+assert.equal(problem.dataUpdates, undefined);
+```
+
+Persist the model version, updated data and new snapshot together.
+On restore, use the same definition and pass the committed data to
+`advance`. The evaluator receives HTTP-encoded copies of declared input
+values, including exact numeric strings. Use a synchronous, repeatable
+function body. Approve the model as application code.
+[Script Task contract](/specification/mvp/#wf-013--script-task).

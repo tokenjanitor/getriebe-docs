@@ -218,6 +218,40 @@ tests at their concrete input values. See the
 [BPMN profile](../catalogues/bpmn-features.md#bpmn-015--business-rule-task-with-embedded-decision)
 and [decision-table evidence](evidence.md#embedded-decision-table-evidence).
 
+### WF-013 — Script Task
+
+An enabled Script Task evaluates its inline source using the evaluator
+selected by its media type. It reads the declared, typed input ports and
+returns one value of the declared output type. Direct BPMN Data Associations
+bind ports to visible process fields. A task requires one output and may
+have multiple inputs or none.
+
+| `scriptFormat` | Runtime contract |
+| --- | --- |
+| `application/vnd.getriebe.expression-v1` | Evaluates a Getriebe v1 expression against the input port names. Validation checks source syntax, referenced names and the expected result type. |
+| `text/javascript` | Evaluates a synchronous function body with the input ports in `inputs` and a result supplied by `return`. A runtime enables this capability explicitly. Validation compiles the body and runtime checks the returned value. |
+
+JavaScript receives copies in the HTTP value encoding. Strings and Booleans
+are native values, collections are arrays, and `long` and `decimal` use
+strings. Each activation receives a fresh Node VM context. The configured
+time limit covers the call, copying the result and the context's microtasks.
+Approve JavaScript models as executable application code. The MVP assumes
+the same authority releases model source and code.
+
+An activation must return the same value when repeated with the same model
+version and inputs. Use Service Tasks for external calls. The runtime commits
+the output and continuation together. A restart before commit can repeat
+the activation with the same model version and restored values. A restart
+after commit continues from the advanced snapshot.
+
+An evaluation exception, timeout, invalid result including a Promise, or
+disabled evaluator opens a problem at the Script Task and preserves the
+previous output and position. The saved problem remains available in the
+instance detail and administrative problem list.
+
+See [BPMN-016](../catalogues/bpmn-features.md#bpmn-016--script-task) and the
+[typed process values](#process-data).
+
 ## Process data
 
 ### DATA-001 — Scalar values

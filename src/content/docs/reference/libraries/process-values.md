@@ -7,7 +7,7 @@ description: "Represent and validate scalar process data and typed values."
 
 Represent and validate scalar process data and typed values.
 
-Source revision `290f2391d8170d0a0fbdf01d2eb6142de7ea3842`.
+Source revision `bb0797487490d8b6ac0351772a667c000ea0fb7f`.
 
 ## calculate
 

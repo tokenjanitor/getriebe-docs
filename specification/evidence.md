@@ -412,3 +412,50 @@ are exercised by the [combined order example](/examples/order-approval-with-revi
   tokens. The next step explores abstract review counts of one, two and
   three. The execution tests establish the concrete output lists and
   recovery behavior.
+
+## Script Task evidence
+
+The [combined order approval](/examples/order-approval-with-reviews-and-deadline.bpmn)
+evaluates `all(reviewVotes)` inside its embedded review round. The
+[JavaScript example](/examples/script-task-javascript.bpmn) shows the same
+typed calculation with a different evaluator.
+
+| Source | Checked revision |
+| --- | --- |
+| TypeScript Workflow, BPMN importer, Effect server and examples | `bb0797487490d8b6ac0351772a667c000ea0fb7f` |
+| Modeler and Chromium integration | `d88701e7a4a9a818d2f101dca15bcdd33ff4fa6e` |
+| React Worklist | `ba52cf7ee00de44f7b076e77535afbc1d0dcc4a7` |
+
+- The engine passed 252 tests in 52 files with Node 26.13.1, pnpm 12.23.0,
+  SQLite and PostgreSQL 18.7. Run `pnpm check` with
+  `GETRIEBE_TEST_POSTGRES_URL` set to a disposable loopback database.
+  The script tests exercise both vote results, invalid and missing inputs,
+  the declared result type, the initial version after restart, and one
+  continued activity after commit. The rollback injection checks that
+  the result and continuation roll back together. The JavaScript tests
+  also cover syntax, exact numeric wire values, isolated contexts, a
+  disabled evaluator, rejected and resolved Promise returns, exceptions,
+  and timeouts in invocation, result copying and a scheduled microtask.
+- The Modeler roundtrip preserves the native BPMN format, source and task
+  data associations. A disabled JavaScript task remains editable and
+  exportable with a diagnostic. With an isolated Effect server started
+  using `GETRIEBE_JAVASCRIPT_SCRIPT_TASKS=true`, set `GETRIEBE_DEV_PROXY` to
+  that server and `GETRIEBE_SCRIPT_EXAMPLE` to
+  `apps/server/examples/script-task-javascript.bpmn` in the engine checkout.
+  Run `npm run test:integration -- --grep 'runs both native Script Task exports'`.
+  Chromium exported and reopened both variants, deployed the resulting XML
+  and ran unanimous and mixed votes using the returned version IDs.
+- The order walkthrough exercises a mixed vote, revision to 10,000,
+  the three-person review round and the confirmation deadline. The
+  script evaluation writes the result in the enclosing scope. All eight
+  established live browser cases passed on the controlled-clock server
+  with the Worklist lab. The documentation release check runs both order
+  paths and type-checks and runs the Node embedding snippet. It checks the
+  JavaScript BPMN for preflight with opt-in disabled, both Boolean
+  results with opt-in enabled and a task-local problem for invalid output.
+- Both example files, the combined order export and the two Script Task
+  exports pass the normative
+  [OMG BPMN 2.0.2 XML schemas](https://www.omg.org/spec/BPMN/2.0.2/About-BPMN#Normative-Machine-Readable-Documents).
+  `marking-search/v4` models a Script Task as one successful automatic
+  transition. Concrete results, failures and persistence are covered by
+  execution tests within the configurations listed above.

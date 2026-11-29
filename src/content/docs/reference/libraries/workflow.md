@@ -7,7 +7,11 @@ description: "Execute workflow definitions and snapshot running instances."
 
 Execute workflow definitions and snapshot running instances.
 
-Source revision `290f2391d8170d0a0fbdf01d2eb6142de7ea3842`.
+Source revision `bb0797487490d8b6ac0351772a667c000ea0fb7f`.
+
+Additional import paths:
+
+- `@getriebe/workflow/node`
 
 ## ActivityLoop
 
@@ -19,6 +23,18 @@ export interface ActivityLoop {
 }
 ```
 
+## EXPRESSION_SCRIPT_FORMAT
+
+```ts
+export declare const EXPRESSION_SCRIPT_FORMAT = "application/vnd.getriebe.expression-v1";
+```
+
+## JAVASCRIPT_SCRIPT_FORMAT
+
+```ts
+export declare const JAVASCRIPT_SCRIPT_FORMAT = "text/javascript";
+```
+
 ## ParallelMultiInstance
 
 ```ts
@@ -26,6 +42,15 @@ export interface ParallelMultiInstance {
     readonly inputField: string;
     readonly outputField: string;
     readonly roleByItem: Readonly<Record<string, string>>;
+}
+```
+
+## ScriptEvaluator
+
+```ts
+export interface ScriptEvaluator {
+    readonly format: string;
+    compile(source: string, inputs: Readonly<Record<string, ValueKind>>, output: ValueKind): (inputs: Readonly<Record<string, EncodedProcessValue>>) => unknown;
 }
 ```
 
@@ -44,7 +69,7 @@ export interface SequenceFlow {
 
 ```ts
 export declare class Workflow {
-    constructor(definition: WorkflowDefinition);
+    constructor(definition: WorkflowDefinition, options?: WorkflowOptions);
     start(): WorkflowInstance;
     advance(instance: WorkflowInstance, rootData?: ProcessData, options?: {
         readonly now?: number;
@@ -109,6 +134,7 @@ export interface WorkflowAdvance {
     readonly completedActivity?: WorkflowActivity;
     readonly dataUpdates?: ProcessData;
     readonly decision?: WorkflowDecision;
+    readonly script?: WorkflowScriptCompletion;
 }
 ```
 
@@ -177,7 +203,7 @@ export type WorkflowFailure = {
     readonly code: "firing-rejected" | "no-matching-route";
     readonly nodeId: string;
 } | {
-    readonly code: "condition-error" | "invalid-multi-instance-input" | "invalid-decision-input";
+    readonly code: "condition-error" | "invalid-multi-instance-input" | "invalid-decision-input" | "script-task-error";
     readonly nodeId: string;
     readonly message: string;
 };
@@ -206,7 +232,7 @@ export type WorkflowNode = FlowNode & ({
 } | {
     readonly kind: "businessRuleTask";
     readonly decision: WorkflowDecisionTable;
-} | {
+} | WorkflowScriptTask | {
     readonly kind: "subProcess";
     readonly scope: WorkflowScope;
 } | {
@@ -214,6 +240,14 @@ export type WorkflowNode = FlowNode & ({
     readonly attachedTo: string;
     readonly durationMs: number;
 });
+```
+
+## WorkflowOptions
+
+```ts
+export interface WorkflowOptions {
+    readonly scriptEvaluators?: readonly ScriptEvaluator[];
+}
 ```
 
 ## WorkflowScope
@@ -235,6 +269,39 @@ export interface WorkflowScopeExecution {
     readonly parentId?: string;
     readonly fields: Readonly<Record<string, ValueKind>>;
     readonly data: ProcessData;
+}
+```
+
+## WorkflowScriptCompletion
+
+```ts
+export interface WorkflowScriptCompletion {
+    readonly executionId: string;
+    readonly nodeId: string;
+    readonly scopeExecutionId?: string;
+}
+```
+
+## WorkflowScriptTask
+
+```ts
+export interface WorkflowScriptTask {
+    readonly id: string;
+    readonly kind: "scriptTask";
+    readonly scriptFormat: string;
+    readonly script: string;
+    readonly inputs: readonly {
+        readonly name: string;
+        readonly kind: ValueKind;
+        readonly source: string;
+    }[];
+    readonly outputs: readonly [
+        {
+            readonly name: string;
+            readonly kind: ValueKind;
+            readonly target: string;
+        }
+    ];
 }
 ```
 

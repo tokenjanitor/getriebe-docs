@@ -7,7 +7,7 @@ description: "Import BPMN into Getriebe’s workflow model and inspect import di
 
 Import BPMN into Getriebe’s workflow model and inspect import diagnostics.
 
-Source revision `290f2391d8170d0a0fbdf01d2eb6142de7ea3842`.
+Source revision `bb0797487490d8b6ac0351772a667c000ea0fb7f`.
 
 ## BPMN_NAMESPACE
 
@@ -40,7 +40,7 @@ export interface BpmnBoundaryTimer {
 ## BpmnCapability
 
 ```ts
-export type BpmnCapability = "sequence" | "embedded-subprocess" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "parallel-multi-instance" | "personal-assignment" | "service-task" | "business-rule-task" | "typed-data" | "expressions";
+export type BpmnCapability = "sequence" | "embedded-subprocess" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "parallel-multi-instance" | "personal-assignment" | "service-task" | "business-rule-task" | "script-task-expression" | "script-task-javascript" | "typed-data" | "expressions";
 ```
 
 ## BpmnDataInput
@@ -111,6 +111,7 @@ export interface BpmnFlow {
 
 ```ts
 export interface BpmnImportOptions {
+    readonly scriptEvaluators?: readonly ScriptEvaluator[];
     readonly availableCapabilities?: ReadonlySet<BpmnCapability>;
 }
 ```
@@ -172,6 +173,13 @@ export type BpmnNode = BpmnBoundaryTimer | {
     readonly inputs: readonly [BpmnDataInput];
     readonly outputs: readonly [BpmnDataOutput];
     readonly decision: BpmnDecisionTable;
+} | {
+    readonly kind: "scriptTask";
+    readonly id: string;
+    readonly inputs: readonly BpmnDataInput[];
+    readonly outputs: readonly [BpmnDataOutput];
+    readonly scriptFormat: string;
+    readonly script: string;
 };
 ```
 
@@ -225,4 +233,10 @@ export declare function findBpmnNode(scope: BpmnScope, id: string): BpmnNode | u
 
 ```ts
 export declare function importBpmn(xml: string, options?: BpmnImportOptions): BpmnImportResult;
+```
+
+## scriptTaskCapability
+
+```ts
+export declare function scriptTaskCapability(format: string): "script-task-expression" | "script-task-javascript" | undefined;
 ```

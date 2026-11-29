@@ -7,7 +7,7 @@ description: "Compile and evaluate expressions over typed process data."
 
 Compile and evaluate expressions over typed process data.
 
-Source revision `290f2391d8170d0a0fbdf01d2eb6142de7ea3842`.
+Source revision `bb0797487490d8b6ac0351772a667c000ea0fb7f`.
 
 ## CompiledExpression
 
@@ -71,6 +71,12 @@ export interface DecisionRule extends DecimalInterval {
 export declare const EXPRESSION_LANGUAGE = "https://tokenjanitor.github.io/getriebe/languages/expression/v1";
 ```
 
+## EXPRESSION_SCRIPT_FORMAT
+
+```ts
+export declare const EXPRESSION_SCRIPT_FORMAT = "application/vnd.getriebe.expression-v1";
+```
+
 ## ExpressionError
 
 ```ts
@@ -93,6 +99,18 @@ export declare class ExpressionError extends Error {
 export type ExpressionErrorCode = "unsupported_language" | "invalid_syntax" | "unsupported_syntax" | "unknown_field" | "wrong_type" | "missing_value" | "expression_limit";
 ```
 
+## expressionScriptEvaluator
+
+```ts
+export declare const expressionScriptEvaluator: ScriptEvaluator;
+```
+
+## JAVASCRIPT_SCRIPT_FORMAT
+
+```ts
+export declare const JAVASCRIPT_SCRIPT_FORMAT = "text/javascript";
+```
+
 ## matchesInterval
 
 ```ts
@@ -109,6 +127,15 @@ export declare function readDecisionInterval(source: string): DecimalInterval;
 
 ```ts
 export declare function readDecisionOutput(source: string): readonly string[];
+```
+
+## ScriptEvaluator
+
+```ts
+export interface ScriptEvaluator {
+    readonly format: string;
+    compile(source: string, inputs: Readonly<Record<string, ValueKind>>, output: ValueKind): (inputs: Readonly<Record<string, EncodedProcessValue>>) => unknown;
+}
 ```
 
 ## validateDecisionCoverage

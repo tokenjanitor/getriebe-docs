@@ -7,7 +7,7 @@ description: "Compose an Effect server and register Service Task handlers."
 
 Compose an Effect server and register Service Task handlers.
 
-Source revision `290f2391d8170d0a0fbdf01d2eb6142de7ea3842`.
+Source revision `bb0797487490d8b6ac0351772a667c000ea0fb7f`.
 
 ## AdministratorOptions
 
@@ -151,6 +151,9 @@ export interface ServerOptions {
     readonly loginIdentityProvider?: LoginIdentityProvider;
     readonly modelRegistry?: ModelRegistryOptions;
     readonly serviceHandlers?: ReadonlyMap<string, ServiceHandler>;
+    readonly javascriptScripts?: {
+        readonly timeoutMs?: number;
+    };
 }
 ```
 
