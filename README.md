@@ -42,6 +42,11 @@ Open <http://127.0.0.1:4321/>. Edit explanatory pages in `src/content/docs/`.
 The site reads `specification/` and `catalogues/` directly. Keep links between
 those files relative so they also work when you read the Markdown in Git.
 
+The brand marks in `public/brand/` are SVGs for light, dark, black, and white
+applications. The site header uses the corresponding files in `src/assets/brand/`;
+keep those copies in sync when changing the marks. `public/favicon.svg` is the
+compact mark on a dark background for browser tabs.
+
 ```sh
 pnpm check
 pnpm preview

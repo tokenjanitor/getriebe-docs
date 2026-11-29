@@ -23,6 +23,22 @@
   letter-spacing: -0.033em;
 }
 
+.site-title span {
+  text-transform: lowercase;
+}
+
+@media screen and (width < 50rem) {
+  header .right-group {
+    display: flex;
+  }
+
+  header .right-group > :not(.social-icons),
+  header .social-icons::after,
+  .mobile-preferences .social-icons {
+    display: none;
+  }
+}
+
 a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible {
   outline: 2px solid var(--sl-color-accent-high);
   outline-offset: 3px;
