@@ -7,7 +7,7 @@ description: "Analyse supported model behaviour with bounded exploration."
 
 Analyse supported model behaviour with bounded exploration.
 
-Source revision `a6502535481905b64a3a0991af77a33fbef17e87`.
+Source revision `0c1221104473ae5526fa17f554d990e0c151184e`.
 
 ## BehavioralCheck
 
@@ -22,6 +22,15 @@ export interface BehavioralCheck {
 }
 ```
 
+## BehaviorCallTarget
+
+```ts
+export interface BehaviorCallTarget {
+    readonly versionId: string;
+    readonly model: BpmnModel;
+}
+```
+
 ## BehaviorDiagnostic
 
 ```ts
@@ -31,6 +40,8 @@ export interface BehaviorDiagnostic {
     readonly message: string;
     readonly elementId?: string;
     readonly scopeId?: string;
+    readonly modelVersionId?: string;
+    readonly scopeVersionId?: string;
 }
 ```
 
@@ -59,6 +70,7 @@ export interface BehaviorReport {
     readonly exploredStates: number;
     readonly exploredTransitions: number;
     readonly closed: boolean;
+    readonly targetVersionIds?: readonly string[];
 }
 ```
 
@@ -71,13 +83,13 @@ export type BehaviorResult = "proven" | "violated" | "unknown" | "not_checked";
 ## checkerVersion
 
 ```ts
-export declare const checkerVersion = "marking-search/v5";
+export declare const checkerVersion = "marking-search/v6";
 ```
 
 ## checkModelBehavior
 
 ```ts
-export declare function checkModelBehavior(model: BpmnModel, options?: Partial<BehaviorLimits>): BehaviorReport;
+export declare function checkModelBehavior(model: BpmnModel, options?: Partial<BehaviorLimits>, resolveCall?: ResolveBehaviorCall): BehaviorReport;
 ```
 
 ## CheckStep
@@ -86,6 +98,8 @@ export declare function checkModelBehavior(model: BpmnModel, options?: Partial<B
 export interface CheckStep {
     readonly elementId: string;
     readonly scopeId?: string;
+    readonly modelVersionId?: string;
+    readonly scopeVersionId?: string;
     readonly flowId?: string;
     readonly outcome?: "repeat" | "skip" | "no-route" | "round-opened" | "round-published" | "scope-entered" | "scope-completed";
     readonly reviewCount?: number;
@@ -101,6 +115,8 @@ export interface Counterexample {
     readonly steps: readonly CheckStep[];
     readonly elementId?: string;
     readonly scopeId?: string;
+    readonly modelVersionId?: string;
+    readonly scopeVersionId?: string;
 }
 ```
 
@@ -117,4 +133,10 @@ export declare function deploymentDecision(structure: "valid" | "invalid" | "unk
     readonly deployable: boolean;
     readonly diagnostics: readonly BehaviorDiagnostic[];
 };
+```
+
+## ResolveBehaviorCall
+
+```ts
+export type ResolveBehaviorCall = (call: BpmnCallActivity, callerVersionId: string | undefined) => BehaviorCallTarget | undefined;
 ```

@@ -7,7 +7,7 @@ description: "Execute workflow definitions and snapshot running instances."
 
 Execute workflow definitions and snapshot running instances.
 
-Source revision `a6502535481905b64a3a0991af77a33fbef17e87`.
+Source revision `0c1221104473ae5526fa17f554d990e0c151184e`.
 
 Additional import paths:
 
@@ -63,6 +63,15 @@ export interface SequenceFlow {
     readonly target: string;
     readonly condition?: WorkflowExpression;
 }
+```
+
+## splitCalledElementId
+
+```ts
+export declare function splitCalledElementId(id: string): {
+    readonly callId: string;
+    readonly elementId: string;
+} | undefined;
 ```
 
 ## Workflow
@@ -135,7 +144,42 @@ export interface WorkflowAdvance {
     readonly dataUpdates?: ProcessData;
     readonly decision?: WorkflowDecision;
     readonly script?: WorkflowScriptCompletion;
+    readonly callStarted?: WorkflowCallExecution;
+    readonly callReturn?: WorkflowCallExecution;
     readonly termination?: ScopeWithdrawal;
+}
+```
+
+## WorkflowCallActivity
+
+```ts
+export interface WorkflowCallActivity {
+    readonly id: string;
+    readonly kind: "callActivity";
+    readonly target: WorkflowDefinition;
+    readonly inputs: readonly WorkflowCallBinding[];
+    readonly outputs: readonly WorkflowCallBinding[];
+}
+```
+
+## WorkflowCallBinding
+
+```ts
+export interface WorkflowCallBinding {
+    readonly source: string;
+    readonly target: string;
+    readonly kind: ValueKind;
+}
+```
+
+## WorkflowCallExecution
+
+```ts
+export interface WorkflowCallExecution {
+    readonly nodeId: string;
+    readonly executionId: string;
+    readonly targetVersionId: string;
+    readonly scopeExecutionId?: string;
 }
 ```
 
@@ -183,7 +227,7 @@ export declare class WorkflowDefinitionError extends Error {
 ## WorkflowDefinitionErrorCode
 
 ```ts
-export type WorkflowDefinitionErrorCode = "invalid-id" | "duplicate-id" | "unknown-node" | "unsupported-node" | "invalid-start" | "invalid-connections" | "invalid-condition" | "invalid-loop" | "invalid-activity" | "invalid-timer" | "invalid-multi-instance" | "disconnected";
+export type WorkflowDefinitionErrorCode = "invalid-id" | "duplicate-id" | "unknown-node" | "unsupported-node" | "invalid-start" | "invalid-connections" | "invalid-condition" | "invalid-loop" | "invalid-activity" | "invalid-timer" | "invalid-call-binding" | "invalid-multi-instance" | "disconnected";
 ```
 
 ## WorkflowExpression
@@ -204,7 +248,7 @@ export type WorkflowFailure = {
     readonly code: "firing-rejected" | "no-matching-route";
     readonly nodeId: string;
 } | {
-    readonly code: "condition-error" | "invalid-multi-instance-input" | "invalid-decision-input" | "script-task-error";
+    readonly code: "condition-error" | "invalid-multi-instance-input" | "invalid-decision-input" | "script-task-error" | "invalid-call-input" | "invalid-call-output";
     readonly nodeId: string;
     readonly message: string;
 };
@@ -246,7 +290,7 @@ export type WorkflowNode = FlowNode & ({
 } | {
     readonly kind: "businessRuleTask";
     readonly decision: WorkflowDecisionTable;
-} | WorkflowScriptTask | {
+} | WorkflowScriptTask | WorkflowCallActivity | {
     readonly kind: "subProcess";
     readonly scope: WorkflowScope;
 } | {
@@ -286,6 +330,7 @@ export interface WorkflowScopeExecution {
     readonly id: string;
     readonly nodeId: string;
     readonly parentId?: string;
+    readonly targetVersionId?: string;
     readonly fields: Readonly<Record<string, ValueKind>>;
     readonly data: ProcessData;
 }

@@ -6529,6 +6529,12 @@
                           "scopeId": {
                             "type": "string"
                           },
+                          "modelVersionId": {
+                            "type": "string"
+                          },
+                          "scopeVersionId": {
+                            "type": "string"
+                          },
                           "line": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -6628,6 +6634,12 @@
                                     "scopeId": {
                                       "type": "string"
                                     },
+                                    "modelVersionId": {
+                                      "type": "string"
+                                    },
+                                    "scopeVersionId": {
+                                      "type": "string"
+                                    },
                                     "flowId": {
                                       "type": "string"
                                     },
@@ -6665,6 +6677,12 @@
                               },
                               "scopeId": {
                                 "type": "string"
+                              },
+                              "modelVersionId": {
+                                "type": "string"
+                              },
+                              "scopeVersionId": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -6682,6 +6700,12 @@
                           "limits"
                         ],
                         "additionalProperties": false
+                      }
+                    },
+                    "behaviorTargetVersionIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
                       }
                     }
                   },
@@ -6767,6 +6791,12 @@
                                     "type": "string"
                                   },
                                   "scopeId": {
+                                    "type": "string"
+                                  },
+                                  "modelVersionId": {
+                                    "type": "string"
+                                  },
+                                  "scopeVersionId": {
                                     "type": "string"
                                   },
                                   "line": {
@@ -6868,6 +6898,12 @@
                                             "scopeId": {
                                               "type": "string"
                                             },
+                                            "modelVersionId": {
+                                              "type": "string"
+                                            },
+                                            "scopeVersionId": {
+                                              "type": "string"
+                                            },
                                             "flowId": {
                                               "type": "string"
                                             },
@@ -6905,6 +6941,12 @@
                                       },
                                       "scopeId": {
                                         "type": "string"
+                                      },
+                                      "modelVersionId": {
+                                        "type": "string"
+                                      },
+                                      "scopeVersionId": {
+                                        "type": "string"
                                       }
                                     },
                                     "required": [
@@ -6922,6 +6964,12 @@
                                   "limits"
                                 ],
                                 "additionalProperties": false
+                              }
+                            },
+                            "behaviorTargetVersionIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
                               }
                             }
                           },
@@ -7283,6 +7331,12 @@
                               "scopeId": {
                                 "type": "string"
                               },
+                              "modelVersionId": {
+                                "type": "string"
+                              },
+                              "scopeVersionId": {
+                                "type": "string"
+                              },
                               "line": {
                                 "type": "integer",
                                 "minimum": -9007199254740991,
@@ -7382,6 +7436,12 @@
                                         "scopeId": {
                                           "type": "string"
                                         },
+                                        "modelVersionId": {
+                                          "type": "string"
+                                        },
+                                        "scopeVersionId": {
+                                          "type": "string"
+                                        },
                                         "flowId": {
                                           "type": "string"
                                         },
@@ -7419,6 +7479,12 @@
                                   },
                                   "scopeId": {
                                     "type": "string"
+                                  },
+                                  "modelVersionId": {
+                                    "type": "string"
+                                  },
+                                  "scopeVersionId": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
@@ -7436,6 +7502,12 @@
                               "limits"
                             ],
                             "additionalProperties": false
+                          }
+                        },
+                        "behaviorTargetVersionIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
                           }
                         }
                       },
@@ -7540,6 +7612,12 @@
                                   "scopeId": {
                                     "type": "string"
                                   },
+                                  "modelVersionId": {
+                                    "type": "string"
+                                  },
+                                  "scopeVersionId": {
+                                    "type": "string"
+                                  },
                                   "line": {
                                     "type": "integer",
                                     "minimum": -9007199254740991,
@@ -7639,6 +7717,12 @@
                                             "scopeId": {
                                               "type": "string"
                                             },
+                                            "modelVersionId": {
+                                              "type": "string"
+                                            },
+                                            "scopeVersionId": {
+                                              "type": "string"
+                                            },
                                             "flowId": {
                                               "type": "string"
                                             },
@@ -7676,6 +7760,12 @@
                                       },
                                       "scopeId": {
                                         "type": "string"
+                                      },
+                                      "modelVersionId": {
+                                        "type": "string"
+                                      },
+                                      "scopeVersionId": {
+                                        "type": "string"
                                       }
                                     },
                                     "required": [
@@ -7693,6 +7783,12 @@
                                   "limits"
                                 ],
                                 "additionalProperties": false
+                              }
+                            },
+                            "behaviorTargetVersionIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
                               }
                             }
                           },
@@ -7953,6 +8049,12 @@
                               "scopeId": {
                                 "type": "string"
                               },
+                              "modelVersionId": {
+                                "type": "string"
+                              },
+                              "scopeVersionId": {
+                                "type": "string"
+                              },
                               "line": {
                                 "type": "integer",
                                 "minimum": -9007199254740991,
@@ -8052,6 +8154,12 @@
                                         "scopeId": {
                                           "type": "string"
                                         },
+                                        "modelVersionId": {
+                                          "type": "string"
+                                        },
+                                        "scopeVersionId": {
+                                          "type": "string"
+                                        },
                                         "flowId": {
                                           "type": "string"
                                         },
@@ -8089,6 +8197,12 @@
                                   },
                                   "scopeId": {
                                     "type": "string"
+                                  },
+                                  "modelVersionId": {
+                                    "type": "string"
+                                  },
+                                  "scopeVersionId": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
@@ -8106,6 +8220,12 @@
                               "limits"
                             ],
                             "additionalProperties": false
+                          }
+                        },
+                        "behaviorTargetVersionIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
                           }
                         }
                       },
@@ -8291,6 +8411,12 @@
                               "scopeId": {
                                 "type": "string"
                               },
+                              "modelVersionId": {
+                                "type": "string"
+                              },
+                              "scopeVersionId": {
+                                "type": "string"
+                              },
                               "line": {
                                 "type": "integer",
                                 "minimum": -9007199254740991,
@@ -8390,6 +8516,12 @@
                                         "scopeId": {
                                           "type": "string"
                                         },
+                                        "modelVersionId": {
+                                          "type": "string"
+                                        },
+                                        "scopeVersionId": {
+                                          "type": "string"
+                                        },
                                         "flowId": {
                                           "type": "string"
                                         },
@@ -8427,6 +8559,12 @@
                                   },
                                   "scopeId": {
                                     "type": "string"
+                                  },
+                                  "modelVersionId": {
+                                    "type": "string"
+                                  },
+                                  "scopeVersionId": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
@@ -8444,6 +8582,12 @@
                               "limits"
                             ],
                             "additionalProperties": false
+                          }
+                        },
+                        "behaviorTargetVersionIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
                           }
                         }
                       },
@@ -10349,6 +10493,12 @@
                               "scopeId": {
                                 "type": "string"
                               },
+                              "modelVersionId": {
+                                "type": "string"
+                              },
+                              "scopeVersionId": {
+                                "type": "string"
+                              },
                               "line": {
                                 "type": "integer",
                                 "minimum": -9007199254740991,
@@ -10448,6 +10598,12 @@
                                         "scopeId": {
                                           "type": "string"
                                         },
+                                        "modelVersionId": {
+                                          "type": "string"
+                                        },
+                                        "scopeVersionId": {
+                                          "type": "string"
+                                        },
                                         "flowId": {
                                           "type": "string"
                                         },
@@ -10485,6 +10641,12 @@
                                   },
                                   "scopeId": {
                                     "type": "string"
+                                  },
+                                  "modelVersionId": {
+                                    "type": "string"
+                                  },
+                                  "scopeVersionId": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
@@ -10503,6 +10665,12 @@
                             ],
                             "additionalProperties": false
                           }
+                        },
+                        "behaviorTargetVersionIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         }
                       },
                       "required": [
@@ -10513,6 +10681,97 @@
                         "behavioralChecks"
                       ],
                       "additionalProperties": false
+                    },
+                    "processInterface": {
+                      "type": "object",
+                      "properties": {
+                        "inputs": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "string",
+                                  "boolean",
+                                  "long",
+                                  "decimal",
+                                  "string-list",
+                                  "boolean-list"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "kind"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "outputs": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "string",
+                                  "boolean",
+                                  "long",
+                                  "decimal",
+                                  "string-list",
+                                  "boolean-list"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "kind"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "inputs",
+                        "outputs"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "callBindings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "callActivityId": {
+                            "type": "string"
+                          },
+                          "targetVersionId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "callActivityId",
+                          "targetVersionId"
+                        ],
+                        "additionalProperties": false
+                      }
                     },
                     "roleBindings": {
                       "type": "array",
@@ -12268,6 +12527,7 @@
                               "terminate-end",
                               "parallel-multi-instance",
                               "embedded-subprocess",
+                              "call-activity",
                               "business-rule-task",
                               "script-task-expression",
                               "script-task-javascript",
@@ -13476,6 +13736,9 @@
                                 },
                                 "bpmnElementId": {
                                   "type": "string"
+                                },
+                                "targetVersionId": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -13616,6 +13879,9 @@
                                 },
                                 "bpmnElementId": {
                                   "type": "string"
+                                },
+                                "targetVersionId": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -13727,6 +13993,9 @@
                                 },
                                 "bpmnElementId": {
                                   "type": "string"
+                                },
+                                "targetVersionId": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -13742,6 +14011,49 @@
                           "bpmnElementId",
                           "decisionTableId",
                           "ruleId",
+                          "at"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "callHistory": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "event": {
+                            "type": "string",
+                            "enum": [
+                              "started",
+                              "returned",
+                              "withdrawn"
+                            ]
+                          },
+                          "executionId": {
+                            "type": "string"
+                          },
+                          "bpmnElementId": {
+                            "type": "string"
+                          },
+                          "callerVersionId": {
+                            "type": "string"
+                          },
+                          "targetVersionId": {
+                            "type": "string"
+                          },
+                          "parentExecutionId": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "event",
+                          "executionId",
+                          "bpmnElementId",
+                          "callerVersionId",
+                          "targetVersionId",
                           "at"
                         ],
                         "additionalProperties": false
@@ -14096,6 +14408,9 @@
                             "type": "string"
                           },
                           "bpmnElementId": {
+                            "type": "string"
+                          },
+                          "targetVersionId": {
                             "type": "string"
                           }
                         },
@@ -15478,6 +15793,9 @@
                                 },
                                 "bpmnElementId": {
                                   "type": "string"
+                                },
+                                "targetVersionId": {
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -15908,6 +16226,9 @@
                             "type": "string"
                           },
                           "bpmnElementId": {
+                            "type": "string"
+                          },
+                          "targetVersionId": {
                             "type": "string"
                           }
                         },
@@ -16605,6 +16926,9 @@
                                     },
                                     "bpmnElementId": {
                                       "type": "string"
+                                    },
+                                    "targetVersionId": {
+                                      "type": "string"
                                     }
                                   },
                                   "required": [
@@ -16755,6 +17079,9 @@
                                       "type": "string"
                                     },
                                     "bpmnElementId": {
+                                      "type": "string"
+                                    },
+                                    "targetVersionId": {
                                       "type": "string"
                                     }
                                   },
@@ -17180,6 +17507,9 @@
                             "type": "string"
                           },
                           "bpmnElementId": {
+                            "type": "string"
+                          },
+                          "targetVersionId": {
                             "type": "string"
                           }
                         },
@@ -17806,6 +18136,9 @@
                           },
                           "bpmnElementId": {
                             "type": "string"
+                          },
+                          "targetVersionId": {
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -18430,6 +18763,9 @@
                             "type": "string"
                           },
                           "bpmnElementId": {
+                            "type": "string"
+                          },
+                          "targetVersionId": {
                             "type": "string"
                           }
                         },

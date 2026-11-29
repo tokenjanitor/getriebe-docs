@@ -7,7 +7,7 @@ description: "Call the same-origin worklist and session API from a browser host.
 
 Call the same-origin worklist and session API from a browser host.
 
-Source revision `a6502535481905b64a3a0991af77a33fbef17e87`.
+Source revision `0c1221104473ae5526fa17f554d990e0c151184e`.
 
 ## createGetriebeClient
 
@@ -61,6 +61,7 @@ export declare function readScopePath(value: unknown): readonly SubProcessExecut
 export interface SubProcessExecution {
     readonly id: string;
     readonly bpmnElementId: string;
+    readonly targetVersionId?: string;
 }
 ```
 

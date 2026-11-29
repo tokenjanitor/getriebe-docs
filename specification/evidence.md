@@ -493,3 +493,69 @@ pnpm --filter @getriebe/server verify:confirmation-deadline
 
 Use the five [normative BPMN XSD files](https://www.omg.org/spec/BPMN/2.0.2/About-BPMN#Normative-Machine-Readable-Documents)
 with `xmllint --nonet --noout --schema "$schema_dir/BPMN20.xsd" "$GETRIEBE_CONFIRMATION_EXPORT"`.
+
+## Call Activity evidence
+
+This record covers [WF-015](mvp.md#wf-015--call-activity) and
+CAP-017 in the [capability profile](capabilities.md). The Effect server and example source revision is
+`0c1221104473ae5526fa17f554d990e0c151184e`. The Modeler application revision is
+`1c5a8f23f805e9185f44986b181ce9d951ecc214`, and the Compose acceptance test
+revision is `f72ec3c5e05b82a1e0fe9f57cd076e1c47ed6f60`.
+The Compose file is from integration example revision
+`c3520effab416d7686321dd5eb946e19b407319f`.
+
+| Check | Recorded result |
+| --- | --- |
+| TypeScript workspace | `pnpm check` passed 322 tests with Node 26.13.1, pnpm 12.23.0, SQLite and PostgreSQL 18.7. The Workflow and Effect cases cover target identity, typed matching, waiting, failed output, one return, shared targets, nested bindings, archived versions, restarts, and both orders of return and withdrawal. |
+| Behavior Checker | `marking-search/v6` explores the pinned target graphs as waiting scopes. The counterexample test identifies the blocked route in the bound model at a 50-state limit. Server reports use the configured limits. The default budgets are 1,000 states, 10,000 transitions and 64 live tokens. |
+| Native editor | Playwright 1.65.1 with Chromium 159 created a Call Activity both with server selection and with manual entry, and reopened both exported documents. Each export was deployed and executed in the Effect server. |
+| Compose acceptance | Modeler re-exported and deployed the three example documents. The order ran a two-task rejection at 9,500, resubmitted at 10,000 with a new execution and three tasks, and proceeded to confirmation, reminder, escalation and sign-off. Separate investment runs produced two and three tasks at the same thresholds. All calls used the original bound review version after a newer version was deployed. Redeploying the identical investment XML selected the newer version. |
+| Compose compatibility | The integration example's existing browser test deployed the base order model, restarted the server with a pending review and completed the order on the same stack. |
+| Interchange | The three example documents and their Chromium re-exports passed the normative BPMN 2.0.2 XML Schema with `xmllint --nonet`. The initial caller/target pair and native editor exports passed the same schema. |
+
+The Compose acceptance used locally built images and SQLite. The local image
+IDs were:
+
+| Component | Image ID |
+| --- | --- |
+| Effect server | `sha256:c89c1bee0d05dd53f7103e8575a289145c77ca0c4d1dfea75816aa3600eea035` |
+| Modeler | `sha256:b0b7e4e913dbed3a9e8725694cdfc102b3a3426e9fa29e53c03a61508dab0393` |
+| Getriebe Admin | `sha256:ce7cf74696158f82343a498264d17c712f4abca51ec8c95ed2525fa897531a66` |
+| Example app | `sha256:8119db1db354e5a8c743fe9d76cd1dd181e20c6604e229721286a9dcec6d0e94` |
+
+To reproduce the Compose run, build the Effect-server image with
+`docker build -t getriebe-ts:call-local -f apps/server/Dockerfile .` from
+its repository root and the Modeler image with
+`docker build -t getriebe-modeler:call-local .` from the Modeler root.
+Use a compatible Getriebe Admin image and an example app image from the
+[Getriebe integration example](https://github.com/tokenjanitor/getriebe-integration-example).
+In that checkout, set `GETRIEBE_SERVER_IMAGE=getriebe-ts:call-local`,
+`GETRIEBE_MODELER_IMAGE=getriebe-modeler:call-local`,
+`GETRIEBE_ADMIN_IMAGE` and `GETRIEBE_EXAMPLE_IMAGE` to the four references.
+Start with a fresh demo volume using
+`docker compose -p getriebe-call-check up -d --wait`.
+
+In the Modeler checkout, set `GETRIEBE_COMPOSE_MODELER_URL` to the stack's
+Modeler URL, such as `http://127.0.0.1:8080/modeler/`. Set
+`GETRIEBE_CALL_EXAMPLES` to the Effect server's `apps/server/examples`
+directory. Then run:
+
+```sh
+npm run test:integration -- test/call-activity.spec.ts --grep 'runs order and investment'
+```
+
+With the five [normative BPMN XSD files](https://www.omg.org/spec/BPMN/2.0.2/About-BPMN#Normative-Machine-Readable-Documents)
+in `schema_dir` and the exports from Playwright in `export_dir`, run:
+
+```sh
+xmllint --nonet --noout --schema "$schema_dir/BPMN20.xsd" "$export_dir/review-round.bpmn" "$export_dir/order-approval-with-shared-review.bpmn" "$export_dir/investment-approval.bpmn"
+```
+
+For the separate online and offline editor case, set `GETRIEBE_DEV_PROXY`
+to an isolated Effect-server origin and run
+`npm run test:integration -- test/call-activity.spec.ts --grep 'deploys and runs Call Activities'`.
+For the checker counterexample, build the TypeScript workspace and run
+`pnpm exec vitest run packages/model-check/test/call-activity.test.ts`.
+The checker abstracts data and time. SQLite and PostgreSQL restart and
+withdrawal evidence comes from the API tests. The Compose run observes
+the real clock and the demonstration reminder handler.

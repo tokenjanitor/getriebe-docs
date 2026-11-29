@@ -167,6 +167,22 @@ const api = [
 ];
 for (const [group, rows] of groups) {
   api.push('## ' + (groupLabels[group] ?? group), '', '| Method and path | Operation | Response status |', '| --- | --- | --- |', ...rows, '');
+  if (group === 'models') {
+    api.push(
+      '### Call Activity versions and history',
+      '',
+      'The capability endpoint advertises `call-activity`. The expanded BPMN `calledElement` and its Import namespace identify the target model series. Preflight and deployment select the newest startable version and compare its required input and output ports with the call.',
+      '',
+      '`GET /api/v1/model-versions/{versionId}` exposes `processInterface` for a target with declared ports, and `callBindings` for a caller. Each binding contains `callActivityId` and `targetVersionId`. Redeploying identical caller XML can select a different target version. Archiving a target prevents direct starts and new bindings. Existing caller versions retain their recorded targets.',
+      '',
+      'The validation report includes `behaviorTargetVersionIds` when it examines a bound chain. Behavioral checks report search limits and can identify the model version and scope of a counterexample. Reference and port diagnostics identify the affected Call Activity.',
+      '',
+      '`GET /api/v1/instances/{instanceId}` includes `callHistory` for authorized readers. The `executionId` stays the same from `started` to `returned` or `withdrawn`. A nested call may also have a `parentExecutionId`. Called tasks carry the root instance ID, their own model `versionId`, and a scope path whose call entries include `targetVersionId`. An incomplete or invalid result appears as `invalid-call-output`.',
+      '',
+      'See [Call Activity modeling](/guides/modeling/#reuse-a-process-with-a-call-activity) and the [execution contract](/specification/mvp/#wf-015--call-activity).',
+      '',
+    );
+  }
   if (group === 'serviceTasks') {
     api.push(
       'When a Sub-Process is withdrawn, remaining Service Task attempts in it are visible as `withdrawn` to authorized readers.',
