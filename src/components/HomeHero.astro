@@ -19,7 +19,7 @@ const paths = [
     <section class="intro" aria-labelledby="_top">
       <div class="intro-copy">
         <h1 id="_top">{entry.data.hero?.title}</h1>
-        <p class="lede">Getriebe is my personal research testbed for understanding how formal verification can improve the reliability of workflow software and business processes. I use its open-source TypeScript engine and BPMN models to study problems that arise in production.</p>
+        <p class="lede">Getriebe is my personal research testbed for understanding how formal verification can improve the reliability of workflow software and business processes. I’ll explore what it takes to verify the engine and its infrastructure for production use as coding agents build them.</p>
         <p class="motivation">As coding agents write more software, it becomes more important to verify what they produce. I want to understand how agents can help with that work, too.</p>
         <a class="docs-link" href={withSiteBase('/documentation/', import.meta.env.BASE_URL)}>Browse documentation</a>
         <p class="study">Public APIs and persisted formats may change between releases. Getriebe makes no compatibility guarantees.</p>
@@ -36,7 +36,7 @@ const paths = [
     </section>
     <div class="research">
       <section aria-labelledby="questions-heading">
-        <h2 id="questions-heading">Questions of interest</h2>
+        <h2 id="questions-heading">Example Questions of Interest</h2>
         <ul>
           <li>Can a business process get stuck or finish with work still pending?</li>
           <li>Can retries or late results advance a workflow twice?</li>
@@ -48,10 +48,21 @@ const paths = [
       <section aria-labelledby="techniques-heading">
         <h2 id="techniques-heading">Verification techniques</h2>
         <ul>
-          <li>Model checking of BPMN control flow.</li>
-          <li>Machine-checked proofs of selected properties of engine models.</li>
-          <li>Verification of a TypeScript helper against a formal contract.</li>
-          <li>Replay of model traces against the TypeScript implementation.</li>
+          <li>
+            Model checking of BPMN control flow with
+            <a href="https://github.com/tokenjanitor/getriebe-ts/blob/main/packages/model-check/README.md">Getriebe’s model checker</a>.
+          </li>
+          <li>
+            Machine-checked proofs of selected properties of engine models with
+            <a href="https://lean-lang.org/">Lean</a> and <a href="https://github.com/verse-lab/veil">Veil</a>.
+          </li>
+          <li>
+            Verification of a TypeScript helper against a formal contract with
+            <a href="https://docs.lemmascript.org/">LemmaScript</a> and <a href="https://dafny.org/">Dafny</a>.
+          </li>
+          <li>
+            Replay of sampled <a href="https://github.com/quint-co/quint">Quint</a> traces against the TypeScript implementation.
+          </li>
         </ul>
       </section>
     </div>
