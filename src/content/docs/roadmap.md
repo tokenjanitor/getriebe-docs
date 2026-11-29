@@ -61,7 +61,7 @@ unchecked items are planned.
 - [x] Server-side validation, deployment, and loading of deployed model versions
 - [x] Call Activity editing with server-side target selection and manual offline entry
 - [x] Editing BPMN Error End Events and Error Boundary Events on Call Activities
-- [ ] Editing BPMN message events, Send Tasks, and Event-Based Gateways with XSD payloads
+- [x] Editing BPMN message events, Send Tasks, and Event-Based Gateways with XSD payloads
 - [ ] *Exploring* · Server-side model drafts and version diffs
 
 ## Admin
