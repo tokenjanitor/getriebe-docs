@@ -29,7 +29,7 @@ unchecked items are planned.
 - [ ] *Exploring* · Non-interrupting Boundary Timer Events
 - [x] BPMN Error End Events and interrupting Error Boundary Events on Call Activities
 - [ ] *Exploring* · Modeled service faults
-- [ ] Event-Based Gateways for message-or-timeout decisions
+- [x] Event-Based Gateways for message-or-timeout decisions
 - [ ] *Exploring* · Inclusive (OR) Gateways
 - [ ] *Exploring* · Sequential Multi-Instance User Tasks
 - [ ] *Exploring* · Multi-Instance completion conditions
