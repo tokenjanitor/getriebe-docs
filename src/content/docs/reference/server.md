@@ -5,7 +5,7 @@ description: "Operations and OpenAPI schemas for the Getriebe Effect server."
 
 <!-- Generated from the pinned source. See the documentation README. -->
 
-This reference lists the Effect server operations at source revision `00d144dd892c7fac336ddab43d477db2f9504b43`.
+This reference lists the Effect server operations at source revision `a6502535481905b64a3a0991af77a33fbef17e87`.
 Download [the full OpenAPI document](/reference/getriebe.openapi.json) for request and response schemas.
 
 See the [HTTP session contract](/specification/http-session/) and the

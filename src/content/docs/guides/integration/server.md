@@ -132,7 +132,7 @@ completion form. The server checks current visibility before returning
 that outcome. See the [HTTP deadline binding](/specification/http-task-assignment/#task-deadlines).
 
 To see the deadline display locally, run `pnpm install --frozen-lockfile`
-in the UI source distribution, then run `pnpm dev:worklist` and open the
+in the TypeScript source distribution, then run `pnpm dev:worklist` and open the
 URL printed by Vite. Set `GETRIEBE_API_ORIGIN` if the Effect server listens
 elsewhere. The lab uses the same browser client and supports
 claim and release. Submit task results with the [tutorial helper](/tutorials/model-a-process/deadline/).

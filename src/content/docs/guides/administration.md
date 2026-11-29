@@ -40,7 +40,7 @@ explains how patches replace permissions.
 
 ## Investigate a process problem
 
-Open the administrator backoffice, or list open problems with
+Open Getriebe Admin, or list open problems with
 `GET /api/v1/admin/problems`. Use the instance ID and model version to
 locate the affected process. Instance detail identifies current issues.
 Task history at `GET /api/v1/tasks/{taskId}/history` shows what actor

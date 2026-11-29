@@ -8,14 +8,13 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import revisions from '../reference-source.json' with { type: 'json' };
 
-const [enginePath, uiPath, modelerPath, ...extra] = process.argv.slice(2);
-if (!enginePath || !uiPath || !modelerPath || extra.length) {
-  throw new Error('Usage: node scripts/check-release.ts ENGINE_SOURCE UI_SOURCE MODELER_SOURCE');
+const [enginePath, modelerPath, ...extra] = process.argv.slice(2);
+if (!enginePath || !modelerPath || extra.length) {
+  throw new Error('Usage: node scripts/check-release.ts ENGINE_SOURCE MODELER_SOURCE');
 }
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const engine = resolve(enginePath);
-const ui = resolve(uiPath);
 const modeler = resolve(modelerPath);
 const node = process.execPath;
 const cases = resolve(root, 'public/examples');
@@ -28,7 +27,7 @@ function run(command: string, args: string[], cwd = root, env = process.env) {
   execFileSync(command, args, { cwd, env, stdio: 'inherit', timeout: 60_000 });
 }
 
-run(node, ['scripts/generate-reference.ts', engine, ui, '--check']);
+run(node, ['scripts/generate-reference.ts', engine, '--check']);
 run(node, ['scripts/check-verification.ts', engine]);
 const combinedOrder = 'order-approval-with-reviews-and-deadline.bpmn';
 const javascriptVotes = 'script-task-javascript.bpmn';

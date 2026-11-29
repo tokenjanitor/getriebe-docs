@@ -3,6 +3,9 @@ title: Getting Started
 description: Start a local Getriebe server and complete a prepared order approval.
 ---
 
+To run the server, Modeler, Getriebe Admin, and the order approval app
+together, use the [Compose example for this release](https://github.com/tokenjanitor/getriebe-integration-example/releases/tag/v0.1.0).
+The steps below run the server and HTTP example from source.
 Run the sample order approval from start to finish. A requester submits an
 amount, a reviewer approves the order, and the requester reads the outcome.
 

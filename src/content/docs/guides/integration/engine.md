@@ -11,17 +11,16 @@ typed workflow definition and advances an instance against that definition.
 
 ## Set up the example
 
-Use Node.js 26.13.1 and pnpm 12.23.0 with the Getriebe TypeScript source
-distribution. From its root run:
+Use Node.js 26.13.1. In a new directory, create a TypeScript consumer and
+install the package for this release:
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm -r --filter @getriebe/workflow... build
+npm init -y
+npm pkg set type=module
+npm install --save-exact @getriebe/workflow@0.1.0
 ```
 
-Save the example as `example.ts` inside `packages/workflow/`. This package
-directory resolves its own exported API. In a separate application, add
-`@getriebe/workflow` as an explicit dependency from the same distribution.
+Save the following program as `example.ts`.
 
 ```ts
 import assert from "node:assert/strict";
@@ -71,7 +70,7 @@ try {
 }
 ```
 
-Run `node packages/workflow/example.ts` from the workspace root. Expect
+Run `node example.ts` from the consumer directory. Expect
 `Waiting for review` followed by `Reached registered`.
 
 ## Carry the model version with the snapshot

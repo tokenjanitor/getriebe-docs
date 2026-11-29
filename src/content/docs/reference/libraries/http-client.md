@@ -7,7 +7,7 @@ description: "Call the same-origin worklist and session API from a browser host.
 
 Call the same-origin worklist and session API from a browser host.
 
-Source revision `ba52cf7ee00de44f7b076e77535afbc1d0dcc4a7`.
+Source revision `a6502535481905b64a3a0991af77a33fbef17e87`.
 
 ## createGetriebeClient
 

@@ -7,14 +7,13 @@ import ts from 'typescript';
 import revisions from '../reference-source.json' with { type: 'json' };
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const [enginePath, uiPath, mode, ...extra] = process.argv.slice(2);
-if (!enginePath || !uiPath || extra.length || (mode && mode !== '--check')) {
-  throw new Error('Usage: node scripts/generate-reference.ts ENGINE_SOURCE UI_SOURCE [--check]');
+const [enginePath, mode, ...extra] = process.argv.slice(2);
+if (!enginePath || extra.length || (mode && mode !== '--check')) {
+  throw new Error('Usage: node scripts/generate-reference.ts ENGINE_SOURCE [--check]');
 }
 const check = mode === '--check';
 const docs = 'src/content/docs/reference';
 const engine = resolve(enginePath);
-const ui = resolve(uiPath);
 const section = {
   workflow: 'Execute workflow definitions and snapshot running instances.',
   petri: 'Inspect and fire Petri nets with explicit token bindings.',
@@ -36,7 +35,6 @@ function requireRevision(checkout: string, revision: string) {
 }
 
 requireRevision(engine, revisions.engine);
-requireRevision(ui, revisions.ui);
 
 type PackageSource = {
   name: string;
@@ -44,8 +42,8 @@ type PackageSource = {
 };
 
 const targets = Object.entries(section).map(([slug, description]) => {
-  const source = slug === 'http-client' || slug === 'worklist' ? ui : engine;
-  const directory = resolve(source, slug === 'server' ? 'apps/server' : 'packages/' + slug);
+  const packageRoot = slug === 'http-client' || slug === 'worklist' ? 'client/packages' : 'packages';
+  const directory = resolve(engine, slug === 'server' ? 'apps/server' : packageRoot + '/' + slug);
   const pkg = JSON.parse(readFileSync(resolve(directory, 'package.json'), 'utf8')) as PackageSource;
   return {
     slug,
@@ -53,7 +51,7 @@ const targets = Object.entries(section).map(([slug, description]) => {
     pkg,
     directory,
     path: resolve(directory, pkg.exports['.'].types),
-    revision: source === ui ? revisions.ui : revisions.engine,
+    revision: revisions.engine,
   };
 });
 
