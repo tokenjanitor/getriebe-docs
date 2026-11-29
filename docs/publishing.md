@@ -1,8 +1,8 @@
 # Publish the documentation
 
 The documentation will be published as a GitHub Pages project site at
-`https://tokenjanitor.github.io/getriebe/`. GitHub uses the repository name
-`getriebe` as the project path. [GitHub Pages site types](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages).
+`https://tokenjanitor.github.io/getriebe-docs/`. GitHub uses the repository name
+`getriebe-docs` as the project path. [GitHub Pages site types](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages).
 
 ## Check the production build locally
 
@@ -10,11 +10,11 @@ Use the Node.js and pnpm versions pinned by the repository.
 
 ```sh
 pnpm install --frozen-lockfile
-DOCS_SITE=https://tokenjanitor.github.io DOCS_BASE=/getriebe pnpm check
-DOCS_SITE=https://tokenjanitor.github.io DOCS_BASE=/getriebe pnpm preview
+DOCS_SITE=https://tokenjanitor.github.io DOCS_BASE=/getriebe-docs pnpm check
+DOCS_SITE=https://tokenjanitor.github.io DOCS_BASE=/getriebe-docs pnpm preview
 ```
 
-Open `http://127.0.0.1:4321/getriebe/`. Check a direct link, search for a
+Open `http://127.0.0.1:4321/getriebe-docs/`. Check a direct link, search for a
 specification page, and follow a BPMN or OpenAPI download. The build writes
 the search index and sitemap and checks links and anchors under the project
 path. For local development at the root URL, leave `DOCS_SITE` and
@@ -27,9 +27,7 @@ matching distributions are publicly reachable.
 
 ## Enable publication after release approval
 
-1. Rename the documentation repository to `tokenjanitor/getriebe`. Update
-   existing checkout remotes to use its new address and make the repository
-   public as part of the release.
+1. Make `tokenjanitor/getriebe-docs` public as part of the release.
 2. In **Settings → Pages**, select **GitHub Actions** as the publishing source.
    Use the `github-pages` environment with `main` as its deployment branch.
 3. Require the `Build and check` job before merging into `main`. Set the
@@ -46,7 +44,7 @@ and [custom Pages workflows](https://docs.github.com/en/pages/getting-started-wi
 
 Record the published commit, deployment status and URL. From the public
 site, follow a navigation link, open a search result, and download the
-OpenAPI document. Confirm that those URLs use `/getriebe/`.
+OpenAPI document. Confirm that those URLs use `/getriebe-docs/`.
 
 A failed build leaves the deployment job skipped. Use the GitHub Actions
 run to diagnose the failure and confirm the previous successful version at

@@ -15,7 +15,7 @@ concurrency:
 
 env:
   DOCS_SITE: https://tokenjanitor.github.io
-  DOCS_BASE: /getriebe
+  DOCS_BASE: /getriebe-docs
 
 jobs:
   check:
@@ -36,13 +36,13 @@ jobs:
           name: documentation-${{ github.sha }}
           path: dist/
           if-no-files-found: error
-      - if: github.repository == 'tokenjanitor/getriebe' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DOCS_PUBLISH == 'true'
+      - if: github.repository == 'tokenjanitor/getriebe-docs' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DOCS_PUBLISH == 'true'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist/
 
   deploy:
-    if: github.repository == 'tokenjanitor/getriebe' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DOCS_PUBLISH == 'true'
+    if: github.repository == 'tokenjanitor/getriebe-docs' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DOCS_PUBLISH == 'true'
     name: Publish GitHub Pages
     needs: check
     runs-on: ubuntu-24.04
