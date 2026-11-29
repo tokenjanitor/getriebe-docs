@@ -1,0 +1,99 @@
+---
+title: Roadmap
+description: Implemented features, planned work, and research directions for Getriebe.
+---
+
+Checked items are implemented. *Exploring* marks possible directions. Other
+unchecked items are planned.
+
+## Runtime
+
+### BPMN Support
+
+- [x] None Start and End Events
+- [x] User Tasks, Service Tasks, Script Tasks
+- [x] Exclusive (XOR) and Parallel (AND) Gateways
+- [x] Embedded Sub-Processes
+- [x] Business Rule Tasks with embedded DMN decision tables
+- [x] Interrupting Boundary Timer Events on User Tasks
+- [x] Parallel Multi-Instance User Tasks
+- [x] Standard Task Loops and structured Sequence Flow loops
+- [x] Role-based and personal task assignment
+- [x] Intermediate Timer Catch Events for fixed delays
+- [x] Interrupting Boundary Timer Events on embedded Sub-Processes
+- [x] Terminate End Events within embedded Sub-Processes
+- [ ] *Exploring* · Call Activities with version-pinned process references
+- [ ] *Exploring* · Intermediate Message Catch Events and Receive Tasks
+- [ ] *Exploring* · Message Throw Events and Send Tasks
+- [ ] *Exploring* · Message Start Events and message correlation
+- [ ] *Exploring* · Non-interrupting Boundary Timer Events
+- [ ] *Exploring* · BPMN Error Events and modeled service faults
+- [ ] *Exploring* · Event-Based Gateways for message-or-timeout decisions
+- [ ] *Exploring* · Inclusive (OR) Gateways
+- [ ] *Exploring* · Sequential Multi-Instance User Tasks
+- [ ] *Exploring* · Multi-Instance completion conditions
+- [ ] *Exploring* · Event Sub-Processes
+- [ ] *Exploring* · Compensation
+
+### Integration
+
+- [x] Embeddable library
+- [x] Standalone REST service
+- [x] Typed service handlers
+
+### Execution & Persistence
+
+- [x] SQLite and PostgreSQL persistence with restart recovery
+- [x] Version-bound process instances and transactional task results
+
+### Rules & Expressions
+
+- [x] Typed process expressions
+- [x] Embedded DMN decision tables with the Unique hit policy
+- [x] Script Tasks with Getriebe expressions or opt-in JavaScript
+
+## Modeler
+
+- [x] Browser-based BPMN editing, import, and export
+- [x] Embedded decision table and Script Task editing
+- [x] Intermediate timers, Sub-Process deadlines, and Terminate End Events
+- [x] Server-side validation, deployment, and loading of deployed model versions
+- [ ] *Exploring* · Server-side model drafts and version diffs
+
+## Admin
+
+- [x] Process problem list and instance details in Backoffice
+- [x] User and role management, task history, and administrative service retries via HTTP
+- [ ] *Exploring* · Recovery actions and operator audit in Backoffice
+
+## UI Components
+
+- [x] Embeddable React Worklist with task claiming and release
+- [x] Shared HTTP client
+- [ ] *Exploring* · Embeddable BPMN view of active steps and paths taken
+
+## Verification
+
+- [x] Bounded BPMN model checks
+- [x] Quint trace replay against the Petri-net library
+- [x] Formal models and proofs for selected execution properties
+- [ ] *Exploring* · Formal coverage of more BPMN constructs and recovery scenarios
+
+## Simulation
+
+- [x] Step-by-step token simulations for selected BPMN patterns
+- [ ] *Exploring* · Workflow scenarios with sample inputs, task outcomes, and a controllable clock
+- [ ] *Exploring* · Repeated process runs to estimate wait times and bottlenecks
+
+## Scalable Operation
+
+- [x] Containerized server and restart recovery on local Kubernetes
+- [ ] Single-instance Kubernetes cloud trial
+- [ ] *Exploring* · Distributed workers and throughput under load
+- [ ] *Exploring* · Multiple runtime replicas and failover
+
+## Agentic Operation
+
+- [ ] *Exploring* · AI assistance for model drafting, revision, and validation feedback
+- [ ] *Exploring* · Agents as task performers with explicit input and output contracts
+- [ ] *Exploring* · Agent-assisted instance inspection, diagnosis, and recovery actions with human approval

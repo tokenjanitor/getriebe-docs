@@ -47,7 +47,7 @@ export default defineConfig({
         Hero: './src/components/HomeHero.astro',
         PageTitle: './src/components/PageTitle.astro',
       },
-      sidebar: [{ label: 'Documentation', slug: 'documentation' }, ...sidebar],
+      sidebar: [{ label: 'Documentation', slug: 'documentation' }, ...sidebar, { slug: 'roadmap' }],
     }),
     mdx(),
   ],
