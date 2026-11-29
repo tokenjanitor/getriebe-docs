@@ -30,7 +30,8 @@ function run(command: string, args: string[], cwd = root, env = process.env) {
 
 run(node, ['scripts/generate-reference.ts', engine, ui, '--check']);
 run(node, ['scripts/check-verification.ts', engine]);
-for (const file of ['order-approval-with-deadline.bpmn', 'order-approval-deadline-demo.bpmn']) {
+const combinedOrder = 'order-approval-with-reviews-and-deadline.bpmn';
+for (const file of ['order-approval-with-deadline.bpmn', 'order-approval-deadline-demo.bpmn', combinedOrder]) {
   assert.deepEqual(readFileSync(resolve(cases, file)), readFileSync(resolve(engine, 'apps/server/examples', file)));
 }
 
@@ -43,13 +44,22 @@ function snippet(file: string, language: string, expected: number): string {
 }
 
 const scratch = mkdtempSync(join(tmpdir(), 'getriebe-docs-check-'));
+const demoServer = {
+  GETRIEBE_HOST: '127.0.0.1',
+  GETRIEBE_PORT: '0',
+  GETRIEBE_DEMO: 'true',
+  GETRIEBE_EXAMPLES: 'true',
+  GETRIEBE_SECURE_COOKIES: 'false',
+  GETRIEBE_STORAGE: 'sqlite',
+  GETRIEBE_SQLITE_PATH: ':memory:',
+};
 
 try {
   mkdirSync(join(scratch, 'node_modules/@getriebe'), { recursive: true });
   symlinkSync(resolve(engine, 'packages/workflow'), join(scratch, 'node_modules/@getriebe/workflow'), 'dir');
   symlinkSync(resolve(root, 'node_modules/@types'), join(scratch, 'node_modules/@types'), 'dir');
   writeFileSync(join(scratch, 'package.json'), '{"type":"module"}\n');
-  writeFileSync(join(scratch, 'engine.ts'), snippet('engine.md', 'ts', 2));
+  writeFileSync(join(scratch, 'engine.ts'), snippet('engine.md', 'ts', 3));
   writeFileSync(join(scratch, 'run-workflow.ts'), readFileSync(resolve(cases, 'run-workflow.ts')));
   writeFileSync(join(scratch, 'server.sh'), 'set -e\n' + snippet('server.md', 'sh', 4));
 
@@ -57,26 +67,32 @@ try {
     '--module', 'nodenext', '--target', 'es2024', '--types', 'node', '--skipLibCheck', 'engine.ts', 'run-workflow.ts'], scratch);
   run(node, ['engine.ts'], scratch);
   await checkServer();
+  await checkParallelReviewTutorial();
   await checkDeadlineTutorial(scratch);
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
-console.log('Pinned sources, generated reference, verification commands, the quickstart, tutorial fixtures, and deadline recovery passed.');
+console.log('Pinned sources, generated reference, verification commands, the quickstart, tutorial fixtures, deadline recovery, and parallel reviews passed.');
 
 async function checkServer() {
-  return withServer('apps/server/dist/cli.js', {
-      GETRIEBE_HOST: '127.0.0.1',
-      GETRIEBE_PORT: '0',
-      GETRIEBE_DEMO: 'true',
-      GETRIEBE_EXAMPLES: 'true',
-      GETRIEBE_SECURE_COOKIES: 'false',
-      GETRIEBE_STORAGE: 'sqlite',
-      GETRIEBE_SQLITE_PATH: ':memory:',
-  }, async (origin) => {
+  return withServer('apps/server/dist/cli.js', demoServer, async (origin) => {
     const env = { ...process.env, GETRIEBE_DEMO_PORT: origin.port };
     run(node, [resolve(cases, 'run-workflow.ts'), 'order'], root, env);
     run('sh', ['server.sh'], scratch, env);
     await checkTutorial(origin, env);
+  });
+}
+
+async function checkParallelReviewTutorial() {
+  return withServer('apps/server/dist/cli.js', demoServer, async (origin) => {
+    const env = { ...process.env, GETRIEBE_DEMO_PORT: origin.port };
+    const helper = resolve(cases, 'run-workflow.ts');
+    run(node, [helper, 'parallel-review', 'prepare'], root, env);
+    const { request, headers } = await adminSession(origin);
+    const body = readFileSync(resolve(cases, combinedOrder), 'utf8');
+    const deployed = await request('/deployments', { headers, method: 'POST', body });
+    assert.equal(deployed.status, 201, await deployed.text());
+    for (const scenario of ['approve', 'revise']) run(node, [helper, 'parallel-review', scenario], root, env);
   });
 }
 

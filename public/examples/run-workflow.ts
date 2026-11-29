@@ -6,7 +6,11 @@ if (!Number.isInteger(port) || port < 1 || port > 65_535) {
   throw new Error('GETRIEBE_DEMO_PORT must be a TCP port number.');
 }
 const origin = 'http://127.0.0.1:' + port;
-type DemoUser = 'admin' | 'requester' | 'reviewer' | 'senior-reviewer';
+const reviewRoles = {
+  budget: 'budget-reviewer', einkauf: 'purchasing-reviewer', compliance: 'compliance-reviewer',
+} as const;
+type ReviewKind = keyof typeof reviewRoles;
+type DemoUser = 'admin' | 'requester' | 'reviewer' | 'senior-reviewer' | ReviewKind;
 
 async function send(path: string, init?: RequestInit): Promise<Response> {
   const response = await fetch(origin + '/api/v1' + path, {
@@ -65,6 +69,7 @@ type Task = {
   instanceId: string;
   bpmnElementId: string;
   dueAt?: string;
+  multiInstance?: { item: string; roundId: string; index: number };
   state: string;
   currentAttempt: { id: string; inputs: Record<string, unknown> };
 };
@@ -81,15 +86,17 @@ async function start(client: Client, processId: string, data: object): Promise<I
   return instance;
 }
 
-async function complete(client: Client, instance: Instance, element: string, result: object = {}) {
+async function complete(client: Client, instance: Instance, element: string, result: object = {}, item?: ReviewKind) {
   const { items } = await client.get<{ items: Task[] }>('/worklist?instanceId=' + instance.id);
-  const task = items.find(({ bpmnElementId }) => bpmnElementId === element);
+  const task = items.find(({ bpmnElementId, multiInstance }) =>
+    bpmnElementId === element && (item === undefined || multiInstance?.item === item));
   assert.ok(task, 'Expected ' + element + ' on the reviewer worklist');
   await client.post('/tasks/' + task.id + '/claim');
   const claimed = await client.get<Task>('/tasks/' + task.id);
   console.log('Claimed', element, 'with inputs', claimed.currentAttempt.inputs);
   await client.post('/tasks/' + task.id + '/complete', { attemptId: claimed.currentAttempt.id, result });
   console.log('Completed', element);
+  return task;
 }
 
 async function status(client: Client, instance: Instance): Promise<Instance> {
@@ -126,23 +133,59 @@ async function tutorial(requester: Client, reviewer: Client, stage: Stage, detai
   if (stage === 'service') assert.equal(completed.data.eligible, true);
 }
 
-async function prepareDeadline() {
+async function prepareRoles(assignments: Readonly<Record<string, string>>) {
   const admin = await signIn('admin');
   try {
-    const key = 'senior-reviewer';
     const { items: roles } = await admin.get<{ items: { key: string }[] }>('/roles');
-    if (!roles.some(role => role.key === key))
-      await admin.post('/roles', { key, name: 'Senior reviewer' });
     const { items: users } = await admin.get<{ items: { username: string; roles: string[] }[] }>('/users');
-    const user = users.find(({ username }) => username === key);
-    if (user === undefined) {
-      await admin.post('/users', { username: key, password: key, roles: [key] });
-    } else {
-      assert.ok(user.roles.includes(key), 'Assign the existing senior reviewer to the senior-reviewer role.');
+    for (const [username, key] of Object.entries(assignments)) {
+      if (!roles.some(role => role.key === key))
+        await admin.post('/roles', { key, name: key });
+      const user = users.find(account => account.username === username);
+      if (user === undefined) {
+        await admin.post('/users', { username, password: username, roles: [key] });
+      } else {
+        assert.ok(user.roles.includes(key), 'Assign ' + username + ' to ' + key + '.');
+      }
+      console.log('Ready', username, 'in', key);
     }
-    console.log('Senior reviewer role and local account ready.');
   } finally {
     await admin.post('/logout');
+  }
+}
+
+async function runParallel(requester: Client, confirmer: Client, revise: boolean) {
+  const reviewKinds: ReviewKind[] = revise ? ['budget', 'einkauf', 'compliance'] : ['budget', 'einkauf'];
+  const instance = await start(requester, 'combinedOrderApproval', { amount: '125.50', reviewKinds });
+  const sessions = new Map<ReviewKind, Client>();
+  try {
+    for (const kind of reviewKinds) sessions.set(kind, await signIn(kind));
+    const vote = (kind: ReviewKind, reviewVote: boolean) => {
+      const actor = sessions.get(kind);
+      assert.ok(actor);
+      return complete(actor, instance, 'reviewOrder', { reviewVote }, kind);
+    };
+    if (revise) await vote('compliance', true);
+    const first = await vote('einkauf', !revise);
+    assert.equal((await status(requester, instance)).data.reviewVotes, undefined);
+    await vote('budget', true);
+    const result = await status(requester, instance);
+    assert.deepEqual(result.data.reviewVotes, revise ? [true, false, true] : [true, true]);
+    console.log('Published votes', JSON.stringify(result.data.reviewVotes));
+    if (revise) {
+      await complete(requester, instance, 'reviseOrder', { amount: '250' });
+      const next = await vote('einkauf', true);
+      assert.ok(first.multiInstance && next.multiInstance);
+      assert.notEqual(first.multiInstance.roundId, next.multiInstance.roundId);
+      console.log('Resubmitted in a new review round.');
+      await vote('budget', true);
+      await vote('compliance', true);
+    }
+    await complete(confirmer, instance, 'confirmOrder');
+    const approved = await finish(requester, instance);
+    assert.deepEqual(approved.data.reviewVotes, reviewKinds.map(() => true));
+  } finally {
+    await Promise.allSettled([...sessions.values()].map(client => client.post('/logout')));
   }
 }
 
@@ -203,14 +246,20 @@ async function main() {
     ['summary', 'detailed'].includes(route) && ['references-first', 'file-first'].includes(order);
   const validDeadline = command === 'deadline' &&
     (stage === 'resume' ? args.length === 4 : ['prepare', 'normal', 'wait'].includes(stage ?? '') && args.length === 2);
-  if (extra.length || !(validTutorial || validDeadline || (command === 'order' && stage === undefined))) {
-    throw new Error('Usage: node run-workflow.ts order | tutorial <linear|choice|parallel|service> [summary|detailed] [references-first|file-first] | deadline <prepare|normal|wait|resume INSTANCE_ID TASK_ID>');
+  const validParallel = command === 'parallel-review' && args.length === 2 &&
+    ['prepare', 'approve', 'revise'].includes(stage ?? '');
+  if (extra.length || !(validTutorial || validDeadline || validParallel || (command === 'order' && stage === undefined))) {
+    throw new Error('Usage: node run-workflow.ts order | tutorial <linear|choice|parallel|service> [summary|detailed] [references-first|file-first] | deadline <prepare|normal|wait|resume INSTANCE_ID TASK_ID> | parallel-review <prepare|approve|revise>');
   }
 
   const ready = await read<{ ready: boolean }>(await send('/health/ready'));
   assert.equal(ready.ready, true);
   if (command === 'deadline' && stage === 'prepare') {
-    await prepareDeadline();
+    await prepareRoles({ 'senior-reviewer': 'senior-reviewer' });
+    return;
+  }
+  if (command === 'parallel-review' && stage === 'prepare') {
+    await prepareRoles({ ...reviewRoles, 'senior-reviewer': 'senior-reviewer' });
     return;
   }
   const requester = await signIn('requester');
@@ -218,6 +267,8 @@ async function main() {
   try {
     if (command === 'deadline' && stage !== undefined) {
       await runDeadline(requester, reviewer, stage, args[2], args[3]);
+    } else if (command === 'parallel-review') {
+      await runParallel(requester, reviewer, stage === 'revise');
     } else if (command === 'order') {
       const { user } = await requester.get<{ user: { id: string } }>('/profile');
       const instance = await start(requester, 'orderApproval', { amount: '125.50', requesterId: user.id });

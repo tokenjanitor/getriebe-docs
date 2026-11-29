@@ -7,7 +7,7 @@ description: "Call the same-origin worklist and session API from a browser host.
 
 Call the same-origin worklist and session API from a browser host.
 
-Source revision `53dbe004607608e574a1dc3f0474a29042fb8109`.
+Source revision `ae2cc8d0a28cd25b5358cd01f06aa64bed4a1c3f`.
 
 ## createGetriebeClient
 
@@ -70,6 +70,11 @@ export interface TaskSummary {
     readonly state: string;
     readonly createdAt: string;
     readonly dueAt?: string;
+    readonly multiInstance?: {
+        readonly roundId: string;
+        readonly index: number;
+        readonly item: string;
+    };
     readonly actions: readonly string[];
     readonly assignee?: {
         readonly id: string;

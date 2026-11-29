@@ -121,3 +121,22 @@ in the UI source distribution, then run `pnpm dev:worklist` and open the
 URL printed by Vite. Set `GETRIEBE_API_ORIGIN` if the Effect server listens
 elsewhere. The lab uses the same browser client and supports
 claim and release. Submit task results with the [tutorial helper](/tutorials/model-a-process/deadline/).
+
+## Submit parallel review votes
+
+Deploy the [combined order example](/guides/modeling/#configure-a-parallel-review).
+Start it with `data: { "amount": "125.50", "reviewKinds": ["budget", "einkauf"] }`
+or include `"compliance"`. Do not supply `reviewVotes` at start. Each
+reviewer finds their role's open task by `multiInstance.item` and claims
+its own task ID. Read the current attempt, which includes `reviewKind` and
+the shared order amount. Post the attempt ID with
+`"result": { "reviewVote": true }` or `false` to the completion endpoint.
+
+After the final vote, instance detail includes the complete `reviewVotes`
+array in input order. A fresh round has different task IDs and a new
+`multiInstance.roundId`. Use that identifier when displaying or correlating
+task histories. While a resubmitted round is open, `reviewVotes` still
+contains the last completed round's list. When completion returns
+`503 commit-unknown`, read the exact attempt to confirm whether its vote
+committed, and then read the instance for the process state. See the
+[parallel review binding](/specification/http-task-assignment/#parallel-review-rounds).

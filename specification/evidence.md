@@ -241,3 +241,80 @@ in Chromium with both choices, keyboard activation and reset, and with
 JavaScript disabled. Its static diagram and table explain the same outcomes.
 The simulation illustrates token and task state changes. The server and
 Quint evidence cover their own execution and model assumptions.
+
+## Parallel review evidence
+
+The [parallel User Task profile](mvp.md#wf-010--parallel-multi-instance-user-task)
+has embedded and HTTP evidence at TypeScript revision
+`299b64b702436c1920f7ed7c55cdc91625121fb5`. The TypeScript workspace passed
+172 tests on Node 26.13.1 with SQLite and PostgreSQL 18.7. The tests check
+two and three review kinds, both decisions, stable inputs, role changes,
+out-of-order votes and distinct IDs on resubmission. A restart before
+the final vote retains open tasks and the saved vote. A restart after
+publication retains the result and creates no further work.
+
+The PostgreSQL overlap fixture makes both transactions read the same
+workflow snapshot and checks the serialization retry. The SQLite fixture
+overlaps requests at the serialized transaction boundary. Controlled
+rollback and uncertainty cases check the durable task, exact attempt,
+audit and process state on both adapters. A PostgreSQL transport relay
+also drops an actual commit acknowledgement after the final vote.
+The resulting `503 commit-unknown` is resolved by reading the attempt
+and instance. See `apps/server/test/parallel-review-durability.test.ts`
+and run `pnpm check` with `GETRIEBE_TEST_POSTGRES_URL` set to a disposable
+loopback database.
+
+### Model analysis
+
+`marking-search/v3` groups admissible lists of equal size. Under the
+assumption that eligible users can act, each distinct mapped item offers
+the same two Boolean choices. The checker preserves counts of approvals
+and rejections and correlates them with a directly following
+`all(reviewVotes)` guard. The order of members, task identities, staffing
+and persistence are outside this abstraction. Other data-dependent
+conditions are overapproximated. Round sizes above 32 or the live-token
+limit leave the search open.
+
+The review-and-revision model closes at 28 states and 39 transitions.
+The example with the independent confirmation deadline closes at 33
+states and 45 transitions. Both report deadlock freedom, clean completion
+and XOR route coverage under the abstraction. Option to complete and
+element executability are `unknown` because some witnesses depend on
+abstract choices. With `maxStates: 3`, all five checks remain `unknown`.
+
+Run `pnpm --filter @getriebe/server verify:parallel-review` with
+[Quint 0.35.0](https://github.com/quint-co/quint/releases/tag/v0.35.0).
+Three explicit scenarios passed, covering reverse-order completion and
+restart, old round identities and readback. The TypeScript simulator
+checked `voteOnce`, `roundProgress`, `orderedPublication` and
+`priorRoundFinished` without finding a violation in 2,000 runs of up to
+30 steps with seed 42. The model bounds the domain to two rounds and
+permutations of two or three distinct items. It assumes an atomic store.
+The model scenarios correspond to the HTTP restart, resubmission and
+commit-readback cases. The simulation is sampled.
+
+### Combined example integration
+
+| Source | Checked revision |
+| --- | --- |
+| TypeScript engine and Effect server | `330d0268342e9740339ab50ca7f700e3856f8317` |
+| Modeler | `09a83eb4e2c893c20a25df23536aa22ebaf76b1f` |
+| HTTP client and React Worklist | `ae2cc8d0a28cd25b5358cd01f06aa64bed4a1c3f` |
+
+The downloadable [combined order model](/examples/order-approval-with-reviews-and-deadline.bpmn)
+and its unmodified Modeler export pass the
+[OMG normative BPMN 2.0.2 schemas](https://www.omg.org/spec/BPMN/2.0.2/).
+Changing the marker to sequential still validates against the BPMN schema.
+Getriebe reports that variant as `unsupported-multi-instance`.
+Chromium opened, exported, reimported and deployed the model. Two and three
+reviewers saw distinct items in the Worklist, claimed there and submitted
+votes through the authenticated API. The two-item case completed through
+ordinary confirmation. The three-item case published the rejection,
+resubmitted a changed order with new round IDs and completed through
+Senior sign-off after a controlled clock advanced to the separate
+confirmation deadline.
+
+The [WCP-14 simulation](/concepts/patterns/#multiple-instances-with-a-priori-run-time-knowledge-wcp-14)
+shows both branches and preserves input order when votes arrive out of
+order. The Chromium check covered mouse and keyboard input. With
+JavaScript disabled, the table still shows both outcomes.

@@ -100,6 +100,22 @@ this timer profile on a User Task.
 See [BPMN-012](bpmn-features.md#bpmn-012--interrupting-boundary-timer) and
 [WF-009](../specification/mvp.md#wf-009--interrupting-user-task-deadline).
 
+## Multiple instances
+
+### PAT-012 — Multiple Instances with a priori Run-Time Knowledge
+
+WCP-14 in the 2006 catalogue describes independent activity instances
+whose number is known when the activity begins and which synchronize
+before the next step. Getriebe's parallel User Task takes a fixed list at
+activation and waits for every member. The order example derives the count
+from its list of review kinds, while its roles and Boolean votes belong
+to the Getriebe profile.
+[Russell et al., 2006, §3.3.4](https://pure.tue.nl/ws/portalfiles/portal/2456784/710796038377571.pdf).
+
+See [BPMN-013](bpmn-features.md#bpmn-013--parallel-multi-instance-user-task),
+[WF-010](../specification/mvp.md#wf-010--parallel-multi-instance-user-task),
+and the [example evidence](../specification/evidence.md#parallel-review-evidence).
+
 ## Relationship to specifications and evidence
 
 A catalogue entry identifies a concept. The

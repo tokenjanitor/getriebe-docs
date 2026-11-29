@@ -6,4 +6,5 @@ export const verificationChecks = [
   { directory: 'packages/petri', package: '@getriebe/petri', script: 'verify:veil', label: 'Veil firing model and traces', evidence: 'net-001-evidence' },
   { directory: 'apps/server', package: '@getriebe/server', script: 'verify:dispatch', label: 'Quint and Lean dispatch proof', evidence: 'service-dispatch-evidence' },
   { directory: 'apps/server', package: '@getriebe/server', script: 'verify:deadline', label: 'Quint deadline race and recovery', evidence: 'server-deadline-evidence' },
+  { directory: 'apps/server', package: '@getriebe/server', script: 'verify:parallel-review', label: 'Quint parallel review rounds', evidence: 'parallel-review-evidence' },
 ] as const;

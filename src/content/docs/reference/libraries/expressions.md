@@ -7,14 +7,13 @@ description: "Compile and evaluate expressions over typed process data."
 
 Compile and evaluate expressions over typed process data.
 
-Source revision `8cf52c1d12673ccf0e78b727ddfcf68428006fc4`.
+Source revision `330d0268342e9740339ab50ca7f700e3856f8317`.
 
 ## CompiledExpression
 
 ```ts
-export interface CompiledExpression {
-    readonly kind: ValueKind;
-    evaluate(data: ProcessData): ProcessValue;
+export interface CompiledExpression extends Evaluator {
+    readonly referencedFields: readonly string[];
 }
 ```
 
@@ -27,6 +26,16 @@ export declare function compileExpression(request: {
     readonly fields: Readonly<Record<string, ValueKind>>;
     readonly expectedKind?: ValueKind;
 }): CompiledExpression;
+```
+
+## compileResourceLookup
+
+```ts
+export declare function compileResourceLookup(request: {
+    readonly source: string;
+    readonly language: string | undefined;
+    readonly inputName: string;
+}): Readonly<Record<string, string>>;
 ```
 
 ## EXPRESSION_LANGUAGE

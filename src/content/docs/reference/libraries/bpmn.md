@@ -7,7 +7,7 @@ description: "Import BPMN into Getriebe’s workflow model and inspect import di
 
 Import BPMN into Getriebe’s workflow model and inspect import diagnostics.
 
-Source revision `8cf52c1d12673ccf0e78b727ddfcf68428006fc4`.
+Source revision `330d0268342e9740339ab50ca7f700e3856f8317`.
 
 ## BPMN_NAMESPACE
 
@@ -40,7 +40,7 @@ export interface BpmnBoundaryTimer {
 ## BpmnCapability
 
 ```ts
-export type BpmnCapability = "sequence" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "personal-assignment" | "service-task" | "typed-data" | "expressions";
+export type BpmnCapability = "sequence" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "parallel-multi-instance" | "personal-assignment" | "service-task" | "typed-data" | "expressions";
 ```
 
 ## BpmnDataInput
@@ -150,10 +150,23 @@ export type BpmnNode = BpmnBoundaryTimer | {
     readonly kind: "userTask";
     readonly resourceId?: string;
     readonly recipientField?: string;
+    readonly multiInstance?: BpmnParallelMultiInstance;
 }) | (BpmnTask & {
     readonly kind: "serviceTask";
     readonly handler: string;
 });
+```
+
+## BpmnParallelMultiInstance
+
+```ts
+export interface BpmnParallelMultiInstance {
+    readonly inputCollection: BpmnDataInput;
+    readonly outputCollection: BpmnDataOutput;
+    readonly inputItem: string;
+    readonly outputItem: string;
+    readonly roleByItem: Readonly<Record<string, string>>;
+}
 ```
 
 ## EXTENSION_NAMESPACE

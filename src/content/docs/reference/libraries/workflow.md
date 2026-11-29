@@ -7,7 +7,7 @@ description: "Execute workflow definitions and snapshot running instances."
 
 Execute workflow definitions and snapshot running instances.
 
-Source revision `8cf52c1d12673ccf0e78b727ddfcf68428006fc4`.
+Source revision `330d0268342e9740339ab50ca7f700e3856f8317`.
 
 ## ActivityLoop
 
@@ -16,6 +16,16 @@ export interface ActivityLoop {
     readonly condition: WorkflowExpression;
     readonly testBefore: boolean;
     readonly maximum?: number;
+}
+```
+
+## ParallelMultiInstance
+
+```ts
+export interface ParallelMultiInstance {
+    readonly inputField: string;
+    readonly outputField: string;
+    readonly roleByItem: Readonly<Record<string, string>>;
 }
 ```
 
@@ -39,7 +49,7 @@ export declare class Workflow {
     advance(instance: WorkflowInstance, data?: ProcessData, options?: {
         readonly now?: number;
     }): WorkflowAdvance;
-    completeActivity(instance: WorkflowInstance, id: string): WorkflowAdvance;
+    completeActivity(instance: WorkflowInstance, id: string, result?: boolean): WorkflowAdvance;
     fireDueTimer(instance: WorkflowInstance, now: number, activityId?: string | undefined): WorkflowTimerResult;
     restore(snapshot: string): WorkflowInstance;
 }
@@ -54,6 +64,12 @@ export interface WorkflowActivity {
     readonly kind: WorkflowActivityKind;
     readonly iteration: number;
     readonly dueAt?: number;
+    readonly multiInstance?: {
+        readonly roundId: string;
+        readonly index: number;
+        readonly item: string;
+        readonly resourceId: string;
+    };
 }
 ```
 
@@ -72,6 +88,14 @@ export declare class WorkflowActivityError extends Error {
 export type WorkflowActivityKind = "userTask" | "serviceTask";
 ```
 
+## WorkflowActivityResultError
+
+```ts
+export declare class WorkflowActivityResultError extends TypeError {
+    constructor(message: string);
+}
+```
+
 ## WorkflowAdvance
 
 ```ts
@@ -79,6 +103,9 @@ export interface WorkflowAdvance {
     readonly instance: WorkflowInstance;
     readonly executedNodeId?: string;
     readonly activatedActivity?: WorkflowActivity;
+    readonly activatedActivities?: readonly WorkflowActivity[];
+    readonly completedActivity?: WorkflowActivity;
+    readonly dataUpdates?: ProcessData;
 }
 ```
 
@@ -106,7 +133,7 @@ export declare class WorkflowDefinitionError extends Error {
 ## WorkflowDefinitionErrorCode
 
 ```ts
-export type WorkflowDefinitionErrorCode = "invalid-id" | "duplicate-id" | "unknown-node" | "unsupported-node" | "invalid-start" | "invalid-connections" | "invalid-condition" | "invalid-loop" | "invalid-activity" | "invalid-timer" | "disconnected";
+export type WorkflowDefinitionErrorCode = "invalid-id" | "duplicate-id" | "unknown-node" | "unsupported-node" | "invalid-start" | "invalid-connections" | "invalid-condition" | "invalid-loop" | "invalid-activity" | "invalid-timer" | "invalid-multi-instance" | "disconnected";
 ```
 
 ## WorkflowExpression
@@ -127,7 +154,7 @@ export type WorkflowFailure = {
     readonly code: "firing-rejected" | "no-matching-route";
     readonly nodeId: string;
 } | {
-    readonly code: "condition-error";
+    readonly code: "condition-error" | "invalid-multi-instance-input";
     readonly nodeId: string;
     readonly message: string;
 };

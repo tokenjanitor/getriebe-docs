@@ -4,6 +4,7 @@ description: Follow tokens through basic BPMN routing with static diagrams and s
 ---
 
 import PatternDemo from '../../../components/PatternDemo.astro';
+import ParallelReviewDemo from '../../../components/ParallelReviewDemo.astro';
 
 A **token** marks a point a process can continue from. These teaching
 simulations show one process instance and one step per action. Filled
@@ -57,9 +58,24 @@ exit, with a manual choice standing in for the route condition.
 
 See the [iteration contract](/specification/mvp/#wf-005--iteration).
 
+## Multiple Instances with a priori Run-Time Knowledge (WCP-14)
+
+An order supplies its required review kinds. The same **Review order**
+activity creates two or three tasks when it starts. Each task can complete
+independently, then all meet at the activity's outgoing flow. See the revised
+2006 [Workflow Control-Flow Patterns, §3.3.4](https://pure.tue.nl/ws/portalfiles/portal/2456784/710796038377571.pdf).
+
+<ParallelReviewDemo />
+
+The simulation shows the relationship between input order, completion order
+and the next step. The [modeling guide](/guides/modeling/#configure-a-parallel-review)
+has a runnable BPMN file. [Execution evidence](/specification/evidence/#parallel-review-evidence)
+covers concurrent completion and restart.
+
 ## Cancel Activity (WCP-19)
 
-The order-review deadline illustrates the **Cancel Activity** pattern from
+The separate [order deadline tutorial](/tutorials/model-a-process/deadline/)
+illustrates the **Cancel Activity** pattern from
 Russell and colleagues' revised 2006 catalogue. The deadline is an
 interrupting BPMN Boundary Timer attached to **Review order**. The two
 outcomes consume the same waiting activation.

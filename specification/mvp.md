@@ -128,12 +128,21 @@ empty or invalid collection fails activation before any member becomes
 available. Each member has its own activation identity, a zero-based index
 and a model-selected role. The task input exposes the local item and any
 shared inputs. All votes in the round concern the same input data.
+The workflow profile excludes concurrent writes to those inputs. A
+completion checks that the original list and the shared inputs still match.
+An attempt can be renewed after a conflict when those original inputs are
+available again. Renewal keeps its round, item and role.
 
 Each member completes with one boolean value. While members remain open,
 completed votes belong to the round and its outgoing flow stays blocked.
 The last completion publishes the full boolean collection in input order
 and enables the outgoing flow once. Every new round gets its own identity
 and member identities.
+
+The result field belongs exclusively to the activity. It can be read on
+paths after the activity and is initially unset. A later round replaces
+the last published list on completion. Past attempts and their votes
+remain available in task history.
 
 The embedded workflow snapshot preserves a pending round, its member
 identities and recorded votes. A completion call returns the process-data

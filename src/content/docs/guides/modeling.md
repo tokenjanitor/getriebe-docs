@@ -62,6 +62,52 @@ assignment time. Personal work appears already assigned. Follow the
 [task assignment contract](/specification/http-task-assignment/) when
 implementing clients that handle both modes.
 
+## Configure a parallel review
+
+Download [Order approval with parallel reviews and a confirmation deadline](/examples/order-approval-with-reviews-and-deadline.bpmn).
+Open it in the Modeler and select **Review order**. The parallel marker
+identifies the single activity that produces all of the review tasks.
+In **Parallel review**, inspect the `reviewKinds` string list, each local
+`reviewKind`, the local Boolean `reviewVote`, and the `reviewVotes` Boolean
+list. The mapping assigns `budget`, `einkauf`, and `compliance` to the
+`budget-reviewer`, `purchasing-reviewer`, and `compliance-reviewer` roles.
+For a new model, add the collection fields under **Process fields**, add
+the target Resources under **Roles**, and set the fields and mapping under
+**Parallel review**. Choose **Save parallel review**.
+
+The model version binds all three target role keys. Deploy it with those
+roles plus `requester`, `reviewer`, and `senior-reviewer`. The Resources
+that define permissions for individual reviewers are role targets. The
+parameterized Resource named **Review team** holds the binding and needs
+no server role.
+
+With the [in-memory demo](/getting-started/) running, download
+[the example runner](/examples/run-workflow.ts). Run the first command,
+then use **Validate and deploy** in the Modeler and run the remaining commands.
+
+```sh
+node run-workflow.ts parallel-review prepare
+node run-workflow.ts parallel-review approve
+node run-workflow.ts parallel-review revise
+```
+
+The runner assumes the standard demo accounts and creates four additional
+local demo accounts. Set `GETRIEBE_DEMO_PORT` when the server uses another port.
+The approval run uses `["budget", "einkauf"]`; the revision run includes
+`"compliance"`. In the Worklist each eligible account sees its review kind
+and can claim the item. The review XOR waits for the entire round. A false
+vote opens **Revise order**. Completing that task with a revised amount
+starts a new round with the same review kinds and fresh task IDs.
+
+When every vote is true, **Confirm order** gets a one-minute deadline.
+The runner completes **Confirm order** in both scenarios. To try the
+timeout path, complete the reviews manually and leave **Confirm order**
+open until **Senior sign-off** appears. Both confirmation paths can
+release the order. The deadline attaches to **Confirm order** and the
+review activity uses full synchronization. See the
+[BPMN profile](/catalogues/bpmn-features/#bpmn-013--parallel-multi-instance-user-task)
+and the [WCP-14 simulation](/concepts/patterns/#multiple-instances-with-a-priori-run-time-knowledge-wcp-14).
+
 ## Add a User Task deadline
 
 Select a User Task and choose **Add deadline**. Set its **Duration** and

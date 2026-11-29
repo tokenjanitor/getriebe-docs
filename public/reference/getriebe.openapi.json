@@ -6630,8 +6630,20 @@
                                       "enum": [
                                         "repeat",
                                         "skip",
-                                        "no-route"
+                                        "no-route",
+                                        "round-opened",
+                                        "round-published"
                                       ]
+                                    },
+                                    "reviewCount": {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "approvals": {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
                                     }
                                   },
                                   "required": [
@@ -6847,8 +6859,20 @@
                                               "enum": [
                                                 "repeat",
                                                 "skip",
-                                                "no-route"
+                                                "no-route",
+                                                "round-opened",
+                                                "round-published"
                                               ]
+                                            },
+                                            "reviewCount": {
+                                              "type": "integer",
+                                              "minimum": -9007199254740991,
+                                              "maximum": 9007199254740991
+                                            },
+                                            "approvals": {
+                                              "type": "integer",
+                                              "minimum": -9007199254740991,
+                                              "maximum": 9007199254740991
                                             }
                                           },
                                           "required": [
@@ -7338,8 +7362,20 @@
                                           "enum": [
                                             "repeat",
                                             "skip",
-                                            "no-route"
+                                            "no-route",
+                                            "round-opened",
+                                            "round-published"
                                           ]
+                                        },
+                                        "reviewCount": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "approvals": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
                                         }
                                       },
                                       "required": [
@@ -7572,8 +7608,20 @@
                                               "enum": [
                                                 "repeat",
                                                 "skip",
-                                                "no-route"
+                                                "no-route",
+                                                "round-opened",
+                                                "round-published"
                                               ]
+                                            },
+                                            "reviewCount": {
+                                              "type": "integer",
+                                              "minimum": -9007199254740991,
+                                              "maximum": 9007199254740991
+                                            },
+                                            "approvals": {
+                                              "type": "integer",
+                                              "minimum": -9007199254740991,
+                                              "maximum": 9007199254740991
                                             }
                                           },
                                           "required": [
@@ -7962,8 +8010,20 @@
                                           "enum": [
                                             "repeat",
                                             "skip",
-                                            "no-route"
+                                            "no-route",
+                                            "round-opened",
+                                            "round-published"
                                           ]
+                                        },
+                                        "reviewCount": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "approvals": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
                                         }
                                       },
                                       "required": [
@@ -8277,8 +8337,20 @@
                                           "enum": [
                                             "repeat",
                                             "skip",
-                                            "no-route"
+                                            "no-route",
+                                            "round-opened",
+                                            "round-published"
                                           ]
+                                        },
+                                        "reviewCount": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "approvals": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
                                         }
                                       },
                                       "required": [
@@ -10312,8 +10384,20 @@
                                           "enum": [
                                             "repeat",
                                             "skip",
-                                            "no-route"
+                                            "no-route",
+                                            "round-opened",
+                                            "round-published"
                                           ]
+                                        },
+                                        "reviewCount": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "approvals": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
                                         }
                                       },
                                       "required": [
@@ -11058,13 +11142,27 @@
                               "type": {
                                 "type": "string"
                               },
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type"
+                                ],
+                                "additionalProperties": false
+                              },
                               "x-getriebe-type": {
                                 "type": "string",
                                 "enum": [
                                   "string",
                                   "boolean",
                                   "long",
-                                  "decimal"
+                                  "decimal",
+                                  "string-list",
+                                  "boolean-list"
                                 ]
                               }
                             },
@@ -12088,6 +12186,7 @@
                               "activity-loop",
                               "user-task",
                               "boundary-timer",
+                              "parallel-multi-instance",
                               "personal-assignment",
                               "service-task"
                             ]
@@ -12776,6 +12875,18 @@
                         },
                         {
                           "type": "boolean"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "boolean"
+                          }
                         }
                       ]
                     }
@@ -13198,6 +13309,18 @@
                           },
                           {
                             "type": "boolean"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "boolean"
+                            }
                           }
                         ]
                       }
@@ -13272,6 +13395,38 @@
                           },
                           "dueAt": {
                             "type": "string"
+                          },
+                          "multiInstance": {
+                            "type": "object",
+                            "properties": {
+                              "roundId": {
+                                "type": "string"
+                              },
+                              "index": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Infinity",
+                                      "-Infinity",
+                                      "NaN"
+                                    ]
+                                  }
+                                ]
+                              },
+                              "item": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "roundId",
+                              "index",
+                              "item"
+                            ],
+                            "additionalProperties": false
                           },
                           "role": {
                             "type": "object",
@@ -14175,6 +14330,18 @@
                           },
                           {
                             "type": "boolean"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "boolean"
+                            }
                           }
                         ]
                       }
@@ -14231,6 +14398,18 @@
                           },
                           {
                             "type": "boolean"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "boolean"
+                            }
                           }
                         ]
                       }
@@ -14608,6 +14787,18 @@
                           },
                           {
                             "type": "boolean"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "boolean"
+                            }
                           }
                         ]
                       }
@@ -14664,6 +14855,18 @@
                           },
                           {
                             "type": "boolean"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "boolean"
+                            }
                           }
                         ]
                       }
@@ -15058,6 +15261,38 @@
                           "dueAt": {
                             "type": "string"
                           },
+                          "multiInstance": {
+                            "type": "object",
+                            "properties": {
+                              "roundId": {
+                                "type": "string"
+                              },
+                              "index": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "Infinity",
+                                      "-Infinity",
+                                      "NaN"
+                                    ]
+                                  }
+                                ]
+                              },
+                              "item": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "roundId",
+                              "index",
+                              "item"
+                            ],
+                            "additionalProperties": false
+                          },
                           "role": {
                             "type": "object",
                             "properties": {
@@ -15438,6 +15673,38 @@
                     "dueAt": {
                       "type": "string"
                     },
+                    "multiInstance": {
+                      "type": "object",
+                      "properties": {
+                        "roundId": {
+                          "type": "string"
+                        },
+                        "index": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "Infinity",
+                                "-Infinity",
+                                "NaN"
+                              ]
+                            }
+                          ]
+                        },
+                        "item": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "roundId",
+                        "index",
+                        "item"
+                      ],
+                      "additionalProperties": false
+                    },
                     "role": {
                       "type": "object",
                       "properties": {
@@ -15503,6 +15770,18 @@
                               },
                               {
                                 "type": "boolean"
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "boolean"
+                                }
                               }
                             ]
                           }
@@ -15532,6 +15811,18 @@
                                 "properties": {
                                   "type": {
                                     "type": "string"
+                                  },
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "type"
+                                    ],
+                                    "additionalProperties": false
                                   },
                                   "x-getriebe-type": {
                                     "type": "string"
@@ -15571,6 +15862,18 @@
                               },
                               {
                                 "type": "boolean"
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "boolean"
+                                }
                               }
                             ]
                           }
@@ -15595,6 +15898,18 @@
                           },
                           {
                             "type": "boolean"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "boolean"
+                            }
                           }
                         ]
                       }
@@ -16027,6 +16342,18 @@
                                     },
                                     {
                                       "type": "boolean"
+                                    },
+                                    {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "boolean"
+                                      }
                                     }
                                   ]
                                 }
@@ -16144,6 +16471,18 @@
                                     },
                                     {
                                       "type": "boolean"
+                                    },
+                                    {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "boolean"
+                                      }
                                     }
                                   ]
                                 }
@@ -16543,6 +16882,38 @@
                     "dueAt": {
                       "type": "string"
                     },
+                    "multiInstance": {
+                      "type": "object",
+                      "properties": {
+                        "roundId": {
+                          "type": "string"
+                        },
+                        "index": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "Infinity",
+                                "-Infinity",
+                                "NaN"
+                              ]
+                            }
+                          ]
+                        },
+                        "item": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "roundId",
+                        "index",
+                        "item"
+                      ],
+                      "additionalProperties": false
+                    },
                     "role": {
                       "type": "object",
                       "properties": {
@@ -16608,6 +16979,18 @@
                               },
                               {
                                 "type": "boolean"
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "boolean"
+                                }
                               }
                             ]
                           }
@@ -16637,6 +17020,18 @@
                                 "properties": {
                                   "type": {
                                     "type": "string"
+                                  },
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "type"
+                                    ],
+                                    "additionalProperties": false
                                   },
                                   "x-getriebe-type": {
                                     "type": "string"
@@ -16676,6 +17071,18 @@
                               },
                               {
                                 "type": "boolean"
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "boolean"
+                                }
                               }
                             ]
                           }
@@ -16700,6 +17107,18 @@
                           },
                           {
                             "type": "boolean"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "boolean"
+                            }
                           }
                         ]
                       }
@@ -17069,6 +17488,38 @@
                     "dueAt": {
                       "type": "string"
                     },
+                    "multiInstance": {
+                      "type": "object",
+                      "properties": {
+                        "roundId": {
+                          "type": "string"
+                        },
+                        "index": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "Infinity",
+                                "-Infinity",
+                                "NaN"
+                              ]
+                            }
+                          ]
+                        },
+                        "item": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "roundId",
+                        "index",
+                        "item"
+                      ],
+                      "additionalProperties": false
+                    },
                     "role": {
                       "type": "object",
                       "properties": {
@@ -17134,6 +17585,18 @@
                               },
                               {
                                 "type": "boolean"
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "boolean"
+                                }
                               }
                             ]
                           }
@@ -17163,6 +17626,18 @@
                                 "properties": {
                                   "type": {
                                     "type": "string"
+                                  },
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "type"
+                                    ],
+                                    "additionalProperties": false
                                   },
                                   "x-getriebe-type": {
                                     "type": "string"
@@ -17202,6 +17677,18 @@
                               },
                               {
                                 "type": "boolean"
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "boolean"
+                                }
                               }
                             ]
                           }
@@ -17226,6 +17713,18 @@
                           },
                           {
                             "type": "boolean"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "boolean"
+                            }
                           }
                         ]
                       }
@@ -17595,6 +18094,38 @@
                     "dueAt": {
                       "type": "string"
                     },
+                    "multiInstance": {
+                      "type": "object",
+                      "properties": {
+                        "roundId": {
+                          "type": "string"
+                        },
+                        "index": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "Infinity",
+                                "-Infinity",
+                                "NaN"
+                              ]
+                            }
+                          ]
+                        },
+                        "item": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "roundId",
+                        "index",
+                        "item"
+                      ],
+                      "additionalProperties": false
+                    },
                     "role": {
                       "type": "object",
                       "properties": {
@@ -17660,6 +18191,18 @@
                               },
                               {
                                 "type": "boolean"
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "boolean"
+                                }
                               }
                             ]
                           }
@@ -17689,6 +18232,18 @@
                                 "properties": {
                                   "type": {
                                     "type": "string"
+                                  },
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "type"
+                                    ],
+                                    "additionalProperties": false
                                   },
                                   "x-getriebe-type": {
                                     "type": "string"
@@ -17728,6 +18283,18 @@
                               },
                               {
                                 "type": "boolean"
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "boolean"
+                                }
                               }
                             ]
                           }
@@ -17752,6 +18319,18 @@
                           },
                           {
                             "type": "boolean"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "boolean"
+                            }
                           }
                         ]
                       }
@@ -18199,6 +18778,18 @@
                           },
                           {
                             "type": "boolean"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "boolean"
+                            }
                           }
                         ]
                       }
@@ -18228,6 +18819,18 @@
                             "properties": {
                               "type": {
                                 "type": "string"
+                              },
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type"
+                                ],
+                                "additionalProperties": false
                               },
                               "x-getriebe-type": {
                                 "type": "string"
@@ -18267,6 +18870,18 @@
                           },
                           {
                             "type": "boolean"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "boolean"
+                            }
                           }
                         ]
                       }
@@ -18628,6 +19243,18 @@
                           },
                           {
                             "type": "boolean"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "boolean"
+                            }
                           }
                         ]
                       }
@@ -18657,6 +19284,18 @@
                             "properties": {
                               "type": {
                                 "type": "string"
+                              },
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type"
+                                ],
+                                "additionalProperties": false
                               },
                               "x-getriebe-type": {
                                 "type": "string"
@@ -18696,6 +19335,18 @@
                           },
                           {
                             "type": "boolean"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "boolean"
+                            }
                           }
                         ]
                       }

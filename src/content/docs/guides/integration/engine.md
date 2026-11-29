@@ -136,3 +136,50 @@ interruption. Read the current committed snapshot before deciding either
 operation. An early or stale timer leaves the instance unchanged.
 [The deadline contract](/specification/mvp/#wf-009--interrupting-user-task-deadline)
 defines the time range and race semantics.
+## Run a parallel review round
+
+The embedding passes a typed `string-list` to `advance` and receives one
+activity per item. For each activity, use the ID for completion and the
+member metadata to offer the item in the appropriate role. Keep the
+inputs relevant to the round stable until it finishes. The embedding owns
+the role membership check, durable state and audit.
+
+```ts
+const reviews = new Workflow({
+  id: "review-order",
+  fields: { reviewKinds: "string-list", reviewVotes: "boolean-list" },
+  nodes: [
+    { id: "start", kind: "start" },
+    { id: "review", kind: "userTask", multiInstance: {
+      inputField: "reviewKinds",
+      outputField: "reviewVotes",
+      roleByItem: { budget: "budget-reviewer", einkauf: "purchasing-reviewer" },
+    } },
+    { id: "end", kind: "end" },
+  ],
+  flows: [
+    { id: "enter", source: "start", target: "review" },
+    { id: "leave", source: "review", target: "end" },
+  ],
+});
+const input = { reviewKinds: { kind: "string-list", value: ["budget", "einkauf"] } } as const;
+const readyToReview = reviews.advance(reviews.start(), input).instance;
+const round = reviews.advance(readyToReview, input);
+const [budget, purchasing] = round.activatedActivities ?? [];
+assert.ok(budget && purchasing);
+assert.equal(purchasing.multiInstance?.resourceId, "purchasing-reviewer");
+
+const partial = reviews.completeActivity(round.instance, purchasing.id, false);
+assert.equal(partial.dataUpdates, undefined);
+const recovered = reviews.restore(partial.instance.snapshot());
+assert.equal(recovered.activities[0]?.id, budget.id);
+const finished = reviews.completeActivity(recovered, budget.id, true);
+assert.deepEqual(finished.dataUpdates?.reviewVotes, { kind: "boolean-list", value: [true, false] });
+const processData = { ...input, ...finished.dataUpdates };
+assert.equal(reviews.advance(finished.instance, processData).instance.status, "completed");
+```
+
+Store the final `dataUpdates` and the resulting snapshot in the same
+transaction. Use that data on the next `advance` call, including when the
+next step evaluates `all(reviewVotes)`. Restoring a partial snapshot
+preserves voters' activity identities and the votes already recorded in it.

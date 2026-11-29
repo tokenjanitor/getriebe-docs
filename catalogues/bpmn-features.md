@@ -194,8 +194,12 @@ scalar local items. Use `loopDataInputRef` and `loopDataOutputRef` to
 reference the task ports. The collection Item Definitions use
 `isCollection="true"` with `xsd:string` or `xsd:boolean` as the
 `structureRef`. The task may also read shared scalar inputs.
+The result field belongs to that activity and can be consumed on paths
+that all pass through it. Parallel branches may not write inputs of an
+open round.
 
 The Potential Owner refers to a Resource with one string parameter.
+Use a reference to a scalar string Item Definition for Modeler interchange.
 Its Resource Parameter Binding uses a formal expression in the
 [Getriebe dialect](../specification/expression-dialect.md) to map the local
 input item to a declared Resource ID. Getriebe resolves those target

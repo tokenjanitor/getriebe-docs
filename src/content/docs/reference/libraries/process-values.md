@@ -7,7 +7,7 @@ description: "Represent and validate scalar process data and typed values."
 
 Represent and validate scalar process data and typed values.
 
-Source revision `8cf52c1d12673ccf0e78b727ddfcf68428006fc4`.
+Source revision `330d0268342e9740339ab50ca7f700e3856f8317`.
 
 ## calculate
 
@@ -69,10 +69,16 @@ export declare function decodeProcessValue<K extends ValueKind>(kind: K, input: 
 export declare function divideRounded(left: NumericValue, right: NumericValue, scale: number, mode: DecimalRounding): DecimalValue;
 ```
 
+## EncodedProcessValue
+
+```ts
+export type EncodedProcessValue = string | boolean | readonly string[] | readonly boolean[];
+```
+
 ## encodeProcessValue
 
 ```ts
-export declare function encodeProcessValue(value: ProcessValue): string | boolean;
+export declare function encodeProcessValue(value: ProcessValue): EncodedProcessValue;
 ```
 
 ## LONG_MAX
@@ -142,7 +148,19 @@ export type ProcessValue = NumericValue | Readonly<{
 }> | Readonly<{
     kind: "boolean";
     value: boolean;
+}> | Readonly<{
+    kind: "string-list";
+    value: readonly string[];
+}> | Readonly<{
+    kind: "boolean-list";
+    value: readonly boolean[];
 }>;
+```
+
+## ScalarKind
+
+```ts
+export type ScalarKind = "string" | "boolean" | "long" | "decimal";
 ```
 
 ## ValueError
@@ -163,5 +181,5 @@ export type ValueErrorCode = "invalid_value" | "out_of_range" | "division_by_zer
 ## ValueKind
 
 ```ts
-export type ValueKind = "string" | "boolean" | "long" | "decimal";
+export type ValueKind = ScalarKind | "string-list" | "boolean-list";
 ```

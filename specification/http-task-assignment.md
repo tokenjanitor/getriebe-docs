@@ -73,3 +73,26 @@ The processing timestamp `at` is the time observed for the committed
 decision. If an attempted start or user task completion would activate a
 task with an unrepresentable deadline, the server returns HTTP 422
 `task-deadline-out-of-range` and rolls back the command.
+
+## Parallel review rounds
+
+A parallel member includes `multiInstance` on the worklist and task
+representations. Its `roundId` identifies the activation within the
+process instance, `index` is the zero-based position in the input list,
+and `item` is the local review kind. The normal task ID identifies the
+individual member. The existing `role` field gives the resolved role.
+The current attempt contains the local item and any shared task inputs.
+
+Post the attempt ID and the local Boolean result to
+`POST /api/v1/tasks/{taskId}/complete`. The task attempt, audit and round
+state commit together. The final vote also publishes the result list and
+advances the workflow. A stale or repeated submission follows the existing
+attempt and task state checks. A relevant data change returns
+`409 data-conflict` and leaves the round unadvanced by that request.
+
+After `503 commit-unknown`, read
+`GET /api/v1/tasks/{taskId}/attempts/{attemptId}`. A completed attempt
+shows the vote recorded in that transaction. An attempt that is still
+current and open can be retried after checking current assignment and
+inputs. Read instance detail and the open task list to see whether the
+round has progressed. Keep the original task and attempt IDs for readback.

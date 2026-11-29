@@ -7,7 +7,7 @@ description: "Embed the React worklist in an application that owns the session."
 
 Embed the React worklist in an application that owns the session.
 
-Source revision `53dbe004607608e574a1dc3f0474a29042fb8109`.
+Source revision `ae2cc8d0a28cd25b5358cd01f06aa64bed4a1c3f`.
 
 Additional import paths:
 

@@ -20,6 +20,13 @@ receives `task-withdrawn` reports the withdrawal and refreshes the list.
 Authorized task history remains available through the
 [HTTP binding](http-task-assignment.md#task-deadlines).
 
+For a parallel review member, the component appends `multiInstance.item`
+to the BPMN element ID and passes the metadata to the host when the task
+opens. Use `instanceId` and `multiInstance.roundId` together to correlate
+members of a round. Open and complete the individual task by its task ID,
+and use the current attempt's result schema for the Boolean input. See
+the [HTTP binding for review rounds](http-task-assignment.md#parallel-review-rounds).
+
 The embedding contract separates required functional CSS from an optional
 visual theme and provides a small documented set of design tokens with
 defaults. No global CSS reset is required. Styles are scoped against typical

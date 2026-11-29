@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { diagrams } from '../src/lib/patterns/layouts.ts';
 import { patternRules } from '../src/lib/patterns/rules.ts';
+import { recordVote, reviewResult, startReview } from '../src/lib/patterns/review.ts';
 
 type Pattern = keyof typeof patternRules;
 
@@ -68,4 +69,21 @@ test('deadline has exactly one winner and marks the withdrawn activity only on t
   assert.equal(patternRules.deadline.timedOut.path, 'timeout');
   assert.deepEqual(patternRules.deadline.completed.actions, []);
   assert.deepEqual(patternRules.deadline.timedOut.actions, []);
+});
+
+test('parallel review waits for every member and publishes the original order', () => {
+  let two = startReview(2);
+  two = recordVote(two, 'einkauf', true);
+  assert.equal(reviewResult(two), undefined);
+  assert.equal(recordVote(two, 'einkauf', false), two);
+  two = recordVote(two, 'budget', true);
+  assert.deepEqual(reviewResult(two), { votes: [true, true], route: 'Confirm order' });
+
+  let three = startReview(3);
+  three = recordVote(three, 'compliance', true);
+  three = recordVote(three, 'budget', true);
+  assert.equal(reviewResult(three), undefined);
+  three = recordVote(three, 'einkauf', false);
+  assert.deepEqual(reviewResult(three), { votes: [true, false, true], route: 'Revise order' });
+  assert.equal(reviewResult(startReview(3)), undefined);
 });
