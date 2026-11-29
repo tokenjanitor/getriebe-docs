@@ -23,13 +23,13 @@ unchecked items are planned.
 - [x] Interrupting Boundary Timer Events on embedded Sub-Processes
 - [x] Terminate End Events within embedded Sub-Processes
 - [x] Call Activities with version-pinned references to separately deployed processes
-- [ ] *Exploring* · Intermediate Message Catch Events and Receive Tasks
-- [ ] *Exploring* · Message Throw Events and Send Tasks
-- [ ] *Exploring* · Message Start Events and message correlation
+- [x] Message Start Events with versioned message contracts
+- [ ] Send Tasks and correlated Intermediate Message Catch Events
+- [ ] *Exploring* · Receive Tasks and Message Throw Events
 - [ ] *Exploring* · Non-interrupting Boundary Timer Events
 - [x] BPMN Error End Events and interrupting Error Boundary Events on Call Activities
 - [ ] *Exploring* · Modeled service faults
-- [ ] *Exploring* · Event-Based Gateways for message-or-timeout decisions
+- [ ] Event-Based Gateways for message-or-timeout decisions
 - [ ] *Exploring* · Inclusive (OR) Gateways
 - [ ] *Exploring* · Sequential Multi-Instance User Tasks
 - [ ] *Exploring* · Multi-Instance completion conditions
@@ -61,6 +61,7 @@ unchecked items are planned.
 - [x] Server-side validation, deployment, and loading of deployed model versions
 - [x] Call Activity editing with server-side target selection and manual offline entry
 - [x] Editing BPMN Error End Events and Error Boundary Events on Call Activities
+- [ ] Editing BPMN message events, Send Tasks, and Event-Based Gateways with XSD payloads
 - [ ] *Exploring* · Server-side model drafts and version diffs
 
 ## Admin
