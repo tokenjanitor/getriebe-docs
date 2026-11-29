@@ -7,7 +7,7 @@ description: "Compile and evaluate expressions over typed process data."
 
 Compile and evaluate expressions over typed process data.
 
-Source revision `03561f50d8b5ac79232d6500b3e3d8a958097abd`.
+Source revision `290f2391d8170d0a0fbdf01d2eb6142de7ea3842`.
 
 ## CompiledExpression
 
@@ -38,6 +38,33 @@ export declare function compileResourceLookup(request: {
 }): Readonly<Record<string, string>>;
 ```
 
+## DecimalInterval
+
+```ts
+export interface DecimalInterval {
+    readonly lower?: DecimalBoundary;
+    readonly upper?: DecimalBoundary;
+}
+```
+
+## DecisionCoverageError
+
+```ts
+export declare class DecisionCoverageError extends Error {
+    readonly ruleId: string;
+    constructor(ruleId: string, message: string);
+}
+```
+
+## DecisionRule
+
+```ts
+export interface DecisionRule extends DecimalInterval {
+    readonly id: string;
+    readonly output: readonly string[];
+}
+```
+
 ## EXPRESSION_LANGUAGE
 
 ```ts
@@ -64,4 +91,28 @@ export declare class ExpressionError extends Error {
 
 ```ts
 export type ExpressionErrorCode = "unsupported_language" | "invalid_syntax" | "unsupported_syntax" | "unknown_field" | "wrong_type" | "missing_value" | "expression_limit";
+```
+
+## matchesInterval
+
+```ts
+export declare function matchesInterval(input: DecimalValue, interval: DecimalInterval): boolean;
+```
+
+## readDecisionInterval
+
+```ts
+export declare function readDecisionInterval(source: string): DecimalInterval;
+```
+
+## readDecisionOutput
+
+```ts
+export declare function readDecisionOutput(source: string): readonly string[];
+```
+
+## validateDecisionCoverage
+
+```ts
+export declare function validateDecisionCoverage(rules: readonly DecisionRule[]): void;
 ```

@@ -7,7 +7,7 @@ description: "Analyse supported model behaviour with bounded exploration."
 
 Analyse supported model behaviour with bounded exploration.
 
-Source revision `03561f50d8b5ac79232d6500b3e3d8a958097abd`.
+Source revision `290f2391d8170d0a0fbdf01d2eb6142de7ea3842`.
 
 ## BehavioralCheck
 

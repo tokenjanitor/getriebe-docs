@@ -183,6 +183,41 @@ stale completion cannot advance another execution.
 See [BPMN-014](../catalogues/bpmn-features.md#bpmn-014--embedded-sub-process)
 and [the recovery evidence](evidence.md#embedded-sub-process-evidence).
 
+### WF-012 — Business Rule Task
+
+Each activation evaluates the single DMN 1.3 decision table stored on the
+BPMN Business Rule Task. The table uses the Unique hit policy. It has one
+number input and one string-list output. Direct, typed BPMN associations
+bind the task's decimal input and string-list output to visible fields
+in the same or an enclosing scope.
+
+Each rule has a stable ID, a single interval with fixed decimal bounds
+and a literal list of strings. One-sided intervals may leave one end
+unbounded. The complete table covers the decimal domain exactly once.
+The importer rejects unsupported cells, gaps, overlaps and mismatched
+bindings. Rule-level diagnostics identify the rule and its BPMN task.
+Values and bounds use the exact decimal comparison in
+[DATA-002](#data-002--numeric-operations).
+
+A successful activation selects one rule, writes its list in order and
+enables the outgoing Sequence Flow once. Missing or invalid input fails
+at the task before continuation. The next activation reads current data.
+The table belongs to the published BPMN version used by the instance
+throughout its lifetime.
+
+The Effect server commits the output, control-flow progress and decision
+event together. The event identifies the BPMN task, table, rule and
+execution. It carries the enclosing Sub-Process path when a scope exists.
+The instance supplies the published version ID. Recovery retains the
+committed event and progress.
+
+The Behavior Checker treats the task as one successful automatic step.
+Downstream parallel reviews use its existing abstraction over list sizes.
+Concrete rule selection and output values are covered by the execution
+tests at their concrete input values. See the
+[BPMN profile](../catalogues/bpmn-features.md#bpmn-015--business-rule-task-with-embedded-decision)
+and [decision-table evidence](evidence.md#embedded-decision-table-evidence).
+
 ## Process data
 
 ### DATA-001 — Scalar values

@@ -94,8 +94,8 @@ node scripts/check-release.ts "$ENGINE_SOURCE" "$UI_SOURCE" "$MODELER_SOURCE"
 The command checks revision pins, regenerates the reference in memory,
 checks the documented verification commands, and runs the quickstart,
 the tutorial fixtures, and the embedded and HTTP integration examples.
-It also verifies the combined order example and runs its approval and
-revision paths.
+It also verifies the combined order example, the 9,500 and 10,000 review
+rounds, and their recorded decisions.
 It uses an in-memory example server and a separate temporary SQLite database
 to exercise the deadline tutorial across a restart with a controlled clock.
 Both servers listen on ephemeral loopback ports. Use `pnpm check` separately with the

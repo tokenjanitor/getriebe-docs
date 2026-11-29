@@ -7,7 +7,7 @@ description: "Execute workflow definitions and snapshot running instances."
 
 Execute workflow definitions and snapshot running instances.
 
-Source revision `03561f50d8b5ac79232d6500b3e3d8a958097abd`.
+Source revision `290f2391d8170d0a0fbdf01d2eb6142de7ea3842`.
 
 ## ActivityLoop
 
@@ -108,6 +108,30 @@ export interface WorkflowAdvance {
     readonly activatedActivities?: readonly WorkflowActivity[];
     readonly completedActivity?: WorkflowActivity;
     readonly dataUpdates?: ProcessData;
+    readonly decision?: WorkflowDecision;
+}
+```
+
+## WorkflowDecision
+
+```ts
+export interface WorkflowDecision {
+    readonly executionId: string;
+    readonly nodeId: string;
+    readonly tableId: string;
+    readonly ruleId: string;
+    readonly scopeExecutionId?: string;
+}
+```
+
+## WorkflowDecisionTable
+
+```ts
+export interface WorkflowDecisionTable {
+    readonly tableId: string;
+    readonly inputField: string;
+    readonly outputField: string;
+    readonly rules: readonly DecisionRule[];
 }
 ```
 
@@ -153,7 +177,7 @@ export type WorkflowFailure = {
     readonly code: "firing-rejected" | "no-matching-route";
     readonly nodeId: string;
 } | {
-    readonly code: "condition-error" | "invalid-multi-instance-input";
+    readonly code: "condition-error" | "invalid-multi-instance-input" | "invalid-decision-input";
     readonly nodeId: string;
     readonly message: string;
 };
@@ -179,6 +203,9 @@ declare class WorkflowInstance {
 ```ts
 export type WorkflowNode = FlowNode & ({
     readonly kind: "start" | "step" | "end" | "xor" | "and" | WorkflowActivityKind;
+} | {
+    readonly kind: "businessRuleTask";
+    readonly decision: WorkflowDecisionTable;
 } | {
     readonly kind: "subProcess";
     readonly scope: WorkflowScope;

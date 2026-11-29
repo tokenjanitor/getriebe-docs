@@ -301,8 +301,8 @@ commit-readback cases. The simulation is sampled.
 | Modeler | `09a83eb4e2c893c20a25df23536aa22ebaf76b1f` |
 | HTTP client and React Worklist | `ae2cc8d0a28cd25b5358cd01f06aa64bed4a1c3f` |
 
-The downloadable [combined order model](/examples/order-approval-with-reviews-and-deadline.bpmn)
-and its unmodified Modeler export pass the
+The combined order model at the engine revision above and its unmodified
+Modeler export pass the
 [OMG normative BPMN 2.0.2 schemas](https://www.omg.org/spec/BPMN/2.0.2/).
 Changing the marker to sequential still validates against the BPMN schema.
 Getriebe reports that variant as `unsupported-multi-instance`.
@@ -360,3 +360,55 @@ illustrates the two independent paths with an accessible diagram and
 both completion orders. The site's `pnpm test` checks the player
 transitions. Chromium also exercised both orders at 1200 px and 390 px.
 The server contract test above checks execution separately.
+
+## Embedded decision table evidence
+
+[WF-012](mvp.md#wf-012--business-rule-task) and
+[BPMN-015](../catalogues/bpmn-features.md#bpmn-015--business-rule-task-with-embedded-decision)
+are exercised by the [combined order example](/examples/order-approval-with-reviews-and-deadline.bpmn).
+
+| Source | Checked revision |
+| --- | --- |
+| TypeScript Workflow, BPMN importer and Effect server | `290f2391d8170d0a0fbdf01d2eb6142de7ea3842` |
+| Native decision editor and Chromium integration tests | `f62d5f40377b06248c09c485af17be798dfee6e5` |
+| React Worklist | `ba52cf7ee00de44f7b076e77535afbc1d0dcc4a7` |
+
+- The TypeScript suite passed 221 tests with Node 26.13.1, pnpm 12.23.0,
+  SQLite and PostgreSQL 18.7. `pnpm check` with
+  `GETRIEBE_TEST_POSTGRES_URL` set to an isolated loopback database exercises
+  the minimal model, rejected tables and bindings, ordered outputs, exact
+  comparison at 10,000 and immediately below it, and a missing-input failure
+  before continuation.
+- `apps/server/test/decision-round-durability.test.ts` covers the 9,500 and
+  10,000 rounds on both adapters. It restarts before and after re-evaluation,
+  verifies the old and new model versions, checks for one saved decision
+  per round and rejects repeat completion. Empty, duplicate and unknown
+  review kinds leave all review worklists empty after the rejected start.
+- The Modeler test `deploys the reopened decision-table export and uses the
+  edited 12000 threshold` uses Chromium and the isolated Effect demo with
+  in-memory SQLite. It reproduces a gap diagnostic, reopens the export with
+  the new bounds, deploys it, and checks that 11,000 starts budget and
+  purchasing review. Set `GETRIEBE_DEV_PROXY` to the isolated demo and
+  `GETRIEBE_DECISION_EXAMPLE` to
+  `apps/server/examples/order-approval-with-reviews-and-deadline.bpmn`
+  from the TypeScript checkout. Run the case with
+  `npm run test:integration -- -g 'edited 12000 threshold'`.
+- The Modeler/Worklist case `runs an exported order with parallel reviews
+  and a separate deadline` opens the native table, exports and reopens the
+  10,000 model, and deploys it to the Effect server with in-memory SQLite and
+  a controlled clock. Chromium exercises Worklist claims, rejection at
+  9,500, resubmission at 10,000 on the same instance and version, the second
+  decision and its three tasks, and confirmation escalation. Use the
+  Modeler repository’s `GETRIEBE_PARALLEL_EXAMPLE`, `GETRIEBE_WORKLIST_ORIGIN`,
+  and `GETRIEBE_TEST_CLOCK_FILE` test configuration.
+- The minimal model, combined example and both Chromium exports pass the
+  normative XSD checks on the outer BPMN and the extracted DMN. The DMN
+  roundtrip preserves row IDs, literal outputs and type declarations.
+  [BPMN 2.0.2 schemas](https://www.omg.org/spec/BPMN/2.0.2/),
+  [DMN 1.3 schemas](https://www.omg.org/spec/DMN/1.3).
+- `marking-search/v4` represents the Business Rule Task as a successful
+  automatic transition. The combined model closes within the default
+  limits of 1,000 discovered states, 10,000 firing attempts and 64 live
+  tokens. The next step explores abstract review counts of one, two and
+  three. The execution tests establish the concrete output lists and
+  recovery behavior.

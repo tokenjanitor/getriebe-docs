@@ -7,7 +7,7 @@ description: "Import BPMN into Getriebe’s workflow model and inspect import di
 
 Import BPMN into Getriebe’s workflow model and inspect import diagnostics.
 
-Source revision `03561f50d8b5ac79232d6500b3e3d8a958097abd`.
+Source revision `290f2391d8170d0a0fbdf01d2eb6142de7ea3842`.
 
 ## BPMN_NAMESPACE
 
@@ -40,7 +40,7 @@ export interface BpmnBoundaryTimer {
 ## BpmnCapability
 
 ```ts
-export type BpmnCapability = "sequence" | "embedded-subprocess" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "parallel-multi-instance" | "personal-assignment" | "service-task" | "typed-data" | "expressions";
+export type BpmnCapability = "sequence" | "embedded-subprocess" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "parallel-multi-instance" | "personal-assignment" | "service-task" | "business-rule-task" | "typed-data" | "expressions";
 ```
 
 ## BpmnDataInput
@@ -60,6 +60,16 @@ export interface BpmnDataOutput {
     readonly name: string;
     readonly kind: ValueKind;
     readonly target: string;
+}
+```
+
+## BpmnDecisionTable
+
+```ts
+export interface BpmnDecisionTable {
+    readonly id: string;
+    readonly xml: string;
+    readonly rules: readonly DecisionRule[];
 }
 ```
 
@@ -156,7 +166,13 @@ export type BpmnNode = BpmnBoundaryTimer | {
 }) | (BpmnTask & {
     readonly kind: "serviceTask";
     readonly handler: string;
-});
+}) | {
+    readonly kind: "businessRuleTask";
+    readonly id: string;
+    readonly inputs: readonly [BpmnDataInput];
+    readonly outputs: readonly [BpmnDataOutput];
+    readonly decision: BpmnDecisionTable;
+};
 ```
 
 ## bpmnNodes
@@ -185,6 +201,12 @@ export interface BpmnScope {
     readonly flows: readonly BpmnFlow[];
     readonly fields: Readonly<Record<string, ValueKind>>;
 }
+```
+
+## checkDecisionInterchange
+
+```ts
+export declare function checkDecisionInterchange(nodes: Iterable<BpmnNode>): Promise<readonly BpmnDiagnostic[]>;
 ```
 
 ## EXTENSION_NAMESPACE

@@ -230,6 +230,30 @@ Multi-Instance characteristics in this profile. See
 [DATA-006](../specification/mvp.md#data-006--scoped-data) and the
 [BPMN specification, §§10.3.5, 10.4 and 13.3.4](https://www.omg.org/spec/BPMN/2.0.2/PDF).
 
+## BPMN-015 — Business Rule Task with embedded decision
+
+Use a BPMN `businessRuleTask` with one incoming and one outgoing Sequence
+Flow. Declare one decimal input and one string-list output in its I/O
+specification and use direct Data Associations to visible fields. The
+DMN input expression names the input port and has FEEL type `number`.
+The DMN output name matches the output port and refers to a local DMN
+item definition with `typeRef` equal to `string` and `isCollection` true.
+
+The Getriebe extension stores a complete DMN 1.3 XML document as the text
+body of `getriebe:decisionTable` inside the task's BPMN
+`extensionElements`. The extension namespace is
+`https://tokenjanitor.github.io/getriebe/bpmn/extensions/v1`. Escaped XML
+text and CDATA produce the same payload. Exporting the BPMN model preserves
+the table and its bindings. Deployment publishes them as one version.
+
+The profile covers one Unique decision table with identified rules,
+fixed decimal intervals and literal string lists. The intervals must
+cover the input domain without gaps or overlaps. A Business Rule Task
+in this profile uses ordinary sequence flow for re-entry and has no
+task-loop characteristics. See [WF-012](../specification/mvp.md#wf-012--business-rule-task),
+[BPMN 2.0.2, §§8.3.3, 10.3.3 and 13.3.3](https://www.omg.org/spec/BPMN/2.0.2/PDF)
+and [DMN 1.3, §§8.2.11 and 10.3.2](https://www.omg.org/spec/DMN/1.3).
+
 ## Scope boundaries
 
 The MVP also excludes start timers, message triggers, intermediate events,

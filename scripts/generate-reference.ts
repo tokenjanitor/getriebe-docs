@@ -169,6 +169,18 @@ const api = [
 ];
 for (const [group, rows] of groups) {
   api.push('## ' + (groupLabels[group] ?? group), '', '| Method and path | Operation | Response status |', '| --- | --- | --- |', ...rows, '');
+  if (group === 'instances') {
+    api.push(
+      'An authorized instance detail includes `decisionHistory` after its first committed Business Rule Task decision.',
+      'Each entry contains `executionId`, `bpmnElementId`, `decisionTableId`, `ruleId`, `at` and, for a nested task, `scopePath`.',
+      'The instance’s `versionId` identifies the published BPMN document and table. The server stores each decision with its bound output and workflow continuation.',
+      '',
+      'A missing or invalid runtime input produces an `invalid-decision-input` issue at the task and leaves its outgoing step inactive.',
+      'Model validation reports table and binding errors before deployment.',
+      '[Business Rule Task contract](/specification/mvp/#wf-012--business-rule-task).',
+      '',
+    );
+  }
 }
 outputs.set(docs + '/server.md', markdown('Server HTTP API', 'Operations and OpenAPI schemas for the Getriebe Effect server.', api.join('\n')));
 

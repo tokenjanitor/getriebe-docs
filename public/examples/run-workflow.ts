@@ -65,8 +65,17 @@ type Client = Awaited<ReturnType<typeof signIn>>;
 type Instance = {
   id: string;
   status: string;
+  versionId: string;
   data: Record<string, unknown>;
-  userTasks?: readonly { bpmnElementId: string }[];
+  userTasks?: readonly {
+    bpmnElementId: string;
+    multiInstance?: { item: string; index: number };
+  }[];
+  decisionHistory?: readonly {
+    ruleId: string;
+    executionId: string;
+    scopePath?: Task["scopePath"];
+  }[];
 };
 type Model = { id: string; bpmnIdentity: { processId: string }; defaultVersionId: string };
 type Task = {
@@ -176,17 +185,36 @@ async function waitForReviewOutcome(client: Client, instance: Instance, approved
 }
 
 async function runParallel(requester: Client, confirmer: Client, revise: boolean) {
-  const reviewKinds: ReviewKind[] = revise ? ['budget', 'einkauf', 'compliance'] : ['budget', 'einkauf'];
-  const instance = await start(requester, 'combinedOrderApproval', { amount: '125.50', reviewKinds });
+  const standard = ['budget', 'einkauf'] as const;
+  const extended = [...standard, 'compliance'] as const;
+  const instance = await start(requester, 'combinedOrderApproval', { amount: '9500' });
   const sessions = new Map<ReviewKind, Client>();
+  async function checkRound(kinds: readonly ReviewKind[], rules: readonly string[]) {
+    const current = await status(requester, instance);
+    assert.equal(current.id, instance.id);
+    assert.equal(current.versionId, instance.versionId);
+    assert.equal(current.data.reviewKinds, undefined);
+    assert.equal(current.data.reviewVotes, undefined);
+    const activeKinds = (current.userTasks ?? []).map(task => {
+      assert.equal(task.bpmnElementId, 'reviewOrder');
+      assert.ok(task.multiInstance, 'Expected a review-round member');
+      return task.multiInstance;
+    }).sort((a, b) => a.index - b.index).map(({ item }) => item);
+    assert.deepEqual(activeKinds, kinds);
+    assert.deepEqual(current.decisionHistory?.map(({ ruleId }) => ruleId), rules);
+    const decision = current.decisionHistory?.at(-1);
+    assert.ok(decision, 'Expected a stored decision');
+    console.log('Matched', decision.ruleId, 'for', activeKinds.join(', '), 'in execution', decision.executionId);
+    return decision;
+  }
   try {
-    for (const kind of reviewKinds) sessions.set(kind, await signIn(kind));
+    for (const kind of revise ? extended : standard) sessions.set(kind, await signIn(kind));
     const vote = (kind: ReviewKind, reviewVote: boolean) => {
       const actor = sessions.get(kind);
       assert.ok(actor);
       return complete(actor, instance, 'reviewOrder', { reviewVote }, kind);
     };
-    if (revise) await vote('compliance', true);
+    const firstDecision = await checkRound(standard, ['standardReviews']);
     const first = await vote('einkauf', !revise);
     const partial = await status(requester, instance);
     assert.equal(partial.data.reviewVotes, undefined);
@@ -195,7 +223,9 @@ async function runParallel(requester: Client, confirmer: Client, revise: boolean
     await vote('budget', true);
     await waitForReviewOutcome(requester, instance, !revise);
     if (revise) {
-      await complete(requester, instance, 'reviseOrder', { amount: '250' });
+      await complete(requester, instance, 'reviseOrder', { amount: '10000' });
+      const secondDecision = await checkRound(extended, ['standardReviews', 'extendedReviews']);
+      assert.notEqual(firstDecision.executionId, secondDecision.executionId);
       const next = await vote('einkauf', true);
       assert.ok(first.multiInstance && next.multiInstance);
       assert.notEqual(first.multiInstance.roundId, next.multiInstance.roundId);
@@ -204,14 +234,18 @@ async function runParallel(requester: Client, confirmer: Client, revise: boolean
       assert.equal(oldScope?.bpmnElementId, 'reviewRound');
       assert.equal(newScope?.bpmnElementId, 'reviewRound');
       assert.notEqual(oldScope?.id, newScope?.id);
+      assert.deepEqual(firstDecision.scopePath, first.scopePath);
+      assert.deepEqual(secondDecision.scopePath, next.scopePath);
       console.log('Resubmitted in a new review round', newScope?.id);
       await vote('budget', true);
       await vote('compliance', true);
       await waitForReviewOutcome(requester, instance, true);
     }
-    await complete(confirmer, instance, 'confirmOrder');
+    const confirmation = await complete(confirmer, instance, 'confirmOrder');
+    assert.ok(confirmation.dueAt, 'Expected a confirmation deadline');
     const approved = await finish(requester, instance);
     assert.equal(approved.data.approved, true);
+    assert.equal(approved.data.reviewKinds, undefined);
     assert.equal(approved.data.reviewVotes, undefined);
   } finally {
     await Promise.allSettled([...sessions.values()].map(client => client.post('/logout')));

@@ -12265,6 +12265,7 @@
                               "boundary-timer",
                               "parallel-multi-instance",
                               "embedded-subprocess",
+                              "business-rule-task",
                               "personal-assignment",
                               "service-task"
                             ]
@@ -13679,6 +13680,56 @@
                           "handler",
                           "state",
                           "attempts"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "decisionHistory": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "executionId": {
+                            "type": "string"
+                          },
+                          "bpmnElementId": {
+                            "type": "string"
+                          },
+                          "decisionTableId": {
+                            "type": "string"
+                          },
+                          "ruleId": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "string"
+                          },
+                          "scopePath": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "bpmnElementId": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "bpmnElementId"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "executionId",
+                          "bpmnElementId",
+                          "decisionTableId",
+                          "ruleId",
+                          "at"
                         ],
                         "additionalProperties": false
                       }

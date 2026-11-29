@@ -79,54 +79,90 @@ enters the Sub-Process again, it gets fresh local values. See the
 
 ## Configure a parallel review
 
-Download [Order approval with parallel reviews and a confirmation deadline](/examples/order-approval-with-reviews-and-deadline.bpmn).
-Open it in the Modeler and select **Review order** inside **Review round**. The parallel marker
-identifies the single activity that produces all of the review tasks.
-In **Parallel review**, inspect the `reviewKinds` string list, each local
-`reviewKind`, the local Boolean `reviewVote`, and the `reviewVotes` Boolean
-list. The mapping assigns `budget`, `einkauf`, and `compliance` to the
-`budget-reviewer`, `purchasing-reviewer`, and `compliance-reviewer` roles.
-For a new model, declare `reviewKinds` in **Process fields** and
-`reviewVotes` under **Local fields** inside **Review round**. Add the
-target Resources under **Roles** and set the mappings in **Parallel
-review**. **Evaluate votes** uses the demo's `all-reviews-approved` handler.
-It reads the local votes and writes `approved` in the enclosing process.
-The outer gateway reads that Boolean after the round has finished.
+Download [Order approval with parallel reviews and a confirmation deadline](/examples/order-approval-with-reviews-and-deadline.bpmn)
+and open it in the Modeler. Inside **Review round**, select **Determine
+required reviews** and choose **Edit decision table**. The native editor
+shows a Unique table with two rules.
 
-The model version binds all three target role keys. Deploy it with those
-roles plus `requester`, `reviewer`, and `senior-reviewer`. The Resources
-that define permissions for individual reviewers are role targets. The
-parameterized Resource named **Review team** holds the binding and needs
-no server role.
+| Order amount | Required review kinds |
+| --- | --- |
+| `< 10000` | `["budget", "einkauf"]` |
+| `>= 10000` | `["budget", "einkauf", "compliance"]` |
 
-With the [in-memory demo](/getting-started/) running, download
-[the example runner](/examples/run-workflow.ts). Run the first command,
-then use **Validate and deploy** in the Modeler and run the remaining commands.
+The task's input maps the process field `amount` to the decimal port.
+Its output maps the ordered list to the Sub-Process's local `reviewKinds`
+field. Use the task's **Inputs** and **Outputs** controls to inspect or
+change these bindings. Type a literal list of strings in each output cell.
+Keep each boundary value in exactly one row. Choose **Apply**, then
+**Export BPMN** to save the table with the diagram. Reopen the export
+and use **Edit decision table** to check both rules again. Keep the
+10,000 threshold for the walkthrough below.
+
+Select **Review order**. In **Parallel review**, the `reviewKinds` list
+supplies the role-bound tasks and the `reviewVotes` list collects their
+Boolean results. Both lists are local to the round. **Evaluate votes**
+uses the demo's `all-reviews-approved` handler and writes `approved` to
+the enclosing process.
+
+| Review kind | Role key |
+| --- | --- |
+| `budget` | `budget-reviewer` |
+| `einkauf` | `purchasing-reviewer` |
+| `compliance` | `compliance-reviewer` |
+
+The deployable model also needs `requester`, `reviewer` and
+`senior-reviewer`. **Review team** holds the parameterized role binding.
+For a different model, add decimal and string-list mappings on its
+Business Rule Task before opening the Unique template.
+
+### Run and revise the order
+
+Start the [local demo](/getting-started/) and download
+[the example runner](/examples/run-workflow.ts). The runner uses the
+standard demo accounts and creates the additional local reviewers.
 
 ```sh
 node run-workflow.ts parallel-review prepare
+```
+
+Connect the Modeler as the demo administrator and choose **Validate and
+deploy** for the reopened BPMN export. Then run both scenarios.
+
+```sh
 node run-workflow.ts parallel-review approve
 node run-workflow.ts parallel-review revise
 ```
 
-The runner assumes the standard demo accounts and creates four additional
-local demo accounts. Set `GETRIEBE_DEMO_PORT` when the server uses another port.
-The approval run uses `["budget", "einkauf"]`; the revision run includes
-`"compliance"`. In the Worklist each eligible account sees its review kind
-and can claim the item. The outer gateway waits for every reviewer and the
-evaluation task. A false vote opens **Revise order**. Completing it with a
-revised amount starts a new round under the same process instance ID, with
-fresh task and Sub-Process execution IDs. Only `approved` is visible in
-the instance data. Individual results remain in the authorized history.
+Set `GETRIEBE_DEMO_PORT` when the server uses a different port. Both
+scenarios submit 9,500 EUR and start a budget and a purchasing task.
+In the revision scenario, purchasing rejects the order. In **Revise
+order**, the requester changes the amount to 10,000 EUR and resubmits.
+The same process instance opens a new round with a compliance task
+alongside two fresh budget and purchasing tasks. Every review in that
+round reads the revised amount.
 
-When every vote is true, **Confirm order** gets a one-minute deadline.
-The runner completes **Confirm order** in both scenarios. To try the
-timeout path, complete the reviews manually and leave **Confirm order**
-open until **Senior sign-off** appears. Both confirmation paths can
-release the order. The deadline attaches to **Confirm order** and the
-review activity uses full synchronization. See the
-[BPMN profile](/catalogues/bpmn-features/#bpmn-013--parallel-multi-instance-user-task)
-and the [WCP-14 simulation](/concepts/patterns/#multiple-instances-with-a-priori-run-time-knowledge-wcp-14).
+To run it manually, start as `requester` with `{"amount":"9500"}` in
+the start request's `data`. Use the `budget` and `einkauf` accounts
+to claim their Worklist tasks and submit `{"reviewVote":true}` and
+`{"reviewVote":false}` as their results. As `requester`, claim
+**Revise order** and submit `{"amount":"10000"}` as its result.
+For the new round, use all three accounts (`budget`, `einkauf`,
+and `compliance`) to claim their tasks and vote true.
+[Server integration guide](/guides/integration/server/#submit-parallel-review-votes).
+
+Use the process instance ID printed by `parallel-review revise`. Read
+the top-level `versionId` and `decisionHistory` in
+`GET /api/v1/instances/{instanceId}` as the requester. The entries show
+`standardReviews` and `extendedReviews` in order. Their execution IDs
+and Sub-Process paths identify the two rounds.
+[Server HTTP API](/reference/server/#process-instances).
+
+When every vote in a round is true, **Confirm order** opens with a
+one-minute deadline for the `reviewer` account. The runner completes
+that task. To try the timeout in the Worklist, leave the task open
+until **Senior sign-off** appears for `senior-reviewer`.
+See the [Business Rule Task profile](/catalogues/bpmn-features/#bpmn-015--business-rule-task-with-embedded-decision)
+and the [parallel review and decision evidence](/specification/evidence/#embedded-decision-table-evidence).
 
 ## Add a User Task deadline
 

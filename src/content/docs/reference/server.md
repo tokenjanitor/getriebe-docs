@@ -5,7 +5,7 @@ description: "Operations and OpenAPI schemas for the Getriebe Effect server."
 
 <!-- Generated from the pinned source. See the documentation README. -->
 
-This reference lists the Effect server operations at source revision `03561f50d8b5ac79232d6500b3e3d8a958097abd`.
+This reference lists the Effect server operations at source revision `290f2391d8170d0a0fbdf01d2eb6142de7ea3842`.
 Download [the full OpenAPI document](/reference/getriebe.openapi.json) for request and response schemas.
 
 See the [HTTP session contract](/specification/http-session/) and the
@@ -48,6 +48,14 @@ See the [HTTP session contract](/specification/http-session/) and the
 | `GET /api/v1/instances` | instances.list | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
 | `GET /api/v1/instances/{instanceId}` | instances.get | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
 | `POST /api/v1/models/{modelId}/instances` | instances.start | 201, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
+
+An authorized instance detail includes `decisionHistory` after its first committed Business Rule Task decision.
+Each entry contains `executionId`, `bpmnElementId`, `decisionTableId`, `ruleId`, `at` and, for a nested task, `scopePath`.
+The instance’s `versionId` identifies the published BPMN document and table. The server stores each decision with its bound output and workflow continuation.
+
+A missing or invalid runtime input produces an `invalid-decision-input` issue at the task and leaves its outgoing step inactive.
+Model validation reports table and binding errors before deployment.
+[Business Rule Task contract](/specification/mvp/#wf-012--business-rule-task).
 
 ## Sessions
 
