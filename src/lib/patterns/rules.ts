@@ -84,6 +84,34 @@ export const patternRules: Record<PatternName, Rules> = {
     done: atEnd('The process left the loop and reached the end.'),
   },
   blocked: choice(true),
+  embedded: {
+    ready: start('both'),
+    both: {
+      text: 'The Sub-Process has two active tasks. Complete either one first.',
+      tokens: ['budget', 'purchasing'],
+      actions: [
+        { label: 'Complete Check budget', next: 'budgetDone' },
+        { label: 'Complete Check purchasing', next: 'purchasingDone' },
+      ],
+    },
+    budgetDone: {
+      text: 'The budget path ended. The Sub-Process still waits for Check purchasing.',
+      tokens: ['purchasing'],
+      actions: [{ label: 'Complete Check purchasing', next: 'result' }],
+    },
+    purchasingDone: {
+      text: 'The purchasing path ended. The Sub-Process still waits for Check budget.',
+      tokens: ['budget'],
+      actions: [{ label: 'Complete Check budget', next: 'result' }],
+    },
+    result: {
+      text: 'Both paths ended. Review result is active once in the enclosing process.',
+      tokens: ['result'],
+      actions: [{ label: 'Complete Review result', next: 'done' }],
+      path: 'continue',
+    },
+    done: atEnd('Review result completed. The enclosing process reached its End Event.'),
+  },
   deadline: {
     ready: {
       text: 'Review order is active. Choose which event happens first.',

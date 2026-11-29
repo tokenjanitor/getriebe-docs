@@ -106,6 +106,21 @@ For the next step, see how to [validate a model and manage its versions](/guides
 
 Look up requests and schemas in the [Server HTTP API reference](/reference/server/).
 
+## Read a Sub-Process execution path
+
+For an internal task, the server can return a `scopePath` in the worklist,
+task history and instance details. Entries are ordered from outermost to
+innermost with an execution `id` and `bpmnElementId` for the scope.
+Use the process instance ID for instance requests and the scope execution
+ID when grouping records from the same review round. Starting a new round
+changes its scope ID while the process instance ID stays the same.
+
+A server restart preserves active execution IDs, locals and unfinished
+work. The instance data response exposes process-level fields. Authorized
+task attempts may retain inputs and results recorded before a scope closed.
+The [Workflow reference](/reference/libraries/workflow/) describes the
+embedded library's `scopeExecutions`, `writeScopeData` and snapshots.
+
 ## Handle task deadlines in a client
 
 Show `dueAt` in the user's local timezone when the field is present.

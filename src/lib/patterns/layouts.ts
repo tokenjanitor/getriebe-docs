@@ -12,6 +12,8 @@ export type Diagram = {
   title: string;
   description: string;
   height: number;
+  width?: number;
+  scope?: { x: number; y: number; width: number; height: number; label: string };
   nodes: readonly DiagramNode[];
   edges: readonly (string | { id: string; path: string })[];
   labels?: readonly { x: number; y: number; text: string }[];
@@ -96,6 +98,29 @@ export const diagrams = {
     tokens: { start: [38, 115], review: [295, 98], split: [385, 101], end: [465, 115] },
   },
   blocked: branchDiagram('blocked'),
+  embedded: {
+    title: 'Implicit termination of an embedded Sub-Process',
+    description: 'Budget and purchasing run in parallel inside Review round. Each branch ends at its own End Event. Review result becomes active once both branches finish.',
+    width: 700,
+    height: 222,
+    scope: { x: 86, y: 31, width: 396, height: 177, label: 'Review round' },
+    nodes: [
+      { id: 'start', shape: 'start', label: 'Start', x: 36, y: 122 },
+      { id: 'round-start', shape: 'start', label: '', x: 117, y: 122 },
+      { id: 'split', shape: 'parallel', label: '', x: 181, y: 122 },
+      { id: 'budget', shape: 'task', label: 'Check budget', x: 300, y: 84 },
+      { id: 'purchasing', shape: 'task', label: 'Check purchasing', x: 300, y: 166 },
+      { id: 'budget-end', shape: 'end', label: '', x: 434, y: 84 },
+      { id: 'purchasing-end', shape: 'end', label: '', x: 434, y: 166 },
+      { id: 'result', shape: 'task', label: 'Review result', x: 571, y: 122 },
+      { id: 'end', shape: 'end', label: 'End', x: 673, y: 122 },
+    ],
+    edges: [
+      'M52 122H86', 'M133 122H161', 'M181 102V84H236', 'M181 142V166H236',
+      'M364 84H418', 'M364 166H418', { id: 'continue', path: 'M482 122H507' }, 'M635 122H657',
+    ],
+    tokens: { start: [36, 122], budget: [350, 69], purchasing: [350, 151], result: [621, 107], end: [673, 122] },
+  },
   deadline: {
     title: 'Interrupting deadline on an order review',
     description: 'A timer is attached to Review order. Completion follows the upper path. If the timer fires first, it withdraws Review order and activates Senior review on the lower path.',

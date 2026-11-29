@@ -50,6 +50,9 @@ permission to terminate its own sessions.
   using its lockfile and Lean 4.35.0. Run `lake build Veil` in that checkout.
   Set `VEIL_CHECKOUT` to its path when running the package check.
   The driver can also use `VEIL_CVC5_LIBRARY` to locate the solver library.
+- **Quint Sub-Process completion and recovery.** Use Quint 0.35.0.
+  The driver runs two fixed schedules and samples 10,000 traces of up to
+  20 steps with the Rust simulator.
 - **Quint and Lean dispatch proof.** Use Quint 0.35.0. The Veil backend
   prepares its pinned Lean and Veil dependencies on first use. The package
   command verifies the `onlyCurrentResult` invariant with the supplied proof

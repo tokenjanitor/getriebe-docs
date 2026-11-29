@@ -10,9 +10,9 @@ const titleId = kind + '-title';
 const descriptionId = kind + '-description';
 ---
 
-<figure data-pattern={interactive ? kind : undefined} class="pattern-demo">
+<figure data-pattern={interactive ? kind : undefined} class="pattern-demo" data-wide={diagram.width !== undefined ? '' : undefined}>
   <div class="diagram-scroll" role="region" aria-label={diagram.title + ' diagram'} tabindex="0">
-    <svg viewBox={`0 0 510 ${diagram.height}`} role="img" aria-labelledby={titleId + ' ' + descriptionId}>
+    <svg viewBox={`0 0 ${diagram.width ?? 510} ${diagram.height}`} role="img" aria-labelledby={titleId + ' ' + descriptionId}>
       <title id={titleId}>{diagram.title}</title>
       <desc id={descriptionId}>{diagram.description}</desc>
       <defs>
@@ -20,6 +20,10 @@ const descriptionId = kind + '-description';
           <path class="arrow" d="M0 0 L8 4 L0 8 Z" />
         </marker>
       </defs>
+      {diagram.scope && <g class="scope">
+        <rect class="symbol" x={diagram.scope.x} y={diagram.scope.y} width={diagram.scope.width} height={diagram.scope.height} rx="9" />
+        <text x={diagram.scope.x + diagram.scope.width / 2} y={diagram.scope.y + 21}>{diagram.scope.label}</text>
+      </g>}
       <g class="flows">
         {diagram.edges.map((edge) => <path d={typeof edge === 'string' ? edge : edge.path}
           data-edge={typeof edge === 'string' ? undefined : edge.id} marker-end={`url(#${marker})`} />)}
@@ -103,6 +107,8 @@ const descriptionId = kind + '-description';
   }
   .diagram-scroll { overflow-x: auto; border-radius: 0.35rem; }
   svg { display: block; min-inline-size: 28rem; width: 100%; }
+  [data-wide] svg { min-inline-size: 32rem; }
+  [data-wide] svg text { font-size: 14px; }
   text {
     text-anchor: middle;
     fill: var(--sl-color-white);
@@ -139,6 +145,7 @@ const descriptionId = kind + '-description';
   }
   .diagram-hint { display: none; }
   @container (width < 28rem) { .diagram-hint { display: inline; } }
+  @container (width < 32rem) { [data-wide] .diagram-hint { display: inline; } }
   .simulator { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
   .demo-status { width: 100%; margin: 0; font-weight: 600; }
   .demo-status:empty, .actions:empty { display: none; }

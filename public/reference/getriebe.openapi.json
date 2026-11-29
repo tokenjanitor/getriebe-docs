@@ -6526,6 +6526,9 @@
                           "elementId": {
                             "type": "string"
                           },
+                          "scopeId": {
+                            "type": "string"
+                          },
                           "line": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -6622,6 +6625,9 @@
                                     "elementId": {
                                       "type": "string"
                                     },
+                                    "scopeId": {
+                                      "type": "string"
+                                    },
                                     "flowId": {
                                       "type": "string"
                                     },
@@ -6632,7 +6638,9 @@
                                         "skip",
                                         "no-route",
                                         "round-opened",
-                                        "round-published"
+                                        "round-published",
+                                        "scope-entered",
+                                        "scope-completed"
                                       ]
                                     },
                                     "reviewCount": {
@@ -6653,6 +6661,9 @@
                                 }
                               },
                               "elementId": {
+                                "type": "string"
+                              },
+                              "scopeId": {
                                 "type": "string"
                               }
                             },
@@ -6755,6 +6766,9 @@
                                   "elementId": {
                                     "type": "string"
                                   },
+                                  "scopeId": {
+                                    "type": "string"
+                                  },
                                   "line": {
                                     "type": "integer",
                                     "minimum": -9007199254740991,
@@ -6851,6 +6865,9 @@
                                             "elementId": {
                                               "type": "string"
                                             },
+                                            "scopeId": {
+                                              "type": "string"
+                                            },
                                             "flowId": {
                                               "type": "string"
                                             },
@@ -6861,7 +6878,9 @@
                                                 "skip",
                                                 "no-route",
                                                 "round-opened",
-                                                "round-published"
+                                                "round-published",
+                                                "scope-entered",
+                                                "scope-completed"
                                               ]
                                             },
                                             "reviewCount": {
@@ -6882,6 +6901,9 @@
                                         }
                                       },
                                       "elementId": {
+                                        "type": "string"
+                                      },
+                                      "scopeId": {
                                         "type": "string"
                                       }
                                     },
@@ -7258,6 +7280,9 @@
                               "elementId": {
                                 "type": "string"
                               },
+                              "scopeId": {
+                                "type": "string"
+                              },
                               "line": {
                                 "type": "integer",
                                 "minimum": -9007199254740991,
@@ -7354,6 +7379,9 @@
                                         "elementId": {
                                           "type": "string"
                                         },
+                                        "scopeId": {
+                                          "type": "string"
+                                        },
                                         "flowId": {
                                           "type": "string"
                                         },
@@ -7364,7 +7392,9 @@
                                             "skip",
                                             "no-route",
                                             "round-opened",
-                                            "round-published"
+                                            "round-published",
+                                            "scope-entered",
+                                            "scope-completed"
                                           ]
                                         },
                                         "reviewCount": {
@@ -7385,6 +7415,9 @@
                                     }
                                   },
                                   "elementId": {
+                                    "type": "string"
+                                  },
+                                  "scopeId": {
                                     "type": "string"
                                   }
                                 },
@@ -7504,6 +7537,9 @@
                                   "elementId": {
                                     "type": "string"
                                   },
+                                  "scopeId": {
+                                    "type": "string"
+                                  },
                                   "line": {
                                     "type": "integer",
                                     "minimum": -9007199254740991,
@@ -7600,6 +7636,9 @@
                                             "elementId": {
                                               "type": "string"
                                             },
+                                            "scopeId": {
+                                              "type": "string"
+                                            },
                                             "flowId": {
                                               "type": "string"
                                             },
@@ -7610,7 +7649,9 @@
                                                 "skip",
                                                 "no-route",
                                                 "round-opened",
-                                                "round-published"
+                                                "round-published",
+                                                "scope-entered",
+                                                "scope-completed"
                                               ]
                                             },
                                             "reviewCount": {
@@ -7631,6 +7672,9 @@
                                         }
                                       },
                                       "elementId": {
+                                        "type": "string"
+                                      },
+                                      "scopeId": {
                                         "type": "string"
                                       }
                                     },
@@ -7906,6 +7950,9 @@
                               "elementId": {
                                 "type": "string"
                               },
+                              "scopeId": {
+                                "type": "string"
+                              },
                               "line": {
                                 "type": "integer",
                                 "minimum": -9007199254740991,
@@ -8002,6 +8049,9 @@
                                         "elementId": {
                                           "type": "string"
                                         },
+                                        "scopeId": {
+                                          "type": "string"
+                                        },
                                         "flowId": {
                                           "type": "string"
                                         },
@@ -8012,7 +8062,9 @@
                                             "skip",
                                             "no-route",
                                             "round-opened",
-                                            "round-published"
+                                            "round-published",
+                                            "scope-entered",
+                                            "scope-completed"
                                           ]
                                         },
                                         "reviewCount": {
@@ -8033,6 +8085,9 @@
                                     }
                                   },
                                   "elementId": {
+                                    "type": "string"
+                                  },
+                                  "scopeId": {
                                     "type": "string"
                                   }
                                 },
@@ -8233,6 +8288,9 @@
                               "elementId": {
                                 "type": "string"
                               },
+                              "scopeId": {
+                                "type": "string"
+                              },
                               "line": {
                                 "type": "integer",
                                 "minimum": -9007199254740991,
@@ -8329,6 +8387,9 @@
                                         "elementId": {
                                           "type": "string"
                                         },
+                                        "scopeId": {
+                                          "type": "string"
+                                        },
                                         "flowId": {
                                           "type": "string"
                                         },
@@ -8339,7 +8400,9 @@
                                             "skip",
                                             "no-route",
                                             "round-opened",
-                                            "round-published"
+                                            "round-published",
+                                            "scope-entered",
+                                            "scope-completed"
                                           ]
                                         },
                                         "reviewCount": {
@@ -8360,6 +8423,9 @@
                                     }
                                   },
                                   "elementId": {
+                                    "type": "string"
+                                  },
+                                  "scopeId": {
                                     "type": "string"
                                   }
                                 },
@@ -10280,6 +10346,9 @@
                               "elementId": {
                                 "type": "string"
                               },
+                              "scopeId": {
+                                "type": "string"
+                              },
                               "line": {
                                 "type": "integer",
                                 "minimum": -9007199254740991,
@@ -10376,6 +10445,9 @@
                                         "elementId": {
                                           "type": "string"
                                         },
+                                        "scopeId": {
+                                          "type": "string"
+                                        },
                                         "flowId": {
                                           "type": "string"
                                         },
@@ -10386,7 +10458,9 @@
                                             "skip",
                                             "no-route",
                                             "round-opened",
-                                            "round-published"
+                                            "round-published",
+                                            "scope-entered",
+                                            "scope-completed"
                                           ]
                                         },
                                         "reviewCount": {
@@ -10407,6 +10481,9 @@
                                     }
                                   },
                                   "elementId": {
+                                    "type": "string"
+                                  },
+                                  "scopeId": {
                                     "type": "string"
                                   }
                                 },
@@ -12187,6 +12264,7 @@
                               "user-task",
                               "boundary-timer",
                               "parallel-multi-instance",
+                              "embedded-subprocess",
                               "personal-assignment",
                               "service-task"
                             ]
@@ -13382,6 +13460,25 @@
                           "bpmnElementId": {
                             "type": "string"
                           },
+                          "scopePath": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "bpmnElementId": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "bpmnElementId"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "state": {
                             "type": "string",
                             "enum": [
@@ -13502,6 +13599,25 @@
                           },
                           "bpmnElementId": {
                             "type": "string"
+                          },
+                          "scopePath": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "bpmnElementId": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "bpmnElementId"
+                              ],
+                              "additionalProperties": false
+                            }
                           },
                           "handler": {
                             "type": "string"
@@ -13906,6 +14022,25 @@
                     },
                     "bpmnElementId": {
                       "type": "string"
+                    },
+                    "scopePath": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "bpmnElementId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "bpmnElementId"
+                        ],
+                        "additionalProperties": false
+                      }
                     },
                     "handler": {
                       "type": "string"
@@ -15247,6 +15382,25 @@
                           "bpmnElementId": {
                             "type": "string"
                           },
+                          "scopePath": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "bpmnElementId": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "bpmnElementId"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
                           "state": {
                             "type": "string",
                             "enum": [
@@ -15658,6 +15812,25 @@
                     },
                     "bpmnElementId": {
                       "type": "string"
+                    },
+                    "scopePath": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "bpmnElementId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "bpmnElementId"
+                        ],
+                        "additionalProperties": false
+                      }
                     },
                     "state": {
                       "type": "string",
@@ -16333,6 +16506,25 @@
                               "boundaryEventId": {
                                 "type": "string"
                               },
+                              "scopePath": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "bpmnElementId": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "bpmnElementId"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
                               "result": {
                                 "type": "object",
                                 "additionalProperties": {
@@ -16461,6 +16653,25 @@
                               },
                               "boundaryEventId": {
                                 "type": "string"
+                              },
+                              "scopePath": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "bpmnElementId": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "bpmnElementId"
+                                  ],
+                                  "additionalProperties": false
+                                }
                               },
                               "result": {
                                 "type": "object",
@@ -16867,6 +17078,25 @@
                     },
                     "bpmnElementId": {
                       "type": "string"
+                    },
+                    "scopePath": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "bpmnElementId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "bpmnElementId"
+                        ],
+                        "additionalProperties": false
+                      }
                     },
                     "state": {
                       "type": "string",
@@ -17474,6 +17704,25 @@
                     "bpmnElementId": {
                       "type": "string"
                     },
+                    "scopePath": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "bpmnElementId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "bpmnElementId"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "state": {
                       "type": "string",
                       "enum": [
@@ -18079,6 +18328,25 @@
                     },
                     "bpmnElementId": {
                       "type": "string"
+                    },
+                    "scopePath": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "bpmnElementId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "bpmnElementId"
+                        ],
+                        "additionalProperties": false
+                      }
                     },
                     "state": {
                       "type": "string",

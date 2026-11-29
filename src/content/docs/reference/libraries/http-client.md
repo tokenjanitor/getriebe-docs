@@ -7,7 +7,7 @@ description: "Call the same-origin worklist and session API from a browser host.
 
 Call the same-origin worklist and session API from a browser host.
 
-Source revision `ae2cc8d0a28cd25b5358cd01f06aa64bed4a1c3f`.
+Source revision `ba52cf7ee00de44f7b076e77535afbc1d0dcc4a7`.
 
 ## createGetriebeClient
 
@@ -49,6 +49,21 @@ export declare class GetriebeError extends Error {
 }
 ```
 
+## readScopePath
+
+```ts
+export declare function readScopePath(value: unknown): readonly SubProcessExecution[] | undefined;
+```
+
+## SubProcessExecution
+
+```ts
+export interface SubProcessExecution {
+    readonly id: string;
+    readonly bpmnElementId: string;
+}
+```
+
 ## TaskPage
 
 ```ts
@@ -70,6 +85,7 @@ export interface TaskSummary {
     readonly state: string;
     readonly createdAt: string;
     readonly dueAt?: string;
+    readonly scopePath?: readonly SubProcessExecution[];
     readonly multiInstance?: {
         readonly roundId: string;
         readonly index: number;

@@ -11,7 +11,7 @@ revision. Restart protection applies to supported durable configurations.
 | --- | --- | --- |
 | CAP-001 Petri firing | [NET-001](mvp.md#net-001--firing) | Standalone net operation. |
 | CAP-002 Structured control flow | [WF-001 to WF-006](mvp.md#workflow-control), [BPMN-001 to BPMN-005 and BPMN-009](../catalogues/bpmn-features.md), [PAT-001 to PAT-006](../catalogues/workflow-patterns.md) | Separate XOR/AND split and join, restricted graph loops and task loops. |
-| CAP-003 Typed process data and expressions | [DATA-001 to DATA-003](mvp.md#process-data), [BPMN-010](../catalogues/bpmn-features.md#bpmn-010--data-association-and-expression) | Flat fields, four scalar types and the explicitly identified Getriebe dialect. |
+| CAP-003 Typed process data and expressions | [DATA-001 to DATA-003](mvp.md#process-data), [BPMN-010](../catalogues/bpmn-features.md#bpmn-010--data-association-and-expression) | Named fields, four scalar types and the explicitly identified Getriebe dialect. |
 | CAP-004 Human work and role claims | [WF-007](mvp.md#wf-007--human-work), [RES-001 to RES-003](mvp.md#resources-and-audit), [BPMN-006 and BPMN-008](../catalogues/bpmn-features.md), [PAT-007 to PAT-009](../catalogues/workflow-patterns.md#pat-007--role-based-allocation) | A role pool or a personally assigned account; personal assignment may also require one role. |
 | CAP-005 Registered service handlers | [WF-008](mvp.md#wf-008--service-work), [BPMN-007](../catalogues/bpmn-features.md#bpmn-007--service-task) | Handler registration and Getriebe model binding. |
 | CAP-006 Transactional task results | [DATA-004](mvp.md#data-004--attempt-isolation), [STORE-001](mvp.md#store-001--atomic-changes), [PAT-010](../catalogues/workflow-patterns.md#pat-010--version-checked-task-data) | Scope is the shared transaction and relevant data set versions. |
@@ -20,6 +20,7 @@ revision. Restart protection applies to supported durable configurations.
 | CAP-009 Model checks | [CHECK-001 and CHECK-002](mvp.md#model-checking) | The result states the scope and limits of each property check. |
 | CAP-010 Interrupting User Task deadlines | [WF-009](mvp.md#wf-009--interrupting-user-task-deadline), [BPMN-012](../catalogues/bpmn-features.md#bpmn-012--interrupting-boundary-timer) | One interrupting fixed-duration timer per User Task. The import capability ID is `boundary-timer`. |
 | CAP-011 Parallel Multi-Instance User Tasks | [WF-010](mvp.md#wf-010--parallel-multi-instance-user-task), [DATA-005](mvp.md#data-005--collections), [BPMN-013](../catalogues/bpmn-features.md#bpmn-013--parallel-multi-instance-user-task), [PAT-012](../catalogues/workflow-patterns.md#pat-012--multiple-instances-with-a-priori-run-time-knowledge) | Fixed ordered string input, one boolean per role-bound member and completion of every member. The import capability ID is `parallel-multi-instance`. |
+| CAP-012 Embedded Sub-Process | [WF-011](mvp.md#wf-011--embedded-sub-process), [DATA-006](mvp.md#data-006--scoped-data), [BPMN-014](../catalogues/bpmn-features.md#bpmn-014--embedded-sub-process), [PAT-013](../catalogues/workflow-patterns.md#pat-013--implicit-termination) | Ordinary embedded scopes with explicit None events, own Sequence Flows and typed local and ancestor bindings. The import capability ID is `embedded-subprocess`. |
 
 The TypeScript server advertises `personal-assignment` separately from
 `user-task`; a model with a Human Performer requires both capabilities.
@@ -38,6 +39,7 @@ govern concrete execution.
 | TypeScript study | CAP-010 | Source revision `4323d3cb4f068464d01161b6f02428d0ec1cb1a1`; BPMN import and embedded Workflow | Implemented and tested in the embedded configuration. See the [timer evidence](evidence.md#embedded-boundary-timer-evidence). |
 | Effect server | CAP-010 | Source revision `474a03a5c8f10976e8edf6d9994fac95a6e3009f`; SQLite and PostgreSQL with freshly initialized schemas | Automatic deadline processing, durable restart and task withdrawal. See the [server deadline evidence](evidence.md#server-deadline-evidence). |
 | TypeScript library and Effect server | CAP-011 | Source revision `299b64b702436c1920f7ed7c55cdc91625121fb5`; SQLite and PostgreSQL 18.7 | Full parallel synchronization and durable votes. The [parallel review evidence](evidence.md#parallel-review-evidence) records the tested two- and three-item configurations and the Modeler and Worklist revisions. |
+| TypeScript Workflow, Effect server and Modeler | CAP-012 | Runtime revision `23ce22cd3b5dcf06cf3b550c5da2ccb511fdd706`; SQLite and PostgreSQL 18.7; Chromium Modeler | Nested execution, local data, timer/review recovery and native diagram roundtrip. See the [Sub-Process evidence](evidence.md#embedded-sub-process-evidence) for the exact browser and example revisions. |
 
 See the [evidence index](evidence.md) for proof and test status. Delivery of a
 capability does not itself change the recorded coverage of any property.

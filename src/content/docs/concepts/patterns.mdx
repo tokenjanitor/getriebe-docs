@@ -58,6 +58,26 @@ exit, with a manual choice standing in for the route condition.
 
 See the [iteration contract](/specification/mvp/#wf-005--iteration).
 
+## Implicit Termination (WCP-11)
+
+**Review round** starts **Check budget** and **Check purchasing** in parallel.
+Each task leads to its own None End Event. That event consumes the token
+of its path. The other path can still have work. The enclosing process
+activates **Review result** once the Sub-Process has no remaining work.
+
+<PatternDemo kind="embedded" />
+
+Try either completion order. After the first task, the remaining task is
+still inside the Sub-Process. After the second task, the single token for
+**Review result** is outside it. The revised 2006 pattern catalogue calls
+termination upon exhaustion of work **Implicit Termination**. Getriebe
+requires explicit None End Events on the individual paths.
+[Workflow Control-Flow Patterns, WCP-11](https://pure.tue.nl/ws/portalfiles/portal/2456784/710796038377571.pdf).
+
+Download [the BPMN model](/examples/embedded-parallel-ends.bpmn), or see the
+[execution evidence](/specification/evidence/#embedded-sub-process-evidence)
+for the same behavior through the Effect server.
+
 ## Multiple Instances with a priori Run-Time Knowledge (WCP-14)
 
 An order supplies its required review kinds. The same **Review order**

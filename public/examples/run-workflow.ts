@@ -62,13 +62,19 @@ async function signIn(username: DemoUser) {
 }
 
 type Client = Awaited<ReturnType<typeof signIn>>;
-type Instance = { id: string; status: string; data: Record<string, unknown> };
+type Instance = {
+  id: string;
+  status: string;
+  data: Record<string, unknown>;
+  userTasks?: readonly { bpmnElementId: string }[];
+};
 type Model = { id: string; bpmnIdentity: { processId: string }; defaultVersionId: string };
 type Task = {
   id: string;
   instanceId: string;
   bpmnElementId: string;
   dueAt?: string;
+  scopePath?: readonly { id: string; bpmnElementId: string }[];
   multiInstance?: { item: string; roundId: string; index: number };
   state: string;
   currentAttempt: { id: string; inputs: Record<string, unknown> };
@@ -154,6 +160,21 @@ async function prepareRoles(assignments: Readonly<Record<string, string>>) {
   }
 }
 
+async function waitForReviewOutcome(client: Client, instance: Instance, approved: boolean) {
+  const expected = approved ? 'confirmOrder' : 'reviseOrder';
+  for (let retry = 0; retry < 60; retry++) {
+    const current = await status(client, instance);
+    assert.equal(current.data.reviewVotes, undefined);
+    if (current.data.approved === approved &&
+        current.userTasks?.length === 1 && current.userTasks[0]?.bpmnElementId === expected) {
+      console.log('Review result', approved, '→', expected);
+      return;
+    }
+    await sleep(100);
+  }
+  throw new Error('Review outcome did not enable ' + expected + ' for ' + instance.id);
+}
+
 async function runParallel(requester: Client, confirmer: Client, revise: boolean) {
   const reviewKinds: ReviewKind[] = revise ? ['budget', 'einkauf', 'compliance'] : ['budget', 'einkauf'];
   const instance = await start(requester, 'combinedOrderApproval', { amount: '125.50', reviewKinds });
@@ -167,23 +188,31 @@ async function runParallel(requester: Client, confirmer: Client, revise: boolean
     };
     if (revise) await vote('compliance', true);
     const first = await vote('einkauf', !revise);
-    assert.equal((await status(requester, instance)).data.reviewVotes, undefined);
+    const partial = await status(requester, instance);
+    assert.equal(partial.data.reviewVotes, undefined);
+    assert.equal(partial.data.approved, undefined);
+    assert.deepEqual(partial.userTasks?.map(task => task.bpmnElementId), ['reviewOrder']);
     await vote('budget', true);
-    const result = await status(requester, instance);
-    assert.deepEqual(result.data.reviewVotes, revise ? [true, false, true] : [true, true]);
-    console.log('Published votes', JSON.stringify(result.data.reviewVotes));
+    await waitForReviewOutcome(requester, instance, !revise);
     if (revise) {
       await complete(requester, instance, 'reviseOrder', { amount: '250' });
       const next = await vote('einkauf', true);
       assert.ok(first.multiInstance && next.multiInstance);
       assert.notEqual(first.multiInstance.roundId, next.multiInstance.roundId);
-      console.log('Resubmitted in a new review round.');
+      const oldScope = first.scopePath?.[0];
+      const newScope = next.scopePath?.[0];
+      assert.equal(oldScope?.bpmnElementId, 'reviewRound');
+      assert.equal(newScope?.bpmnElementId, 'reviewRound');
+      assert.notEqual(oldScope?.id, newScope?.id);
+      console.log('Resubmitted in a new review round', newScope?.id);
       await vote('budget', true);
       await vote('compliance', true);
+      await waitForReviewOutcome(requester, instance, true);
     }
     await complete(confirmer, instance, 'confirmOrder');
     const approved = await finish(requester, instance);
-    assert.deepEqual(approved.data.reviewVotes, reviewKinds.map(() => true));
+    assert.equal(approved.data.approved, true);
+    assert.equal(approved.data.reviewVotes, undefined);
   } finally {
     await Promise.allSettled([...sessions.values()].map(client => client.post('/logout')));
   }

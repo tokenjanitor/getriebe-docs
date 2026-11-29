@@ -87,3 +87,15 @@ test('parallel review waits for every member and publishes the original order', 
   assert.deepEqual(reviewResult(three), { votes: [true, false, true], route: 'Revise order' });
   assert.equal(reviewResult(startReview(3)), undefined);
 });
+
+test('implicit termination consumes each path and activates the enclosing task once', () => {
+  const budget = 'Complete Check budget';
+  const purchasing = 'Complete Check purchasing';
+  for (const [first, second, remaining] of [[budget, purchasing, 'purchasing'], [purchasing, budget, 'budget']]) {
+    assert.deepEqual(moves('embedded', ['Start process', first!, second!, 'Complete Review result']), [
+      ['budget', 'purchasing'], [remaining], ['result'], ['end'],
+    ]);
+  }
+  assert.equal(patternRules.embedded.result.actions.length, 1);
+  assert.deepEqual(patternRules.embedded.done.actions, []);
+});

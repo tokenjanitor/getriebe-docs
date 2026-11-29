@@ -35,6 +35,11 @@ for (const file of ['order-approval-with-deadline.bpmn', 'order-approval-deadlin
   assert.deepEqual(readFileSync(resolve(cases, file)), readFileSync(resolve(engine, 'apps/server/examples', file)));
 }
 
+assert.deepEqual(
+  readFileSync(resolve(cases, 'embedded-parallel-ends.bpmn')),
+  readFileSync(resolve(engine, 'packages/bpmn/fixtures/embedded-parallel-ends.bpmn')),
+);
+
 function snippet(file: string, language: string, expected: number): string {
   const source = readFileSync(resolve(root, 'src/content/docs/guides/integration', file), 'utf8');
   const blocks = [...source.matchAll(/^\x60{3}([a-z]+)\r?\n([\s\S]*?)^\x60{3}\s*$/gm)]

@@ -32,7 +32,8 @@ server or modeler and without inspecting tokens or Petri-net structures.
 
 ### WF-002 — Structured model
 
-An executable process has one explicit None Start Event. Activities have at
+Each executable process and embedded Sub-Process has one explicit None
+Start Event and at least one explicit None End Event. Activities have at
 most one incoming and one outgoing Sequence Flow. A None End Event has
 exactly one incoming flow and no outgoing flow. Duplicate edges between the
 same source and target, and executable elements unreachable from the start,
@@ -140,9 +141,10 @@ and enables the outgoing flow once. Every new round gets its own identity
 and member identities.
 
 The result field belongs exclusively to the activity. It can be read on
-paths after the activity and is initially unset. A later round replaces
-the last published list on completion. Past attempts and their votes
-remain available in task history.
+paths after the activity and is initially unset. A later round in the same
+data scope replaces the last published list on completion. A new containing
+Sub-Process execution starts with fresh local fields. Past attempts and
+their votes remain available in task history.
 
 The embedded workflow snapshot preserves a pending round, its member
 identities and recorded votes. A completion call returns the process-data
@@ -154,11 +156,38 @@ the collection update and progression in that transaction.
 See [BPMN-013](../catalogues/bpmn-features.md#bpmn-013--parallel-multi-instance-user-task)
 for modeling and Resource-lookup constraints.
 
+### WF-011 — Embedded Sub-Process
+
+One incoming token starts a fresh execution of the embedded graph at its
+None Start Event. The enclosing activity waits while that execution has
+internal tokens or unfinished work. Each None End Event consumes its own
+incoming token. When the last path finishes and all its activities are
+complete, the Sub-Process completes and enables its enclosing outgoing flow
+once. Nested Sub-Processes apply the same rule at every level.
+
+Sequence Flows stay within their graph. The enclosing flows connect to
+the Sub-Process activity itself. Each scope independently follows the
+structure, gateway region and graph-loop rules. Existing task-level
+Standard Loops, parallel Multi-Instance User Tasks and eligible User Task
+timers keep their existing semantics inside the scope. A timed task's
+interrupting route remains on the same level as the task.
+
+Re-entry through a graph loop starts a different execution with fresh
+local data and task occurrences. The public process instance ID stays the
+same. A stored snapshot preserves active execution identity, parent
+association, local data, unfinished work and the position of each path.
+Task and service records can associate an occurrence with the containing
+execution path under the existing authorization rules. A repeated or
+stale completion cannot advance another execution.
+
+See [BPMN-014](../catalogues/bpmn-features.md#bpmn-014--embedded-sub-process)
+and [the recovery evidence](evidence.md#embedded-sub-process-evidence).
+
 ## Process data
 
 ### DATA-001 — Scalar values
 
-The MVP uses flat named fields declared with `xsd:string`, `xsd:boolean`,
+The MVP uses named fields declared with `xsd:string`, `xsd:boolean`,
 `xsd:long` or `xsd:decimal`. The model version determines field types. JSON
 carries strings and booleans as native values, and longs and decimals as
 strings interpreted in their declared type. Longs cover the full signed
@@ -197,10 +226,26 @@ from a successful result.
 
 ### DATA-005 — Collections
 
-The model may declare flat homogeneous collections of strings or
+The model may declare homogeneous collections of strings or
 booleans. JSON carries each collection as an array of native values of
 the declared element type. The order is significant. Collection fields
 are otherwise subject to the same rules for absence and null as scalars.
+
+### DATA-006 — Scoped data
+
+Process fields belong to the process instance. A locally declared field
+belongs to its containing Sub-Process execution. An activity or expression
+can use a field declared in its own scope or an enclosing scope. Bindings
+and their types are determined by the model version. The local data is
+available from entry until scope completion. Another execution has its own
+values. Values needed after exit are written explicitly to an enclosing
+field or recorded in authorized task history.
+
+The Effect server checks revisions of the fields a scoped task attempt
+reads or writes. Writes to an independent local field do not invalidate
+other attempts. Attempts that share a field are subject to
+[DATA-004](#data-004--attempt-isolation). Multi-Instance publication and
+protected inputs are governed by [WF-010](#wf-010--parallel-multi-instance-user-task).
 
 ## Resources and audit
 

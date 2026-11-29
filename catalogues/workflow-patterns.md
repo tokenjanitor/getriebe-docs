@@ -116,6 +116,19 @@ See [BPMN-013](bpmn-features.md#bpmn-013--parallel-multi-instance-user-task),
 [WF-010](../specification/mvp.md#wf-010--parallel-multi-instance-user-task),
 and the [example evidence](../specification/evidence.md#parallel-review-evidence).
 
+## Termination
+
+### PAT-013 — Implicit Termination
+
+WCP-11 describes termination when no further work remains. In Getriebe's
+embedded Sub-Process example, each parallel path consumes its own token at
+an explicit None End Event. The encompassing activity completes once all
+internal paths have finished. This correspondence covers ordinary
+completion of an embedded Sub-Process. [Russell et al., 2006, WCP-11](https://pure.tue.nl/ws/portalfiles/portal/2456784/710796038377571.pdf).
+
+See [WF-011](../specification/mvp.md#wf-011--embedded-sub-process) and the
+[step-by-step example](/concepts/patterns/#implicit-termination-wcp-11).
+
 ## Relationship to specifications and evidence
 
 A catalogue entry identifies a concept. The

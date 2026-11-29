@@ -7,7 +7,7 @@ description: "Import BPMN into Getriebe’s workflow model and inspect import di
 
 Import BPMN into Getriebe’s workflow model and inspect import diagnostics.
 
-Source revision `330d0268342e9740339ab50ca7f700e3856f8317`.
+Source revision `03561f50d8b5ac79232d6500b3e3d8a958097abd`.
 
 ## BPMN_NAMESPACE
 
@@ -40,7 +40,7 @@ export interface BpmnBoundaryTimer {
 ## BpmnCapability
 
 ```ts
-export type BpmnCapability = "sequence" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "parallel-multi-instance" | "personal-assignment" | "service-task" | "typed-data" | "expressions";
+export type BpmnCapability = "sequence" | "embedded-subprocess" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "parallel-multi-instance" | "personal-assignment" | "service-task" | "typed-data" | "expressions";
 ```
 
 ## BpmnDataInput
@@ -71,6 +71,7 @@ export interface BpmnDiagnostic {
     readonly code: string;
     readonly message: string;
     readonly elementId?: string;
+    readonly scopeId?: string;
     readonly line?: number;
     readonly column?: number;
 }
@@ -120,14 +121,11 @@ export type BpmnImportResult = {
 ## BpmnModel
 
 ```ts
-export interface BpmnModel {
+export interface BpmnModel extends BpmnScope {
     readonly targetNamespace: string;
     readonly processId: string;
     readonly originalXml: string;
     readonly hasDiagram: boolean;
-    readonly nodes: readonly BpmnNode[];
-    readonly flows: readonly BpmnFlow[];
-    readonly fields: Readonly<Record<string, ValueKind>>;
     readonly resources: readonly {
         readonly id: string;
         readonly name?: string;
@@ -140,6 +138,10 @@ export interface BpmnModel {
 
 ```ts
 export type BpmnNode = BpmnBoundaryTimer | {
+    readonly id: string;
+    readonly kind: "subProcess";
+    readonly scope: BpmnScope;
+} | {
     readonly id: string;
     readonly kind: "start" | "end" | "and";
 } | {
@@ -157,6 +159,12 @@ export type BpmnNode = BpmnBoundaryTimer | {
 });
 ```
 
+## bpmnNodes
+
+```ts
+export declare function bpmnNodes(scope: BpmnScope): Generator<BpmnNode, void, undefined>;
+```
+
 ## BpmnParallelMultiInstance
 
 ```ts
@@ -169,10 +177,26 @@ export interface BpmnParallelMultiInstance {
 }
 ```
 
+## BpmnScope
+
+```ts
+export interface BpmnScope {
+    readonly nodes: readonly BpmnNode[];
+    readonly flows: readonly BpmnFlow[];
+    readonly fields: Readonly<Record<string, ValueKind>>;
+}
+```
+
 ## EXTENSION_NAMESPACE
 
 ```ts
 export declare const EXTENSION_NAMESPACE = "https://tokenjanitor.github.io/getriebe/bpmn/extensions/v1";
+```
+
+## findBpmnNode
+
+```ts
+export declare function findBpmnNode(scope: BpmnScope, id: string): BpmnNode | undefined;
 ```
 
 ## importBpmn

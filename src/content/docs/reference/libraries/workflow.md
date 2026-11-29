@@ -7,7 +7,7 @@ description: "Execute workflow definitions and snapshot running instances."
 
 Execute workflow definitions and snapshot running instances.
 
-Source revision `330d0268342e9740339ab50ca7f700e3856f8317`.
+Source revision `03561f50d8b5ac79232d6500b3e3d8a958097abd`.
 
 ## ActivityLoop
 
@@ -46,9 +46,10 @@ export interface SequenceFlow {
 export declare class Workflow {
     constructor(definition: WorkflowDefinition);
     start(): WorkflowInstance;
-    advance(instance: WorkflowInstance, data?: ProcessData, options?: {
+    advance(instance: WorkflowInstance, rootData?: ProcessData, options?: {
         readonly now?: number;
     }): WorkflowAdvance;
+    writeScopeData(instance: WorkflowInstance, executionId: string, updates: ProcessData): WorkflowInstance;
     completeActivity(instance: WorkflowInstance, id: string, result?: boolean): WorkflowAdvance;
     fireDueTimer(instance: WorkflowInstance, now: number, activityId?: string | undefined): WorkflowTimerResult;
     restore(snapshot: string): WorkflowInstance;
@@ -64,6 +65,7 @@ export interface WorkflowActivity {
     readonly kind: WorkflowActivityKind;
     readonly iteration: number;
     readonly dueAt?: number;
+    readonly scopeExecutionId?: string;
     readonly multiInstance?: {
         readonly roundId: string;
         readonly index: number;
@@ -112,11 +114,8 @@ export interface WorkflowAdvance {
 ## WorkflowDefinition
 
 ```ts
-export interface WorkflowDefinition {
+export interface WorkflowDefinition extends WorkflowScope {
     readonly id: string;
-    readonly nodes: readonly WorkflowNode[];
-    readonly flows: readonly SequenceFlow[];
-    readonly fields?: Readonly<Record<string, ValueKind>>;
 }
 ```
 
@@ -165,7 +164,8 @@ export type WorkflowFailure = {
 ```ts
 declare class WorkflowInstance {
     readonly activities: readonly WorkflowActivity[];
-    constructor(state: State, definitionKey: string, activities: readonly WorkflowActivity[]);
+    readonly scopeExecutions: readonly WorkflowScopeExecution[];
+    constructor(state: State, definitionKey: string, activities: readonly WorkflowActivity[], scopeExecutions: readonly WorkflowScopeExecution[]);
     get status(): WorkflowStatus;
     get reachedEnds(): readonly string[];
     get nextTimer(): WorkflowTimer | undefined;
@@ -180,10 +180,35 @@ declare class WorkflowInstance {
 export type WorkflowNode = FlowNode & ({
     readonly kind: "start" | "step" | "end" | "xor" | "and" | WorkflowActivityKind;
 } | {
+    readonly kind: "subProcess";
+    readonly scope: WorkflowScope;
+} | {
     readonly kind: "boundaryTimer";
     readonly attachedTo: string;
     readonly durationMs: number;
 });
+```
+
+## WorkflowScope
+
+```ts
+export interface WorkflowScope {
+    readonly nodes: readonly WorkflowNode[];
+    readonly flows: readonly SequenceFlow[];
+    readonly fields?: Readonly<Record<string, ValueKind>>;
+}
+```
+
+## WorkflowScopeExecution
+
+```ts
+export interface WorkflowScopeExecution {
+    readonly id: string;
+    readonly nodeId: string;
+    readonly parentId?: string;
+    readonly fields: Readonly<Record<string, ValueKind>>;
+    readonly data: ProcessData;
+}
 ```
 
 ## WorkflowStatus

@@ -318,3 +318,45 @@ The [WCP-14 simulation](/concepts/patterns/#multiple-instances-with-a-priori-run
 shows both branches and preserves input order when votes arrive out of
 order. The Chromium check covered mouse and keyboard input. With
 JavaScript disabled, the table still shows both outcomes.
+
+## Embedded Sub-Process evidence
+
+[WF-011](mvp.md#wf-011--embedded-sub-process),
+[DATA-006](mvp.md#data-006--scoped-data) and
+[BPMN-014](../catalogues/bpmn-features.md#bpmn-014--embedded-sub-process)
+are exercised at TypeScript revision
+`23ce22cd3b5dcf06cf3b550c5da2ccb511fdd706`. The revision passed
+194 tests on fresh SQLite and PostgreSQL 18.7 with Node 26.13.1 and
+pnpm 12.23.0. Reproduce with `pnpm test:postgres` and a disposable
+loopback PostgreSQL database in `GETRIEBE_TEST_POSTGRES_URL`.
+
+| Target | Observed evidence |
+| --- | --- |
+| Independent ends | `packages/workflow/test/embedded-subprocess.test.ts` and `apps/server-test/embedded-subprocess.test.ts` run both internal task orders. The enclosing task opens once after the second path. |
+| Structure and behavior | `packages/bpmn/embedded-subprocess.test.ts` rejects cross-scope flows and unsupported forms, and reports an input write across a parallel scope. `packages/model-check/test/embedded-subprocess.test.ts` checks both end orders and locates an internal route that prevents completion. The search uses the default 1,000-state, 10,000-attempt and 64-token budgets. Concrete data, elapsed time and database behavior are outside the abstraction. |
+| Durable nested execution | `apps/server/test/embedded-subprocess-durability.test.ts` exercises a partial review and an open internal timer across restart, timeout with a sibling path still active, concurrent completion, stale results after re-entry and restart after continuation. `apps/server/test/completion-data-conflict.test.ts` also checks two scopes writing the same parent field in separate attempts. |
+| Quint model | `pnpm --filter @getriebe/server verify:embedded-subprocess` uses Quint 0.35.0. Two fixed schedules pass. Five invariants hold in 10,000 sampled traces of up to 20 steps. All seven observations were reached. The model fixes two entry rounds, two nested scopes and at most one restart. It uses an abstract timeout and atomic accepted transitions. |
+
+### Integrated order and WCP-11 examples
+
+The integrated check pins engine `03561f50d8b5ac79232d6500b3e3d8a958097abd`, Modeler
+`a004f0241ddc1711311998407c7b2e7b613082bd` and Worklist `ba52cf7ee00de44f7b076e77535afbc1d0dcc4a7`. It uses an isolated Effect
+server with SQLite and a controllable clock, plus the native bpmn-js
+Modeler and Chromium. The export passes the normative
+[BPMN 2.0.2 schema](https://www.omg.org/spec/BPMN/2.0.2/About-BPMN).
+
+The browser suite's `runs an exported order with parallel reviews and a
+separate deadline` case exports, reopens and deploys the order model. It
+verifies two unanimous reviews followed by ordinary confirmation. It
+also verifies rejection, resubmission with a revised amount and a new
+scope execution under the same process ID, a second unanimous round and
+escalation to Senior sign-off. Votes stay local in both cases. Run the
+Modeler integration suite with `GETRIEBE_PARALLEL_EXAMPLE`,
+`GETRIEBE_WORKLIST_ORIGIN` and `GETRIEBE_TEST_CLOCK_FILE` as described in
+the Modeler README.
+
+The [WCP-11 example](/concepts/patterns/#implicit-termination-wcp-11)
+illustrates the two independent paths with an accessible diagram and
+both completion orders. The site's `pnpm test` checks the player
+transitions. Chromium also exercised both orders at 1200 px and 390 px.
+The server contract test above checks execution separately.

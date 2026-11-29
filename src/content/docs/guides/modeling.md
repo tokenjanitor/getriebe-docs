@@ -62,18 +62,36 @@ assignment time. Personal work appears already assigned. Follow the
 [task assignment contract](/specification/http-task-assignment/) when
 implementing clients that handle both modes.
 
+## Model an embedded Sub-Process
+
+Choose **Create expanded sub-process** in the palette. Connect its outer
+Sequence Flows to the Sub-Process shape. Inside, add one None Start Event
+and at least one None End Event. Parallel paths can each reach a separate
+end. The surrounding flow continues after every internal path and activity
+has finished. Try both orders in the [WCP-11 example](/concepts/patterns/#implicit-termination-wcp-11).
+
+Use the native change-element menu to switch to a collapsed Sub-Process.
+Open it with the drill-down arrow. In the properties panel, **Local
+fields** declares data for that execution. Internal task bindings can
+select those fields and fields from enclosing scopes. When the process
+enters the Sub-Process again, it gets fresh local values. See the
+[embedded Sub-Process contract](/specification/mvp/#wf-011--embedded-sub-process).
+
 ## Configure a parallel review
 
 Download [Order approval with parallel reviews and a confirmation deadline](/examples/order-approval-with-reviews-and-deadline.bpmn).
-Open it in the Modeler and select **Review order**. The parallel marker
+Open it in the Modeler and select **Review order** inside **Review round**. The parallel marker
 identifies the single activity that produces all of the review tasks.
 In **Parallel review**, inspect the `reviewKinds` string list, each local
 `reviewKind`, the local Boolean `reviewVote`, and the `reviewVotes` Boolean
 list. The mapping assigns `budget`, `einkauf`, and `compliance` to the
 `budget-reviewer`, `purchasing-reviewer`, and `compliance-reviewer` roles.
-For a new model, add the collection fields under **Process fields**, add
-the target Resources under **Roles**, and set the fields and mapping under
-**Parallel review**. Choose **Save parallel review**.
+For a new model, declare `reviewKinds` in **Process fields** and
+`reviewVotes` under **Local fields** inside **Review round**. Add the
+target Resources under **Roles** and set the mappings in **Parallel
+review**. **Evaluate votes** uses the demo's `all-reviews-approved` handler.
+It reads the local votes and writes `approved` in the enclosing process.
+The outer gateway reads that Boolean after the round has finished.
 
 The model version binds all three target role keys. Deploy it with those
 roles plus `requester`, `reviewer`, and `senior-reviewer`. The Resources
@@ -95,9 +113,11 @@ The runner assumes the standard demo accounts and creates four additional
 local demo accounts. Set `GETRIEBE_DEMO_PORT` when the server uses another port.
 The approval run uses `["budget", "einkauf"]`; the revision run includes
 `"compliance"`. In the Worklist each eligible account sees its review kind
-and can claim the item. The review XOR waits for the entire round. A false
-vote opens **Revise order**. Completing that task with a revised amount
-starts a new round with the same review kinds and fresh task IDs.
+and can claim the item. The outer gateway waits for every reviewer and the
+evaluation task. A false vote opens **Revise order**. Completing it with a
+revised amount starts a new round under the same process instance ID, with
+fresh task and Sub-Process execution IDs. Only `approved` is visible in
+the instance data. Individual results remain in the authorized history.
 
 When every vote is true, **Confirm order** gets a one-minute deadline.
 The runner completes **Confirm order** in both scenarios. To try the

@@ -212,10 +212,28 @@ Sequential instances, loop cardinality expressions, early completion,
 personal recipients and Boundary Timers on the Multi-Instance task
 are outside the profile. See [WF-010](../specification/mvp.md#wf-010--parallel-multi-instance-user-task).
 
+## BPMN-014 — Embedded Sub-Process
+
+Use BPMN `subProcess` for a graph embedded in another graph. Each scope
+has an explicit None Start Event, at least one explicit None End Event and
+its own Sequence Flows. A None End Event closes its own path. The
+activity completes when all its internal paths and work end. Expanded
+and collapsed diagrams describe the same executable graph. The Modeler
+uses the native bpmn-js controls for both forms.
+
+Data Objects and their direct typed Task Data Associations can connect
+an internal activity to visible fields in its own or enclosing scope.
+The Sub-Process activity itself has one incoming and one outgoing flow.
+It has no task I/O ports, attached Boundary Timer, Standard Loop or
+Multi-Instance characteristics in this profile. See
+[WF-011](../specification/mvp.md#wf-011--embedded-sub-process),
+[DATA-006](../specification/mvp.md#data-006--scoped-data) and the
+[BPMN specification, §§10.3.5, 10.4 and 13.3.4](https://www.omg.org/spec/BPMN/2.0.2/PDF).
+
 ## Scope boundaries
 
 The MVP also excludes start timers, message triggers, intermediate events,
-other boundary events, inclusive gateways, and unsupported activity types, including
-subprocess and call activity execution. These are limits of this profile.
+other boundary events, inclusive gateways, Event Sub-Processes, Ad-Hoc
+Sub-Processes, Transactions and Call Activities.
 Use the [workflow pattern catalogue](workflow-patterns.md) for relationships
 between BPMN modeling constructs and reusable workflow concepts.
