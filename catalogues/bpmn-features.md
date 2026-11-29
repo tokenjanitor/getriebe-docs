@@ -317,6 +317,22 @@ capabilities as a [scope deadline](#bpmn-019--interrupting-boundary-timer-on-a-s
 
 [BPMN 2.0.2, §§8.2.2–8.2.3, 10.3.6, 10.4 and 13.3](https://www.omg.org/spec/BPMN/2.0.2/PDF).
 
+## BPMN-021 — Explicit BPMN Error
+
+An Error End Event throws a BPMN Error. An interrupting Error Boundary
+Event on a Call Activity catches the nearest matching Error propagating
+from its active called scope. The Error Event Definitions use `errorRef`
+to reference a local Error declaration in each BPMN file. Getriebe matches
+the `errorCode` across those documents and requires a distinct nonempty
+code for each handler on a call. Catch-all, payloads, Error Event Sub-Processes
+and catches on other activities are outside this profile.
+
+Getriebe ends an instance with a process problem when the Error is
+unhandled. Successful returns use the call's regular output bindings.
+See [WF-016](../specification/mvp.md#wf-016--explicit-bpmn-errors-in-calls).
+
+[BPMN 2.0.2, §§8.4.3, 10.5.3–10.5.6 and 13.5.3](https://www.omg.org/spec/BPMN/2.0.2/PDF).
+
 ## Scope boundaries
 
 The MVP also excludes start timers, message triggers, other intermediate

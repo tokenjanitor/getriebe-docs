@@ -57,6 +57,22 @@ it before an administrator requests a fresh attempt at
 identifies the new attempt. A current running attempt or completed
 execution cannot be retried.
 
+## Read BPMN Error history
+
+In Getriebe Admin, open the instance and find **BPMN Error history** in
+**Execution details**. The entry identifies the code, Error End Event,
+model version and active execution path. A caught error also records the
+Error Boundary Event, its model version and the interrupted call execution.
+Use these identifiers to distinguish repeated or nested calls to the same
+BPMN element.
+
+A caught error can leave the instance running on its recovery path. An
+unhandled error ends it with status **Failed** and appears once in
+**Process problems**. The problem links to the instance history. Authorized
+readers can also retrieve `modeledErrors` from the instance detail. An
+administrator can retrieve the same history through
+`GET /api/v1/admin/instances/{instanceId}/execution`.
+
 ## Recover and investigate deadlines
 
 The server checks persistent deadlines when it starts and processes overdue

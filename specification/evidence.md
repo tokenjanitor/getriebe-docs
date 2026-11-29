@@ -559,3 +559,31 @@ For the checker counterexample, build the TypeScript workspace and run
 The checker abstracts data and time. SQLite and PostgreSQL restart and
 withdrawal evidence comes from the API tests. The Compose run observes
 the real clock and the demonstration reminder handler.
+
+## BPMN Error evidence
+
+This record covers [WF-016](mvp.md#wf-016--explicit-bpmn-errors-in-calls)
+and CAP-018 in the [capability profile](capabilities.md).
+The TypeScript source revision is `ac078ea4fac71d9b36496473bf56c74a2e575cb3`.
+The Modeler revision is `eaa94f02f24f6bc9d62cd648eb20034cf4b8d608`.
+The Getriebe Admin revision is `012d9b97e043821bfd8f39c9bf89c30fe1d15db6`.
+
+| Check | Recorded result |
+| --- | --- |
+| Workflow and Effect server | `pnpm check` with Node 26.13.1, pnpm 12.23.0, SQLite and PostgreSQL 18.7 passed 332 tests. The direct Workflow and HTTP tests execute two separately deployed BPMN files with distinct XML Error IDs. They exercise typed regular return, exact code matching, one boundary continuation and consistently located profile diagnostics. |
+| Durable execution | SQLite and PostgreSQL tests exercise the nearest handler, propagation through an embedded scope, interruption of the active call tree, both commit orders with a boundary deadline, late results, and restart of caught and unhandled outcomes. One unhandled Error gives the failed instance one open workflow problem. |
+| Behavior Checker | `marking-search/v7` checks which bound handler wins, the single Error transition and its scope boundary using token counts. The Error Ends and exact-code handlers are represented explicitly. A modeled unhandled Error is terminal for control-flow analysis. The tests cover an enclosing branch that stays active and show an open search at a one-state budget. Default limits are 1,000 states, 10,000 transitions and 64 live tokens. The abstraction omits data values, token identities, storage and real time. |
+| Native Modeler | Playwright 1.65.1 with Chromium created an Error End Event and interrupting Error Boundary Events, edited Errors through the native properties panel, connected the recovery flows and deployed offline and online exports against an isolated Effect server. The server rejected a noninterrupting boundary at its BPMN element. The bundled check passed 33 tests with 11 integration cases skipped, and the targeted live integration and production build passed. |
+| Getriebe Admin | Build, typecheck, lint and 10 Vitest tests passed. A separate Chromium 159.0.8154.6 run against the live SQLite Effect server showed the code, throw, catch and execution path. An uncaught run appeared once in the problem list and its link opened the failed instance. |
+| XML interchange | Both compact BPMN files, both order-revision BPMN files and the offline Modeler target and caller exports passed `xmllint --nonet` against the [normative BPMN 2.0.2 schema files](https://www.omg.org/spec/BPMN/2.0.2/). |
+| Order revision walkthrough | `pnpm example:order-revision` used its own loopback server and SQLite database. Unchanged revision 1 produced approval and confirmation. A regular rejection opened **Revise order**. Changing the order from revision 1 to 2 before the final vote threw `REVIEW_BASIS_CHANGED`. The Error Boundary Event opened **Resubmit order**. Revision 2 and the new amount produced three fresh review tasks with a new execution ID on the originally bound review version, despite publishing a newer target version. The changed order then completed. |
+
+To reproduce the runtime checks, use a disposable PostgreSQL database and
+set `GETRIEBE_TEST_POSTGRES_URL` before `pnpm check` in the TypeScript
+workspace. Run the order demo independently with `pnpm example:order-revision`.
+In the Modeler workspace, run the targeted test against a local Effect server
+with `GETRIEBE_DEV_PROXY` set to its loopback origin:
+
+```sh
+npm run test:integration -- --grep 'edits native BPMN Errors'
+```

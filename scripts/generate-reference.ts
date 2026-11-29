@@ -135,6 +135,7 @@ if (!spec.openapi.startsWith('3.') || !Object.keys(spec.paths).length) {
 outputs.set('public/reference/getriebe.openapi.json', JSON.stringify(spec, null, 2) + '\n');
 
 const groupLabels: Record<string, string> = {
+  adminOperations: 'Administrative operations',
   adminProblems: 'Open process problems',
   administration: 'Accounts and roles',
   health: 'Readiness',
@@ -183,10 +184,24 @@ for (const [group, rows] of groups) {
       '',
     );
   }
+  if (group === 'adminProblems') {
+    api.push(
+      'An unhandled BPMN Error creates one open workflow problem. Its `modeledError` carries the error code, published source event and version, occurrence time and active execution path.',
+      '[Administrative problem contract](/specification/http-admin-problems/#unhandled-bpmn-error).',
+      '',
+    );
+  }
+  if (group === 'adminOperations') {
+    api.push(
+      'The administrative instance execution response includes the committed `modeledErrors` history, when present.',
+      '[Read BPMN Error history](/guides/administration/#read-bpmn-error-history).',
+      '',
+    );
+  }
   if (group === 'serviceTasks') {
     api.push(
       'When a Sub-Process is withdrawn, remaining Service Task attempts in it are visible as `withdrawn` to authorized readers.',
-      'Their audit includes `boundaryEventId` or `terminateEventId`. An already-started handler may still act externally.',
+      'Their audit identifies a timer or Error Boundary Event, a Terminate End Event, or the source Error End Event through `boundaryEventId`, `terminateEventId` or `errorEventId`. An already-started handler may still act externally.',
       'Only a current attempt in an active scope can publish a result. Pending scope timers are read from durable storage at restart.',
       'See the [scope deadline contract](/specification/mvp/#wf-014--intermediate-waits-and-sub-process-withdrawal).',
       '',
@@ -209,6 +224,15 @@ for (const [group, rows] of groups) {
       'A missing or invalid runtime input produces an `invalid-decision-input` issue at the task and leaves its outgoing step inactive.',
       'Model validation reports table and binding errors before deployment.',
       '[Business Rule Task contract](/specification/mvp/#wf-012--business-rule-task).',
+      '',
+      '### BPMN Error history and terminal status',
+      '',
+      'The server advertises `bpmn-error`. Validation associates invalid Error references, codes, payloads and attachments with their BPMN event. A potential error-code mismatch can be deployed.',
+      '',
+      'The authorized instance detail includes `modeledErrors` after the first modeled throw. Each entry contains `at`, `errorCode`, `source` (BPMN element and version), the active `scopePath` if present, and `handler` when caught. The handler records the Error Boundary Event, its version and `callExecutionId`. The history retains an entry after the surrounding tasks or instance have completed.',
+      '',
+      'An unhandled Error gives the instance terminal status `failed`. Instance listing accepts `status=failed`. An interrupted call contributes no regular result.',
+      '[BPMN Error execution contract](/specification/mvp/#wf-016--explicit-bpmn-errors-in-calls).',
       '',
     );
   }

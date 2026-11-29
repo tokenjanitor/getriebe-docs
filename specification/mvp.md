@@ -329,6 +329,41 @@ handler effects follow [WF-008](#wf-008--service-work).
 See [BPMN-020](../catalogues/bpmn-features.md#bpmn-020--call-activity) and
 [Call Activity evidence](evidence.md#call-activity-evidence).
 
+### WF-016 — Explicit BPMN Errors in calls
+
+The optional `bpmn-error` capability adds Error End Events and interrupting
+Error Boundary Events attached to a Call Activity in the same scope. Both
+events reference a BPMN Error declared in their document through `errorRef`.
+Each referenced Error has an explicit nonempty `errorCode`. The runtime
+matches the code exactly, including case. Each document can use its own
+definition ID. A Call Activity may catch distinct codes through separate
+Boundary Events, with at most one handler per code.
+
+When an Error End Event fires, search the active enclosing executions from
+the source outwards, through embedded Sub-Processes and Call Activities.
+The closest Call Activity with a matching Boundary Event handles the Error.
+The handler comes from the bound caller version and applies to that specific
+Call Activity execution. Its entire called execution tree is withdrawn,
+including pending tasks, timers, service attempts and nested calls. The
+Boundary Event's outgoing flow starts once. Unrelated branches in the caller
+remain eligible to run. The error path keeps the caller's ordinary data
+visibility. Only a regular return validates and writes call outputs.
+
+If the search reaches the root without a handler, the root execution ends
+with status `failed`. It has no active work and records one open workflow
+problem. A potential mismatch can be deployed. The durable server commits
+withdrawal, the error history and the boundary continuation or failed root
+in one transition. Regular return, deadline and Error processing compete
+for the same execution. Late results cannot advance its withdrawn work.
+External side effects follow [WF-014](#wf-014--intermediate-waits-and-sub-process-withdrawal).
+
+Syntax and profile checks reject unresolved Error references, missing or
+blank codes, ambiguous handlers, unsupported placements, catch-all handlers
+and Error payloads. An Error Event Sub-Process is outside this profile.
+Technical handler failures and modeled service faults have separate
+semantics. See [BPMN-021](../catalogues/bpmn-features.md#bpmn-021--explicit-bpmn-error)
+and the [BPMN Error evidence](evidence.md#bpmn-error-evidence).
+
 ## Process data
 
 ### DATA-001 — Scalar values

@@ -7,7 +7,7 @@ description: "Evaluate role and membership rules at the resource boundary."
 
 Evaluate role and membership rules at the resource boundary.
 
-Source revision `0c1221104473ae5526fa17f554d990e0c151184e`.
+Source revision `ac078ea4fac71d9b36496473bf56c74a2e575cb3`.
 
 ## assertCanAct
 

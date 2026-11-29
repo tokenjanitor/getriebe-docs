@@ -1,7 +1,7 @@
 # Getriebe MVP capability profile
 
-This table identifies the capabilities targeted by the initial profile and
-the requirements they carry. Each capability starts at contract revision 1
+This table identifies capabilities in the experimental profile, including
+optional extensions, and the requirements they carry. Each capability starts at contract revision 1
 for this experimental specification. Implementations advertise the
 capability ID and applicable contract revision for the configuration actually
 running. A different observable contract needs a distinct capability or
@@ -26,6 +26,7 @@ revision. Restart protection applies to supported durable configurations.
 | CAP-015 JavaScript Script Task | [WF-013](mvp.md#wf-013--script-task), [BPMN-016](../catalogues/bpmn-features.md#bpmn-016--script-task) | Synchronous JavaScript function body in a fresh timed Node context. Explicit opt-in. Import capability `script-task-javascript`. |
 | CAP-016 Confirmation reminders and scope withdrawal | [WF-014](mvp.md#wf-014--intermediate-waits-and-sub-process-withdrawal), [BPMN-017 to BPMN-019](../catalogues/bpmn-features.md#bpmn-017--intermediate-timer-catch-event), [PAT-014](../catalogues/workflow-patterns.md#pat-014--cancel-region-for-an-embedded-scope) | One-shot Intermediate Timer Catch Events, Terminate End Events inside embedded scopes, and interrupting Boundary Timers on embedded scopes. |
 | CAP-017 Call Activity | [WF-015](mvp.md#wf-015--call-activity), [BPMN-020](../catalogues/bpmn-features.md#bpmn-020--call-activity) | Separate deployed processes, required typed ports, pinned target versions and durable scope withdrawal. The import capability ID is `call-activity`. |
+| CAP-018 Explicit BPMN Errors | [WF-016](mvp.md#wf-016--explicit-bpmn-errors-in-calls), [BPMN-021](../catalogues/bpmn-features.md#bpmn-021--explicit-bpmn-error) | Optional extension. Local Error references, exact codes, Error End Events and interrupting catches on Call Activities. Import capability `bpmn-error`. |
 
 The TypeScript server advertises `personal-assignment` separately from
 `user-task`; a model with a Human Performer requires both capabilities.
@@ -49,6 +50,7 @@ govern concrete execution.
 | TypeScript Workflow, Effect server and Modeler | CAP-014 and CAP-015 | Source revision `bb0797487490d8b6ac0351772a667c000ea0fb7f`; SQLite, PostgreSQL 18.7, Chromium and explicitly enabled Node JavaScript | Typed automatic evaluation and committed continuation. See [Script Task evidence](evidence.md#script-task-evidence) for the Modeler revision and tested configurations. |
 | TypeScript Workflow, Effect server, Modeler and Worklist | CAP-016 | TypeScript revision `00d144dd892c7fac336ddab43d477db2f9504b43`. SQLite and PostgreSQL 18.7, Chromium and the React Worklist. | See the [confirmation scope evidence](evidence.md#confirmation-scope-evidence) for the tested source combination, XML and recovery cases. |
 | TypeScript Workflow, Effect server and Modeler | CAP-017 | See the source revisions, SQLite and PostgreSQL configurations, and Chromium integration in the [Call Activity evidence](evidence.md#call-activity-evidence). | Version-bound calls with typed return, nested scopes, and native online and offline editing. |
+| TypeScript Workflow, Effect server, Modeler and Getriebe Admin | CAP-018 | SQLite, PostgreSQL 18.7 and Chromium. See the [BPMN Error evidence](evidence.md#bpmn-error-evidence) for exact revisions. | Error routing through the active call chain, durable withdrawal, failed instances and native authoring. |
 
 See the [evidence index](evidence.md) for proof and test status. Delivery of a
 capability does not itself change the recorded coverage of any property.

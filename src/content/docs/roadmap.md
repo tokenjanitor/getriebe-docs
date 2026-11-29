@@ -27,7 +27,8 @@ unchecked items are planned.
 - [ ] *Exploring* · Message Throw Events and Send Tasks
 - [ ] *Exploring* · Message Start Events and message correlation
 - [ ] *Exploring* · Non-interrupting Boundary Timer Events
-- [ ] *Exploring* · BPMN Error Events and modeled service faults
+- [x] BPMN Error End Events and interrupting Error Boundary Events on Call Activities
+- [ ] *Exploring* · Modeled service faults
 - [ ] *Exploring* · Event-Based Gateways for message-or-timeout decisions
 - [ ] *Exploring* · Inclusive (OR) Gateways
 - [ ] *Exploring* · Sequential Multi-Instance User Tasks
@@ -59,6 +60,7 @@ unchecked items are planned.
 - [x] Intermediate timers, Sub-Process deadlines, and Terminate End Events
 - [x] Server-side validation, deployment, and loading of deployed model versions
 - [x] Call Activity editing with server-side target selection and manual offline entry
+- [x] Editing BPMN Error End Events and Error Boundary Events on Call Activities
 - [ ] *Exploring* · Server-side model drafts and version diffs
 
 ## Admin

@@ -7,7 +7,7 @@ description: "Analyse supported model behaviour with bounded exploration."
 
 Analyse supported model behaviour with bounded exploration.
 
-Source revision `0c1221104473ae5526fa17f554d990e0c151184e`.
+Source revision `ac078ea4fac71d9b36496473bf56c74a2e575cb3`.
 
 ## BehavioralCheck
 
@@ -83,7 +83,7 @@ export type BehaviorResult = "proven" | "violated" | "unknown" | "not_checked";
 ## checkerVersion
 
 ```ts
-export declare const checkerVersion = "marking-search/v6";
+export declare const checkerVersion = "marking-search/v7";
 ```
 
 ## checkModelBehavior
@@ -101,7 +101,10 @@ export interface CheckStep {
     readonly modelVersionId?: string;
     readonly scopeVersionId?: string;
     readonly flowId?: string;
-    readonly outcome?: "repeat" | "skip" | "no-route" | "round-opened" | "round-published" | "scope-entered" | "scope-completed";
+    readonly outcome?: "repeat" | "skip" | "no-route" | "round-opened" | "round-published" | "scope-entered" | "scope-completed" | "error-caught" | "error-unhandled";
+    readonly errorCode?: string;
+    readonly handlerElementId?: string;
+    readonly handlerVersionId?: string;
     readonly reviewCount?: number;
     readonly approvals?: number;
 }

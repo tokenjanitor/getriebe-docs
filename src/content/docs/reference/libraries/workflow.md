@@ -7,7 +7,7 @@ description: "Execute workflow definitions and snapshot running instances."
 
 Execute workflow definitions and snapshot running instances.
 
-Source revision `0c1221104473ae5526fa17f554d990e0c151184e`.
+Source revision `ac078ea4fac71d9b36496473bf56c74a2e575cb3`.
 
 Additional import paths:
 
@@ -74,12 +74,24 @@ export declare function splitCalledElementId(id: string): {
 } | undefined;
 ```
 
+## WaitingParallelJoin
+
+```ts
+export interface WaitingParallelJoin {
+    readonly nodeId: string;
+    readonly arrived: readonly string[];
+    readonly waitingFor: readonly string[];
+    readonly scopeExecutionId?: string;
+}
+```
+
 ## Workflow
 
 ```ts
 export declare class Workflow {
     constructor(definition: WorkflowDefinition, options?: WorkflowOptions);
     start(): WorkflowInstance;
+    waitingParallelJoins(instance: WorkflowInstance): readonly WaitingParallelJoin[];
     advance(instance: WorkflowInstance, rootData?: ProcessData, options?: {
         readonly now?: number;
     }): WorkflowAdvance;
@@ -146,6 +158,7 @@ export interface WorkflowAdvance {
     readonly script?: WorkflowScriptCompletion;
     readonly callStarted?: WorkflowCallExecution;
     readonly callReturn?: WorkflowCallExecution;
+    readonly modeledError?: WorkflowModeledError;
     readonly termination?: ScopeWithdrawal;
 }
 ```
@@ -227,7 +240,7 @@ export declare class WorkflowDefinitionError extends Error {
 ## WorkflowDefinitionErrorCode
 
 ```ts
-export type WorkflowDefinitionErrorCode = "invalid-id" | "duplicate-id" | "unknown-node" | "unsupported-node" | "invalid-start" | "invalid-connections" | "invalid-condition" | "invalid-loop" | "invalid-activity" | "invalid-timer" | "invalid-call-binding" | "invalid-multi-instance" | "disconnected";
+export type WorkflowDefinitionErrorCode = "invalid-id" | "duplicate-id" | "unknown-node" | "unsupported-node" | "invalid-start" | "invalid-connections" | "invalid-condition" | "invalid-loop" | "invalid-activity" | "invalid-timer" | "invalid-call-binding" | "invalid-bpmn-error" | "invalid-multi-instance" | "disconnected";
 ```
 
 ## WorkflowExpression
@@ -244,6 +257,10 @@ export interface WorkflowExpression {
 ```ts
 export type WorkflowFailure = {
     readonly code: "deadlock";
+} | {
+    readonly code: "unhandled-bpmn-error";
+    readonly nodeId: string;
+    readonly errorCode: string;
 } | {
     readonly code: "firing-rejected" | "no-matching-route";
     readonly nodeId: string;
@@ -282,6 +299,18 @@ export interface WorkflowIntermediateTimer extends WorkflowTimer {
 }
 ```
 
+## WorkflowModeledError
+
+```ts
+export interface WorkflowModeledError {
+    readonly errorCode: string;
+    readonly throwNodeId: string;
+    readonly scopeExecutionId?: string;
+    readonly handlerNodeId?: string;
+    readonly handlerExecutionId?: string;
+}
+```
+
 ## WorkflowNode
 
 ```ts
@@ -298,6 +327,13 @@ export type WorkflowNode = FlowNode & ({
     readonly durationMs: number;
 } | {
     readonly kind: "terminateEnd";
+} | {
+    readonly kind: "errorEnd";
+    readonly errorCode: string;
+} | {
+    readonly kind: "boundaryError";
+    readonly attachedTo: string;
+    readonly errorCode: string;
 } | {
     readonly kind: "boundaryTimer";
     readonly attachedTo: string;

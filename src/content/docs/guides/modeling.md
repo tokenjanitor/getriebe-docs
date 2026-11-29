@@ -134,6 +134,45 @@ startable target. The [server reference](/reference/server/#call-activity-versio
 shows how to inspect the binding. The [evidence index](/specification/evidence/#call-activity-evidence)
 records the tested walkthrough.
 
+## Catch a BPMN Error from a Call Activity
+
+Use an **Error End Event** in the called process when a modeled outcome
+should interrupt the call. In the Modeler's native **Error** properties,
+create or select a local **Global error reference** and enter its **Code**.
+Select the caller's Call Activity, choose **Add error boundary event**, give
+that event a local Error reference with the same code, and connect its
+outgoing flow to the recovery step. The XML IDs can differ across files.
+The exact code matches the throw to the catch.
+
+The bundled offline profile supports both events. When connected, the
+Modeler follows the server's advertised `bpmn-error` capability. Export both
+files, deploy the called process first, then validate and deploy the caller
+to bind its target version. A validation finding for an invalid Error Event
+identifies the BPMN element to correct.
+
+### Try a changed order revision
+
+Run `pnpm example:order-revision` from the TypeScript workspace with its
+dependencies installed. The script starts an isolated SQLite demo server,
+registers the order-revision reader, deploys the two BPMN documents and
+prints the outcomes, the called version and the fresh task IDs. It uses
+sample order data in memory.
+
+In the review process, collect the votes for the submitted revision, read
+the current revision, then compare the two before tallying. When the revision
+has changed, end the review with `REVIEW_BASIS_CHANGED`. In the order
+process, the Error Boundary Event opens **Resubmit order**. The next submission
+uses the updated amount and revision.
+
+The unchanged example reaches **Confirm order** with its regular `approved`
+result. A regular rejection opens **Revise order**. The changed example
+advances from revision 1 to 2 before the last vote. Its error path has no
+returned `approved` value. Resubmitting at 12,000 creates three fresh review
+tasks with new execution and task IDs. The caller's originally bound review
+version is used even after a newer review version is published. The
+[administration guide](/guides/administration/#read-bpmn-error-history) explains
+how to find the Error End Event, handler and call path.
+
 ## Configure a parallel review
 
 Download [Order approval with parallel reviews and a confirmation deadline](/examples/order-approval-with-reviews-and-deadline.bpmn)

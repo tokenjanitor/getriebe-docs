@@ -7,7 +7,7 @@ description: "Import BPMN into Getriebe’s workflow model and inspect import di
 
 Import BPMN into Getriebe’s workflow model and inspect import diagnostics.
 
-Source revision `0c1221104473ae5526fa17f554d990e0c151184e`.
+Source revision `ac078ea4fac71d9b36496473bf56c74a2e575cb3`.
 
 ## BPMN_NAMESPACE
 
@@ -22,6 +22,17 @@ export interface BpmnActivityLoop {
     readonly testBefore: boolean;
     readonly maximum?: number;
     readonly condition: BpmnExpression;
+}
+```
+
+## BpmnBoundaryError
+
+```ts
+export interface BpmnBoundaryError {
+    readonly id: string;
+    readonly kind: "boundaryError";
+    readonly attachedTo: string;
+    readonly errorCode: string;
 }
 ```
 
@@ -53,7 +64,7 @@ export interface BpmnCallActivity {
 ## BpmnCapability
 
 ```ts
-export type BpmnCapability = "sequence" | "embedded-subprocess" | "call-activity" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "intermediate-timer" | "subprocess-boundary-timer" | "terminate-end" | "parallel-multi-instance" | "personal-assignment" | "service-task" | "business-rule-task" | "script-task-expression" | "script-task-javascript" | "typed-data" | "expressions";
+export type BpmnCapability = "sequence" | "embedded-subprocess" | "call-activity" | "bpmn-error" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "intermediate-timer" | "subprocess-boundary-timer" | "terminate-end" | "parallel-multi-instance" | "personal-assignment" | "service-task" | "business-rule-task" | "script-task-expression" | "script-task-javascript" | "typed-data" | "expressions";
 ```
 
 ## BpmnDataInput
@@ -97,6 +108,16 @@ export interface BpmnDiagnostic {
     readonly scopeId?: string;
     readonly line?: number;
     readonly column?: number;
+}
+```
+
+## BpmnErrorEnd
+
+```ts
+export interface BpmnErrorEnd {
+    readonly id: string;
+    readonly kind: "errorEnd";
+    readonly errorCode: string;
 }
 ```
 
@@ -170,10 +191,18 @@ export interface BpmnModel extends BpmnScope {
 }
 ```
 
+## bpmnNames
+
+Display labels from the source associated with an already imported model.
+
+```ts
+export declare function bpmnNames(model: BpmnModel): ReadonlyMap<string, string>;
+```
+
 ## BpmnNode
 
 ```ts
-export type BpmnNode = BpmnCallActivity | BpmnBoundaryTimer | BpmnIntermediateTimer | {
+export type BpmnNode = BpmnCallActivity | BpmnErrorEnd | BpmnBoundaryError | BpmnBoundaryTimer | BpmnIntermediateTimer | {
     readonly id: string;
     readonly kind: "terminateEnd";
 } | {
@@ -289,6 +318,12 @@ export declare function findBpmnNode(scope: BpmnScope, id: string): BpmnNode | u
 
 ```ts
 export declare function importBpmn(xml: string, options?: BpmnImportOptions): BpmnImportResult;
+```
+
+## nodeUsesCapability
+
+```ts
+export declare function nodeUsesCapability(node: BpmnNode, capability: BpmnCapability): boolean;
 ```
 
 ## scriptTaskCapability

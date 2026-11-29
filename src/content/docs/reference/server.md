@@ -5,17 +5,31 @@ description: "Operations and OpenAPI schemas for the Getriebe Effect server."
 
 <!-- Generated from the pinned source. See the documentation README. -->
 
-This reference lists the Effect server operations at source revision `0c1221104473ae5526fa17f554d990e0c151184e`.
+This reference lists the Effect server operations at source revision `ac078ea4fac71d9b36496473bf56c74a2e575cb3`.
 Download [the full OpenAPI document](/reference/getriebe.openapi.json) for request and response schemas.
 
 See the [HTTP session contract](/specification/http-session/) and the
 [server integration guide](/guides/integration/server/) for session and CSRF handling.
+
+## Administrative operations
+
+| Method and path | Operation | Response status |
+| --- | --- | --- |
+| `GET /api/v1/admin/activities` | adminOperations.activities | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `GET /api/v1/admin/instances/{instanceId}/execution` | adminOperations.execution | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/admin/operations` | adminOperations.dashboard | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+
+The administrative instance execution response includes the committed `modeledErrors` history, when present.
+[Read BPMN Error history](/guides/administration/#read-bpmn-error-history).
 
 ## Open process problems
 
 | Method and path | Operation | Response status |
 | --- | --- | --- |
 | `GET /api/v1/admin/problems` | adminProblems.listProblems | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+
+An unhandled BPMN Error creates one open workflow problem. Its `modeledError` carries the error code, published source event and version, occurrence time and active execution path.
+[Administrative problem contract](/specification/http-admin-problems/#unhandled-bpmn-error).
 
 ## Models and deployments
 
@@ -69,6 +83,15 @@ A missing or invalid runtime input produces an `invalid-decision-input` issue at
 Model validation reports table and binding errors before deployment.
 [Business Rule Task contract](/specification/mvp/#wf-012--business-rule-task).
 
+### BPMN Error history and terminal status
+
+The server advertises `bpmn-error`. Validation associates invalid Error references, codes, payloads and attachments with their BPMN event. A potential error-code mismatch can be deployed.
+
+The authorized instance detail includes `modeledErrors` after the first modeled throw. Each entry contains `at`, `errorCode`, `source` (BPMN element and version), the active `scopePath` if present, and `handler` when caught. The handler records the Error Boundary Event, its version and `callExecutionId`. The history retains an entry after the surrounding tasks or instance have completed.
+
+An unhandled Error gives the instance terminal status `failed`. Instance listing accepts `status=failed`. An interrupted call contributes no regular result.
+[BPMN Error execution contract](/specification/mvp/#wf-016--explicit-bpmn-errors-in-calls).
+
 ## Sessions
 
 | Method and path | Operation | Response status |
@@ -105,7 +128,7 @@ Model validation reports table and binding errors before deployment.
 | `GET /api/v1/service-tasks/{executionId}/attempts/{attemptId}` | serviceTasks.getAttempt | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
 
 When a Sub-Process is withdrawn, remaining Service Task attempts in it are visible as `withdrawn` to authorized readers.
-Their audit includes `boundaryEventId` or `terminateEventId`. An already-started handler may still act externally.
+Their audit identifies a timer or Error Boundary Event, a Terminate End Event, or the source Error End Event through `boundaryEventId`, `terminateEventId` or `errorEventId`. An already-started handler may still act externally.
 Only a current attempt in an active scope can publish a result. Pending scope timers are read from durable storage at restart.
 See the [scope deadline contract](/specification/mvp/#wf-014--intermediate-waits-and-sub-process-withdrawal).
 

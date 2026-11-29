@@ -35,6 +35,20 @@ the existing authorized service-task endpoint. A service attempt with unknown
 outcome may have affected an external system and must not be retried
 automatically.
 
+## Unhandled BPMN Error
+
+An unhandled modeled Error ends the root instance with status `failed` and
+appears as one open workflow problem of type `unhandled-bpmn-error` under the
+usual problem URI namespace. Its optional `modeledError` field identifies
+the explicit code, the Error End Event and its model version, the occurrence
+time, and the active scope path when present. These fields come from the
+published model and its execution, with no service diagnostics.
+
+The instance detail exposes the committed `modeledErrors` history to
+authorized instance viewers. Caught entries add `handler` with the Error
+Boundary Event, its model version and the call execution it interrupted.
+Getriebe Admin displays both outcomes in instance history.
+
 ## Administrative client
 
 A same-origin administrative client can use this endpoint with the session and
