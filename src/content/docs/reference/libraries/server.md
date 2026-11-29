@@ -7,7 +7,7 @@ description: "Compose an Effect server and register Service Task handlers."
 
 Compose an Effect server and register Service Task handlers.
 
-Source revision `ac078ea4fac71d9b36496473bf56c74a2e575cb3`.
+Source revision `8535b5f0b3313e90728525e88086029dff8335df`.
 
 ## AdministratorOptions
 
@@ -43,6 +43,20 @@ export declare function defineEffectServiceHandler<const I extends ServiceFields
     readonly inputs: I;
     readonly outputs: O;
 }, run: (input: Values<I>, context: ServiceContext) => Effect.Effect<Values<O>, E>): ServiceHandler;
+```
+
+## defineMessageAdapter
+
+```ts
+export declare function defineMessageAdapter<const F extends Fields>(binding: {
+    readonly message: {
+        readonly type: MessageType;
+        readonly fields: F;
+    };
+    readonly recipientField: Extract<keyof F, string>;
+    readonly recipientAccounts: ReadonlyMap<string, string>;
+    readonly verifyAcceptance?: NonNullable<MessageAdapter["verifyAcceptance"]>;
+}, submit: (delivery: OutgoingMessage, payload: MessageValues<F>) => Effect.Effect<TransportDecision, unknown>): MessageAdapter;
 ```
 
 ## defineServiceHandler
@@ -108,6 +122,24 @@ export declare const makeServer: (options?: ServerOptions | undefined) => Effect
 }, StartupConfigurationError | import("./persistence/transactions.ts").StorageFailure, Scope.Scope>;
 ```
 
+## MessageAdapter
+
+```ts
+export interface MessageAdapter {
+    readonly message: MessageContract;
+    readonly recipientField: string;
+    readonly recipientAccounts: ReadonlyMap<string, string>;
+    readonly submit: (delivery: OutgoingMessage, payload: ProcessData) => Effect.Effect<TransportDecision, unknown>;
+    readonly verifyAcceptance?: (delivery: OutgoingMessage, reference: string) => Effect.Effect<boolean, unknown>;
+}
+```
+
+## MessageSenderGrants
+
+```ts
+export type MessageSenderGrants = ReadonlyMap<string, readonly MessageType[]>;
+```
+
 ## ModelRegistryOptions
 
 ```ts
@@ -116,6 +148,17 @@ export interface ModelRegistryOptions {
     readonly serviceHandlerContracts?: ReadonlyMap<string, ServiceContract>;
     readonly behaviorLimits?: Partial<BehaviorLimits>;
     readonly authorizedVersionIds?: VersionVisibility;
+}
+```
+
+## OutgoingMessage
+
+```ts
+export interface OutgoingMessage {
+    readonly dispatchId: string;
+    readonly messageId: string;
+    readonly message: MessageType;
+    readonly recipientAccountId: string;
 }
 ```
 
@@ -150,6 +193,8 @@ export interface ServerOptions {
     readonly secureCookies?: boolean;
     readonly loginIdentityProvider?: LoginIdentityProvider;
     readonly modelRegistry?: ModelRegistryOptions;
+    readonly messageSenderGrants?: MessageSenderGrants;
+    readonly messageAdapters?: readonly MessageAdapter[];
     readonly serviceHandlers?: ReadonlyMap<string, ServiceHandler>;
     readonly javascriptScripts?: {
         readonly timeoutMs?: number;
@@ -248,4 +293,18 @@ export declare class StorageUnavailable extends StorageUnavailable_base<{
 export interface TransactionService {
     run<A, E, R>(work: (tx: StorageTransaction) => Effect.Effect<A, E, R>): Effect.Effect<A, E | StorageFailure, R>;
 }
+```
+
+## TransportDecision
+
+```ts
+export type TransportDecision = {
+    readonly status: "accepted";
+    readonly reference: string;
+} | {
+    readonly status: "failed";
+    readonly reason: string;
+} | {
+    readonly status: "unknown";
+};
 ```

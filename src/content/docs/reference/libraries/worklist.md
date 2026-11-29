@@ -7,7 +7,7 @@ description: "Embed the React worklist in an application that owns the session."
 
 Embed the React worklist in an application that owns the session.
 
-Source revision `ac078ea4fac71d9b36496473bf56c74a2e575cb3`.
+Source revision `8535b5f0b3313e90728525e88086029dff8335df`.
 
 Additional import paths:
 
@@ -17,7 +17,7 @@ Additional import paths:
 ## Worklist
 
 ```ts
-export declare function Worklist({ client, onOpenTask, onSessionExpired, refreshIntervalMs, pageSize, }: WorklistProps): import("react").JSX.Element;
+export declare function Worklist({ client, onOpenTask, taskTitle, onSessionExpired, refreshIntervalMs, pageSize, }: WorklistProps): import("react").JSX.Element;
 ```
 
 ## WorklistProps
@@ -25,6 +25,7 @@ export declare function Worklist({ client, onOpenTask, onSessionExpired, refresh
 ```ts
 export interface WorklistProps {
     readonly client: GetriebeClient;
+    readonly taskTitle?: (task: TaskSummary) => string;
     readonly onOpenTask: (task: TaskSummary) => void;
     readonly onSessionExpired: () => void;
     readonly refreshIntervalMs?: number;

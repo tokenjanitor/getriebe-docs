@@ -90,3 +90,18 @@ process. See the [deadline transaction contract](/specification/mvp/#store-001--
 
 See the [administrative problem contract](/specification/http-admin-problems/)
 for the visibility rules and the fields returned by the live list.
+
+## Reconcile a message dispatch
+
+Open the authorized instance detail and identify the entry in
+`messageDispatches`. Use the dispatch endpoint to inspect the attempt
+history and transport status. Retry a confirmed failure through its
+`attempts` operation. For an unknown outcome, obtain a reference from the
+transport and submit it to the `acceptance` operation. The adapter verifies
+the reference before execution continues.
+
+A late supplier reply appears in the instance beside the correlation
+value and receipt time. Inspect the selected branch and the open
+follow-up to see how the instance handled the deadline.
+
+See the [administrative HTTP binding](/specification/http-admin-problems/#uncertain-message-dispatch).

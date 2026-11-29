@@ -39,7 +39,7 @@ to the BPMN 2.0.2 standard linked above.
 
 ## BPMN-001 — None Start Event
 
-Exactly one explicit None Start Event starts an executable process. See
+An explicit None Start Event is the start trigger for the base profile. See
 §10.5.2 and Table 10.84, and
 [WF-002](../specification/mvp.md#wf-002--structured-model).
 
@@ -341,3 +341,31 @@ Sub-Processes and Transactions. The Call Activity profile invokes
 separately deployed executable processes.
 Use the [workflow pattern catalogue](workflow-patterns.md) for relationships
 between BPMN modeling constructs and reusable workflow concepts.
+
+
+## BPMN-022 — Message Start Event
+
+A top-level message trigger identifies a versioned Message by namespace
+and XML ID. The Message, ItemDefinition, XSD Import and event output
+associations are standard BPMN elements. The version suffix, flat scalar
+payload profile and version selection are Getriebe rules. See BPMN 2.0.2
+§§8.2.2–8.2.3, 8.4.10–8.4.11, 10.4 and 10.5.2, and
+[WF-017](../specification/mvp.md#wf-017--versioned-message-start).
+
+## BPMN-023 — Send Task and correlated Message Catch Event
+
+Use a Send Task, an Intermediate Message Catch Event, two Message Flows
+and one Conversation with a CorrelationKey. One CorrelationProperty
+extracts a required string from each Message. The wire model uses
+standard Data Associations and Assignments for the payload. The Getriebe
+profile provides adapter registration, buffering and durable receipts.
+See BPMN 2.0.2 §§9.4–9.5, 10.3.3, 10.4 and 10.5.4, and
+[WF-018](../specification/mvp.md#wf-018--send-and-correlate-a-reply).
+
+## BPMN-024 — Event-Based Gateway
+
+The supported non-instantiating exclusive form waits for a Message Catch
+Event or a Timer Catch Event with a fixed positive duration. Its two
+unconditional paths each lead to a catch with no other incoming flow.
+The server stores one committed winner for the wait. See BPMN 2.0.2
+§10.6.6 and [WF-019](../specification/mvp.md#wf-019--message-or-timer).

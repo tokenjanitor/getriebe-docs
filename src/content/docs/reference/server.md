@@ -5,7 +5,7 @@ description: "Operations and OpenAPI schemas for the Getriebe Effect server."
 
 <!-- Generated from the pinned source. See the documentation README. -->
 
-This reference lists the Effect server operations at source revision `ac078ea4fac71d9b36496473bf56c74a2e575cb3`.
+This reference lists the Effect server operations at source revision `8535b5f0b3313e90728525e88086029dff8335df`.
 Download [the full OpenAPI document](/reference/getriebe.openapi.json) for request and response schemas.
 
 See the [HTTP session contract](/specification/http-session/) and the
@@ -43,11 +43,16 @@ An unhandled BPMN Error creates one open workflow problem. Its `modeledError` ca
 | `POST /api/v1/model-versions/{versionId}/archive` | models.archive | 204, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
 | `GET /api/v1/model-versions/{versionId}/bpmn` | models.getBpmn | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
 | `POST /api/v1/model-versions/{versionId}/reactivate` | models.reactivate | 204, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/model-versions/{versionId}/schema-files` | models.getSchemaFiles | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
 | `GET /api/v1/model-versions/{versionId}/start-data-schema` | models.getStartSchema | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
 | `GET /api/v1/models` | models.listModels | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
 | `GET /api/v1/models/{modelId}` | models.getModel | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
 | `GET /api/v1/models/{modelId}/history` | models.getHistory | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
 | `GET /api/v1/models/{modelId}/versions` | models.listVersions | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+
+### BPMN and XSD bundles
+
+For a model with local schema Imports, send application/json with the XML in `bpmn` and the local XSD texts in `schemaFiles`, keyed by Import location. A BPMN-only request can use application/xml. The schema-files operation returns the XSD files attached to the published version.
 
 ### Call Activity versions and history
 
@@ -100,6 +105,33 @@ An unhandled Error gives the instance terminal status `failed`. Instance listing
 | `POST /api/v1/logout` | session.logout | 204, 400, 401, 403, 409, 413, 415, 422, 429, 500, 503 |
 | `GET /api/v1/profile` | session.profile | 200, 400, 401, 403, 409, 413, 415, 422, 429, 500, 503 |
 | `GET /api/v1/session/csrf` | session.csrf | 200, 400, 401, 403, 409, 413, 415, 422, 429, 500, 503 |
+
+## Message dispatches
+
+| Method and path | Operation | Response status |
+| --- | --- | --- |
+| `GET /api/v1/message-dispatches/{dispatchId}` | messageDispatches.get | 200, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
+| `POST /api/v1/message-dispatches/{dispatchId}/acceptance` | messageDispatches.accept | 200, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
+| `POST /api/v1/message-dispatches/{dispatchId}/attempts` | messageDispatches.retry | 200, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
+
+These administrative operations require an active administrator session. Retry a confirmed failure with its original outgoing ID, or submit an independently obtained transport reference for the adapter to verify an unknown outcome.
+
+See the [dispatch reconciliation contract](/specification/http-admin-problems/#uncertain-message-dispatch).
+
+## Messages
+
+| Method and path | Operation | Response status |
+| --- | --- | --- |
+| `POST /api/v1/messages` | messages.receive | 200, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
+| `GET /api/v1/messages/{receiptId}` | messages.receipt | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+
+Authenticate using the sending account and its exact message type grant. Send `message: { namespace, id }`, `messageId`, and a JSON object `payload`. Use JSON strings for long and decimal fields. An identical retry returns the original receipt with its current state.
+
+A receipt identifies the instance and published version. States are `started`, `buffered`, `consumed`, `late` and `cancelled`. Reading a receipt requires the original sender and a current grant.
+
+The server reports `message-forbidden` (403), `message-start-not-found` or `unknown-message-correlation` (404), `message-delivery-conflict`, `confirmation-already-received` or `message-correlation-closed` (409), and `invalid-message-payload` (422).
+
+Follow the [purchase order walkthrough](/guides/integration/purchase-orders/) or read the [delivery contract](/specification/mvp/#api-005--message-delivery-and-receipt).
 
 ## Accounts and roles
 

@@ -587,3 +587,35 @@ with `GETRIEBE_DEV_PROXY` set to its loopback origin:
 ```sh
 npm run test:integration -- --grep 'edits native BPMN Errors'
 ```
+
+## BPMN Message evidence
+
+This record covers [WF-017](mvp.md#wf-017--versioned-message-start),
+WF-018, WF-019, API-005 and CAP-019 through CAP-021 in the
+[capability profile](capabilities.md). The TypeScript source revision is
+`8535b5f0b3313e90728525e88086029dff8335df`. The Modeler revision is
+`57cc5735c70199d5f2a833927c89424567744532`.
+
+| Check | Recorded result |
+| --- | --- |
+| Workflow and Effect server | `pnpm check` passed 342 tests in 65 files with Node 26.13.1, pnpm 12.23.0, SQLite and PostgreSQL 18.7. Tests cover validation against attached XSDs, direct typed mappings, explicit message versions, authorization, idempotent retry, early replies, correlation collisions and proven versus uncertain dispatch outcomes. |
+| Durable resolution | Both databases exercise message and timer wins, message arrival after the deadline with a pending timer, withdrawal with a buffered reply, and restart around the decision. The persisted resolution and receipt identify the observed outcome. |
+| Behavior Checker | `marking-search/v7` visits both gateway successors within the test budget. It abstracts payload values, correlation, time, storage and delivery. The soundness report can leave option to complete unknown when the abstraction omits facts needed for a proof. |
+| Native Modeler | With Node 24.22.1, Playwright 1.65.1 and Chromium, three targeted tests passed. They cover offline schema loading and round-trip, creation of a native versioned Message from XSD, and online preflight, deploy and retrieval of the BPMN and XSD. |
+| XML interchange | The BPMN runtime fixtures, purchase-order model and Modeler export retrieved from the server passed `xmllint --nonet` against the [normative BPMN 2.0.2 schema files](https://www.omg.org/spec/BPMN/2.0.2/). |
+| Purchase-order walkthrough | `pnpm example:purchase-order-messages` used its own loopback server and SQLite database. The ERP retry returned the original receipt. `PO-4711` was confirmed with a `consumed` receipt. The second run opened **Follow up with supplier** and recorded the eventual confirmation as `late`. A separate run in Chromium 159.0.8154.6 claimed and completed both approvals in the Worklist. The follow-up stayed visible after the late confirmation. |
+
+For storage checks, set `GETRIEBE_TEST_POSTGRES_URL` to a disposable test
+database before running `pnpm check` in the TypeScript workspace. Run the
+walkthrough there with `pnpm example:purchase-order-messages`. The browser
+steps are in the [purchase-order guide](/guides/integration/purchase-orders/).
+In the Modeler workspace, set `GETRIEBE_DEV_PROXY` to an isolated Effect
+server with its demo accounts enabled and run the targeted browser suite:
+
+```sh
+GETRIEBE_MESSAGE_MODELING_TEST=1 npm run test:integration -- test/messages.spec.ts --workers 1
+```
+
+These runs use local demo adapters. The dispatch result records the known
+handoff state at the adapter boundary. External delivery guarantees depend
+on the integration's own delivery and deduplication contract.
