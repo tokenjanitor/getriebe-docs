@@ -39,7 +39,16 @@ export default defineConfig({
     starlight({
       title: 'Getriebe',
       description: 'An experimental study of workflow execution and formal verification.',
+      logo: {
+        light: './src/assets/brand/mark-light.svg',
+        dark: './src/assets/brand/mark-dark.svg',
+      },
       favicon: '/favicon.svg',
+      social: [{
+        icon: 'github',
+        label: 'getriebe-ts on GitHub',
+        href: 'https://github.com/tokenjanitor/getriebe-ts',
+      }],
       customCss: [
         '@fontsource-variable/inter',
         '@fontsource-variable/bricolage-grotesque',
