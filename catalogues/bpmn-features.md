@@ -298,10 +298,30 @@ enclosing graph and is enabled after scope withdrawal. The model requires
 These events use standard BPMN XML. See the [BPMN 2.0.2 specification](https://www.omg.org/spec/BPMN/2.0.2/PDF)
 and [Getriebe's execution contract](../specification/mvp.md#wf-014--intermediate-waits-and-sub-process-withdrawal).
 
+## BPMN-020 — Call Activity
+
+Use `callActivity` with a namespace-qualified `calledElement` and one
+incoming and one outgoing Sequence Flow. Add a Definitions `import` for
+the target namespace. Set its `location` to the BPMN document location
+and its `importType` to `http://www.omg.org/spec/BPMN/20100524/MODEL`.
+The target document has one executable process.
+
+Both the activity and the target process declare matching
+`ioSpecification` ports with one InputSet and one OutputSet.
+Use direct Data Associations at the call to map its ports to local fields.
+Use process port IDs as typed fields inside the called process.
+The server resolves the QName and records the target version as specified in
+[WF-015](../specification/mvp.md#wf-015--call-activity).
+An interrupting Boundary Timer on a Call Activity uses the same withdrawal
+capabilities as a [scope deadline](#bpmn-019--interrupting-boundary-timer-on-a-sub-process).
+
+[BPMN 2.0.2, §§8.2.2–8.2.3, 10.3.6, 10.4 and 13.3](https://www.omg.org/spec/BPMN/2.0.2/PDF).
+
 ## Scope boundaries
 
 The MVP also excludes start timers, message triggers, other intermediate
 and boundary events, inclusive gateways, Event Sub-Processes, Ad-Hoc
-Sub-Processes, Transactions and Call Activities.
+Sub-Processes and Transactions. The Call Activity profile invokes
+separately deployed executable processes.
 Use the [workflow pattern catalogue](workflow-patterns.md) for relationships
 between BPMN modeling constructs and reusable workflow concepts.

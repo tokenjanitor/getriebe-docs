@@ -22,7 +22,7 @@ unchecked items are planned.
 - [x] Intermediate Timer Catch Events for fixed delays
 - [x] Interrupting Boundary Timer Events on embedded Sub-Processes
 - [x] Terminate End Events within embedded Sub-Processes
-- [ ] Call Activities with version-pinned references to separately deployed processes
+- [x] Call Activities with version-pinned references to separately deployed processes
 - [ ] *Exploring* · Intermediate Message Catch Events and Receive Tasks
 - [ ] *Exploring* · Message Throw Events and Send Tasks
 - [ ] *Exploring* · Message Start Events and message correlation
@@ -58,7 +58,7 @@ unchecked items are planned.
 - [x] Embedded decision table and Script Task editing
 - [x] Intermediate timers, Sub-Process deadlines, and Terminate End Events
 - [x] Server-side validation, deployment, and loading of deployed model versions
-- [ ] Call Activity editing with server-side target selection and manual offline entry
+- [x] Call Activity editing with server-side target selection and manual offline entry
 - [ ] *Exploring* · Server-side model drafts and version diffs
 
 ## Admin

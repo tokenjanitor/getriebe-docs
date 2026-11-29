@@ -7,7 +7,7 @@ description: "Import BPMN into Getriebe’s workflow model and inspect import di
 
 Import BPMN into Getriebe’s workflow model and inspect import diagnostics.
 
-Source revision `a6502535481905b64a3a0991af77a33fbef17e87`.
+Source revision `0c1221104473ae5526fa17f554d990e0c151184e`.
 
 ## BPMN_NAMESPACE
 
@@ -37,10 +37,23 @@ export interface BpmnBoundaryTimer {
 }
 ```
 
+## BpmnCallActivity
+
+```ts
+export interface BpmnCallActivity {
+    readonly id: string;
+    readonly kind: "callActivity";
+    readonly target: BpmnProcessReference;
+    readonly importLocation: string;
+    readonly inputs: readonly BpmnDataInput[];
+    readonly outputs: readonly BpmnDataOutput[];
+}
+```
+
 ## BpmnCapability
 
 ```ts
-export type BpmnCapability = "sequence" | "embedded-subprocess" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "intermediate-timer" | "subprocess-boundary-timer" | "terminate-end" | "parallel-multi-instance" | "personal-assignment" | "service-task" | "business-rule-task" | "script-task-expression" | "script-task-javascript" | "typed-data" | "expressions";
+export type BpmnCapability = "sequence" | "embedded-subprocess" | "call-activity" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "intermediate-timer" | "subprocess-boundary-timer" | "terminate-end" | "parallel-multi-instance" | "personal-assignment" | "service-task" | "business-rule-task" | "script-task-expression" | "script-task-javascript" | "typed-data" | "expressions";
 ```
 
 ## BpmnDataInput
@@ -146,6 +159,7 @@ export interface BpmnIntermediateTimer {
 export interface BpmnModel extends BpmnScope {
     readonly targetNamespace: string;
     readonly processId: string;
+    readonly processInterface?: BpmnProcessInterface;
     readonly originalXml: string;
     readonly hasDiagram: boolean;
     readonly resources: readonly {
@@ -159,7 +173,7 @@ export interface BpmnModel extends BpmnScope {
 ## BpmnNode
 
 ```ts
-export type BpmnNode = BpmnBoundaryTimer | BpmnIntermediateTimer | {
+export type BpmnNode = BpmnCallActivity | BpmnBoundaryTimer | BpmnIntermediateTimer | {
     readonly id: string;
     readonly kind: "terminateEnd";
 } | {
@@ -212,6 +226,34 @@ export interface BpmnParallelMultiInstance {
     readonly inputItem: string;
     readonly outputItem: string;
     readonly roleByItem: Readonly<Record<string, string>>;
+}
+```
+
+## BpmnProcessInterface
+
+```ts
+export interface BpmnProcessInterface {
+    readonly inputs: readonly BpmnProcessPort[];
+    readonly outputs: readonly BpmnProcessPort[];
+}
+```
+
+## BpmnProcessPort
+
+```ts
+export interface BpmnProcessPort {
+    readonly id: string;
+    readonly name: string;
+    readonly kind: ValueKind;
+}
+```
+
+## BpmnProcessReference
+
+```ts
+export interface BpmnProcessReference {
+    readonly targetNamespace: string;
+    readonly processId: string;
 }
 ```
 

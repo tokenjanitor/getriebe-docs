@@ -78,6 +78,62 @@ select those fields and fields from enclosing scopes. When the process
 enters the Sub-Process again, it gets fresh local values. See the
 [embedded Sub-Process contract](/specification/mvp/#wf-011--embedded-sub-process).
 
+## Reuse a process with a Call Activity
+
+Take `review-round.bpmn`, `order-approval-with-shared-review.bpmn`,
+and `investment-approval.bpmn` from `apps/server/examples/` in the
+TypeScript server checkout or distribution. Open the files in Modeler
+using a Call Activity-enabled server. The
+[Getriebe integration example](https://github.com/tokenjanitor/getriebe-integration-example)
+runs Modeler and Getriebe Admin on the same origin as the API. In Admin, create the
+`budget-reviewer`, `purchasing-reviewer`, `compliance-reviewer`, and
+`senior-reviewer` roles and assign accounts. The demo provides the
+`requester` and `reviewer` roles and the confirmation reminder handler.
+
+1. Open **Review round** and choose **Validate and deploy**. Its input is
+   `amount` (decimal), and its output is `approved` (boolean).
+2. Open **Order approval with shared review and a confirmation deadline**.
+   To build the call yourself, add a native **Call Activity** from the
+   palette and choose `ReviewRound` under **Target model**. Map
+   `orderAmount` to `amount` and map `approved` to the order's
+   `approved` field. Choose **Save call activity**.
+3. Validate and deploy the order, then do the same for **Investment
+   approval**. Its call maps `investmentAmount` and
+   `investmentApproved` to the same process interface.
+4. Get the caller's `modelId` from the deployment response or from
+   `GET /api/v1/models`, matching its namespace and process ID. Sign in as
+   `requester` in the demo, or as an account with `process_start`.
+   Send `POST /api/v1/models/{modelId}/instances` with
+   `{"data":{"orderAmount":"9500"}}` for an order or
+   `{"data":{"investmentAmount":"9500"}}` for an investment.
+5. In each reviewer's session, list their tasks with
+   `GET /api/v1/worklist?instanceId={instanceId}`. Claim one with
+   `POST /api/v1/tasks/{taskId}/claim`, then submit
+   `{"attemptId":"<claimed-attempt-id>","result":{"reviewVote":true}}`
+   to `POST /api/v1/tasks/{taskId}/complete`. Use the
+   [session and CSRF contract](/reference/server/#sessions) for authenticated
+   requests. The instance history identifies the call, its bound version
+   and its return.
+
+For offline editing, enter the namespace `urn:getriebe:review-round`,
+process ID `ReviewRound`, and import location `review-round.bpmn`.
+Add the decimal input and boolean output by name and map them to
+same-type local fields. Export and reopen to inspect the saved bindings.
+When connected, use **Validate** to check the target and ports before
+deployment.
+
+| Stage | Order approval | Investment approval |
+| --- | --- | --- |
+| Call starts | Copies the current `orderAmount`. | Copies the separate `investmentAmount`. |
+| Caller waits | Review round opens budget and purchasing tasks at 9,500. At 10,000 it also opens a compliance task. | Its own review round uses the same thresholds and the same bound model version. |
+| Review round returns `approved` | Approval opens confirmation with reminder and escalation. Rejection opens revision. Resubmission starts a fresh review execution for the revised amount. | The result is saved to `investmentApproved` and the instance completes. |
+
+Deploying another version of Review round leaves these callers on their
+recorded versions. Redeploy a caller when you want to bind the current
+startable target. The [server reference](/reference/server/#call-activity-versions-and-history)
+shows how to inspect the binding. The [evidence index](/specification/evidence/#call-activity-evidence)
+records the tested walkthrough.
+
 ## Configure a parallel review
 
 Download [Order approval with parallel reviews and a confirmation deadline](/examples/order-approval-with-reviews-and-deadline.bpmn)

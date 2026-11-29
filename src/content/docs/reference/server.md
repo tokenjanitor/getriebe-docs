@@ -5,7 +5,7 @@ description: "Operations and OpenAPI schemas for the Getriebe Effect server."
 
 <!-- Generated from the pinned source. See the documentation README. -->
 
-This reference lists the Effect server operations at source revision `a6502535481905b64a3a0991af77a33fbef17e87`.
+This reference lists the Effect server operations at source revision `0c1221104473ae5526fa17f554d990e0c151184e`.
 Download [the full OpenAPI document](/reference/getriebe.openapi.json) for request and response schemas.
 
 See the [HTTP session contract](/specification/http-session/) and the
@@ -34,6 +34,18 @@ See the [HTTP session contract](/specification/http-session/) and the
 | `GET /api/v1/models/{modelId}` | models.getModel | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
 | `GET /api/v1/models/{modelId}/history` | models.getHistory | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
 | `GET /api/v1/models/{modelId}/versions` | models.listVersions | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+
+### Call Activity versions and history
+
+The capability endpoint advertises `call-activity`. The expanded BPMN `calledElement` and its Import namespace identify the target model series. Preflight and deployment select the newest startable version and compare its required input and output ports with the call.
+
+`GET /api/v1/model-versions/{versionId}` exposes `processInterface` for a target with declared ports, and `callBindings` for a caller. Each binding contains `callActivityId` and `targetVersionId`. Redeploying identical caller XML can select a different target version. Archiving a target prevents direct starts and new bindings. Existing caller versions retain their recorded targets.
+
+The validation report includes `behaviorTargetVersionIds` when it examines a bound chain. Behavioral checks report search limits and can identify the model version and scope of a counterexample. Reference and port diagnostics identify the affected Call Activity.
+
+`GET /api/v1/instances/{instanceId}` includes `callHistory` for authorized readers. The `executionId` stays the same from `started` to `returned` or `withdrawn`. A nested call may also have a `parentExecutionId`. Called tasks carry the root instance ID, their own model `versionId`, and a scope path whose call entries include `targetVersionId`. An incomplete or invalid result appears as `invalid-call-output`.
+
+See [Call Activity modeling](/guides/modeling/#reuse-a-process-with-a-call-activity) and the [execution contract](/specification/mvp/#wf-015--call-activity).
 
 ## Readiness
 

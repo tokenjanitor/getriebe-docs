@@ -282,6 +282,53 @@ integration's delivery contract.
 See [BPMN-017 to BPMN-019](../catalogues/bpmn-features.md#bpmn-017--intermediate-timer-catch-event)
 and [confirmation evidence](evidence.md#confirmation-scope-evidence).
 
+### WF-015 — Call Activity
+
+A Call Activity invokes one executable process from a separate BPMN document
+on the same server. The expanded `calledElement` QName identifies the target
+by its Definitions namespace and process ID. The caller declares a BPMN
+Import for that namespace with a Location and the BPMN Import Type. Location
+records the interchange reference. The server resolves the identity in
+its deployed model registry.
+
+Preflight and deployment select the newest startable version of the target
+and then check its interface. Each direction has one set of required,
+uniquely named ports. Names, types and required status must match between the
+Call Activity and the process. Each document assigns its own XML IDs. Direct
+Data Associations map the call ports to caller fields. Inside the target,
+the process port IDs are typed fields available to its Data Associations.
+
+Deployment selects and records the target versions in the same transaction
+as publication. Each deployment creates a distinct caller version and
+reselects its targets. A published caller always uses its stored bindings,
+including the stored bindings of each target in a nested call. Archiving a
+target removes it from direct starts and from new bindings. Existing
+bindings can still be invoked by new instances of the published caller.
+The runtime must support the capabilities required by the bound chain.
+
+Every activation creates a fresh execution with a separate data scope.
+The target starts with the declared inputs and runs its own task roles and
+handler bindings. The public instance ID identifies the outer instance.
+Called work exposes its execution and bound model version. Direct starts
+require `process_start`. An authorized start permits the published calls
+within that instance.
+
+The caller remains at the Call Activity while the target executes.
+On normal completion the runtime validates all required outputs, publishes
+them to the caller and advances its outgoing flow once in the same durable
+transition. A missing or invalid required output opens a problem at the
+call and keeps its caller data and outgoing flow unchanged.
+
+An interrupting Boundary Timer on a Call Activity or an enclosing scope
+withdrawal cancels the active call and its descendant work. Return and
+withdrawal compete for the same durable occurrence. The committed
+transition determines the outcome. Task, timer and service replies from a
+withdrawn occurrence cannot publish data or advance the caller. External
+handler effects follow [WF-008](#wf-008--service-work).
+
+See [BPMN-020](../catalogues/bpmn-features.md#bpmn-020--call-activity) and
+[Call Activity evidence](evidence.md#call-activity-evidence).
+
 ## Process data
 
 ### DATA-001 — Scalar values
@@ -455,7 +502,8 @@ A start with an explicit version uses that admissible, non-archived version
 even when a newer one exists. When no version is specified, the newest
 startable version is selected. Archiving prevents new starts on that version
 and preserves existing instances and history. Instances always refer to the
-version that started them. Start data uses that version's schema.
+version that started them. Start data uses that version's schema. Bound
+calls follow [WF-015](#wf-015--call-activity).
 
 Instance access is limited to administrators, starters, participants who have
 performed a task action and users currently authorized through an open task.
@@ -498,7 +546,9 @@ violation.
 
 Behavior checks report each property's outcome, including established,
 concrete counterexample, undecided or unchecked. Record the assumptions,
-abstraction, procedure, applicable bounds and checker version. A bounded
+abstraction, procedure, applicable bounds and checker version. When the
+model has a bound call chain, the report identifies the target versions
+considered. A bounded
 search without a found counterexample establishes a property only when the
 method justifies that conclusion. Candidate properties include deadlock
 freedom, possibility of completion, clean completion, reachable activities
