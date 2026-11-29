@@ -1,6 +1,6 @@
 ---
 title: Getriebe
-description: Model, run, and inspect workflows with Getriebe.
+description: An open-source research testbed for formal verification of workflow software and business processes.
 template: splash
 pagefind: false
 hero:

@@ -19,9 +19,10 @@ const paths = [
     <section class="intro" aria-labelledby="_top">
       <div class="intro-copy">
         <h1 id="_top">{entry.data.hero?.title}</h1>
-        <p class="lede">Model a process in BPMN, run it with TypeScript, and inspect the rules that govern its execution.</p>
+        <p class="lede">Getriebe is my personal research testbed for understanding how formal verification can improve the reliability of workflow software and business processes. I use its open-source TypeScript engine and BPMN models to study problems that arise in production.</p>
+        <p class="motivation">As coding agents write more software, it becomes more important to verify what they produce. I want to understand how agents can help with that work, too.</p>
         <a class="docs-link" href={withSiteBase('/documentation/', import.meta.env.BASE_URL)}>Browse documentation</a>
-        <p class="study">Getriebe is an experimental study. APIs and persisted formats may change between revisions. It offers no compatibility guarantees.</p>
+        <p class="study">Public APIs and persisted formats may change between releases. Getriebe makes no compatibility guarantees.</p>
       </div>
       <figure class="process">
         <div class="track" aria-hidden="true">
@@ -33,6 +34,27 @@ const paths = [
         <figcaption><strong>Order approval</strong><span>Review is complete. Approval is active.</span></figcaption>
       </figure>
     </section>
+    <div class="research">
+      <section aria-labelledby="questions-heading">
+        <h2 id="questions-heading">Questions of interest</h2>
+        <ul>
+          <li>Can a business process get stuck or finish with work still pending?</li>
+          <li>Can retries or late results advance a workflow twice?</li>
+          <li>What happens to in-flight work after a crash or when the outcome of a database commit is unknown?</li>
+          <li>Under what workloads can the engine meet latency and throughput targets?</li>
+          <li>Can only authorized users see or complete a task, even when assignments or roles change concurrently?</li>
+        </ul>
+      </section>
+      <section aria-labelledby="techniques-heading">
+        <h2 id="techniques-heading">Verification techniques</h2>
+        <ul>
+          <li>Model checking of BPMN control flow.</li>
+          <li>Machine-checked proofs of selected properties of engine models.</li>
+          <li>Verification of a TypeScript helper against a formal contract.</li>
+          <li>Replay of model traces against the TypeScript implementation.</li>
+        </ul>
+      </section>
+    </div>
     <nav class="paths" aria-labelledby="paths-heading">
       <h2 id="paths-heading">Find your starting point</h2>
       <ul>
@@ -73,6 +95,11 @@ const paths = [
     color: #d3e6ef;
     font-size: clamp(1.05rem, 1.7vw, 1.32rem);
     line-height: 1.55;
+  }
+  .motivation {
+    max-width: 47ch;
+    margin-top: 1rem;
+    color: #d3e6ef;
   }
   .docs-link {
     display: inline-flex;
@@ -166,7 +193,14 @@ const paths = [
     font-size: 0.9rem;
   }
   figcaption strong { color: #f2f9fc; }
+  .research,
   .paths { padding: clamp(1rem, 3.5vw, 3rem); }
+  .research {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .research ul { padding-inline-start: 1.25rem; }
+  .research li + li { margin-top: 0.55rem; }
   h2 {
     font-family: var(--getriebe-display);
     font-size: clamp(1.5rem, 3vw, 2.45rem);
@@ -174,23 +208,24 @@ const paths = [
     line-height: 1.1;
     margin-block: 0 1rem;
   }
-  ul {
+  .paths ul {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
     gap: 0 1.55rem;
     padding: 0;
     list-style: none;
   }
-  li { border-top: 1px solid var(--sl-color-gray-5); padding-block: 1rem; }
-  li a {
+  .paths li { border-top: 1px solid var(--sl-color-gray-5); padding-block: 1rem; }
+  .paths a {
     display: inline-flex;
     align-items: center;
     min-height: 2rem;
     color: var(--sl-color-accent-high);
     font-weight: 700;
   }
-  li p { max-width: 36ch; color: var(--sl-color-gray-2); font-size: 0.96rem; }
+  .paths li p { max-width: 36ch; color: var(--sl-color-gray-2); font-size: 0.96rem; }
   @media (min-width: 55rem) {
     .intro { grid-template-columns: 1.2fr 1fr; }
+    .research { grid-template-columns: 1.2fr 1fr; }
   }
 </style>
