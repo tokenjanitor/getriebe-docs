@@ -39,6 +39,11 @@ export default defineConfig({
     starlight({
       title: 'Getriebe',
       description: 'An experimental study of workflow execution and formal verification.',
+      logo: {
+        light: './src/assets/brand/wordmark-light.svg',
+        dark: './src/assets/brand/wordmark-dark.svg',
+        replacesTitle: true,
+      },
       favicon: '/favicon.svg',
       customCss: [
         '@fontsource-variable/inter',
