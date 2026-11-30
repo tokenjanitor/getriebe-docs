@@ -45,9 +45,17 @@
     --flow-pending: var(--sl-color-gray-4);
     --flow-error: #ff9fae;
     --node-height: 3rem;
+    --gateway-column: 2.25rem;
+    --gateway-center: calc(var(--gateway-column) / 2);
+    --trace-node-height: 2.12rem;
+    --surface: color-mix(in srgb, var(--sl-color-bg) 35%, var(--sl-color-bg-sidebar));
     width: min(100%, 32rem);
     margin: 0;
     justify-self: center;
+    padding: clamp(0.7rem, 1.5vw, 1.15rem);
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.8rem;
+    background: var(--surface);
   }
 
   :global(:root[data-theme='light']) .process {
@@ -56,7 +64,7 @@
 
   .flow {
     display: grid;
-    grid-template-columns: 1.35rem 2rem minmax(0, 1fr) 2rem minmax(3.5rem, 0.62fr);
+    grid-template-columns: 1.35rem var(--gateway-column) minmax(0, 1fr) var(--gateway-column) minmax(3rem, 0.62fr);
     grid-template-rows: repeat(2, var(--node-height));
     row-gap: 1rem;
     align-items: center;
@@ -73,10 +81,10 @@
     border-width: 1.5px 0 0;
   }
 
-  .stock-route { grid-area: 1 / 1 / 2 / 5; margin-inline: 0.675rem 1rem; }
-  .review-route { grid-area: 2 / 2 / 3 / 4; margin-inline-start: 1rem; }
-  .return-route { grid-area: 2 / 3 / 3 / 5; margin-inline-end: 1rem; }
-  .shipping-route { grid-area: 1 / 4 / 2 / 6; margin-inline: 1rem 0.75rem; }
+  .stock-route { grid-area: 1 / 1 / 2 / 5; margin-inline: 0.675rem var(--gateway-center); }
+  .review-route { grid-area: 2 / 2 / 3 / 4; margin-inline-start: var(--gateway-center); width: 50%; }
+  .return-route { grid-area: 2 / 3 / 3 / 5; margin-inline-end: var(--gateway-center); width: 50%; justify-self: end; }
+  .shipping-route { grid-area: 1 / 4 / 2 / 6; margin-inline: var(--gateway-center) 0.75rem; }
 
   .leg {
     width: 0;
@@ -96,7 +104,7 @@
     position: relative;
     display: grid;
     place-items: center;
-    background: var(--sl-color-bg);
+    background: var(--surface);
     border: 1.5px solid var(--flow-line);
   }
 
@@ -104,15 +112,15 @@
   .start { grid-area: 1 / 1; width: 1rem; height: 1rem; justify-self: center; }
 
   .gateway {
-    width: 1.23rem;
-    height: 1.23rem;
+    width: 1.45rem;
+    height: 1.45rem;
     justify-self: center;
     transform: rotate(45deg);
   }
 
   .gateway > span {
     transform: rotate(-45deg);
-    font-size: 1rem;
+    font-size: 1.15rem;
     font-weight: 700;
     line-height: 1;
   }
@@ -131,6 +139,13 @@
     line-height: 1.15;
   }
 
+  .stock,
+  .call {
+    width: min(calc(100% - 0.55rem), 10rem);
+    justify-self: center;
+    margin-inline: 0;
+  }
+
   .stock {
     grid-area: 1 / 3;
     display: flex;
@@ -143,7 +158,7 @@
     color: var(--sl-color-accent-high);
   }
 
-  .call { grid-area: 2 / 3; border-width: 2.5px; padding-block-end: 0.68rem; }
+  .call { grid-area: 2 / 3; border-width: 2.5px; padding-block-end: 0.95rem; }
   .call-marker {
     position: absolute;
     inset-block-end: 0.16rem;
@@ -161,7 +176,8 @@
   }
 
   .review-detail {
-    margin: 0.4rem 0 0.9rem 2.25rem;
+    margin: 0.4rem 0 0.9rem;
+    margin-inline-start: clamp(0.85rem, 8%, 2.25rem);
     padding: 0.35rem 0 0.13rem 0.85rem;
     border-inline-start: 1px solid var(--sl-color-gray-5);
   }
@@ -182,7 +198,7 @@
 
   .trace-node {
     display: grid;
-    grid-template-rows: 1.8rem auto;
+    grid-template-rows: var(--trace-node-height) auto;
     justify-items: center;
     justify-content: center;
     gap: 0.25rem;
@@ -195,6 +211,7 @@
   .trace-node strong { font-weight: 650; }
 
   .received {
+    align-self: center;
     width: 1.75rem;
     height: 1.75rem;
     border: 3px double var(--sl-color-accent-high);
@@ -205,7 +222,7 @@
     position: absolute;
     inset: auto -0.43rem -0.13rem auto;
     padding-inline: 0.12rem;
-    background: var(--sl-color-bg);
+    background: var(--surface);
     font-size: 0.65rem;
     font-weight: 800;
   }
@@ -232,7 +249,7 @@
 
   .trace-arrow {
     position: relative;
-    margin-block-start: 0.86rem;
+    margin-block-start: calc(var(--trace-node-height) / 2);
     border-block-start: 1px solid var(--flow-line);
   }
 
@@ -250,7 +267,7 @@
   .failed {
     align-self: center;
     border-color: var(--flow-error);
-    background: color-mix(in srgb, var(--flow-error) 12%, var(--sl-color-bg));
+    background: color-mix(in srgb, var(--flow-error) 12%, var(--surface));
     color: var(--flow-error);
   }
 
