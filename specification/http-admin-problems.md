@@ -40,14 +40,18 @@ automatically.
 An unhandled modeled Error ends the root instance with status `failed` and
 appears as one open workflow problem of type `unhandled-bpmn-error` under the
 usual problem URI namespace. Its optional `modeledError` field identifies
-the explicit code, the Error End Event and its model version, the occurrence
-time, and the active scope path when present. These fields come from the
-published model and its execution, with no service diagnostics.
+the explicit code, the source Error End Event or Service Task and model
+version, the occurrence time, and the active scope path when present.
+Service Task sources add `serviceExecutionId` and `serviceAttemptId`.
+These fields come from the published model and execution.
 
 The instance detail exposes the committed `modeledErrors` history to
 authorized instance viewers. Caught entries add `handler` with the Error
-Boundary Event, its model version and the call execution it interrupted.
-Getriebe Admin displays both outcomes in instance history.
+Boundary Event, its model version and either `callExecutionId` or
+`serviceActivityId`. An accepted service fault ends its attempt in
+`faulted` and records `faultCode`. Getriebe Admin identifies the service
+execution, attempt and route in instance history. A caught fault has
+a history entry. An unhandled fault also has an open problem.
 
 ## Uncertain message dispatch
 

@@ -666,3 +666,46 @@ pnpm -r --filter @getriebe/server... build
 GETRIEBE_TEST_CONNECTOR_BPMN="$exported_bpmn" \
   pnpm exec vitest run apps/server/test/http-connector.test.ts
 ```
+
+## Modeled service fault evidence
+
+| Check | Recorded result |
+| --- | --- |
+| TypeScript Workflow and Effect server | Source revision `b1e69ada79e7e2f4aef8e462436db188c8747be7`. Normative OMG BPMN schemas accept the exchange fixtures and browser export. On SQLite and PostgreSQL 18.7, `pnpm check` passed 404 tests. Durable tests cover exact direct and outer catches, unhandled faults, scope withdrawal, current input versions, superseded replies, retry versus a new activation, and recovery before and after acceptance. |
+| Modeler | Source revision `0ccfcf1e63b2171ca12ec224d8dba6772c5d338a`. The Chromium test creates an Operation, maps XSD fields, selects a declared Error, rejects overlapping HTTP rules, exports and reopens the model, and deploys it against a running Effect server. Its actual export runs through the HTTP fault suite on both databases. The standard Modeler check passed 39 browser tests. |
+| Getriebe Admin | Source revision `594e5cd295726c73817e261ed1cabe3ebc8f44f5`. The history test reads a Call Activity Error and a direct Service Task fault. It displays the service execution, attempt and selected Boundary Event. |
+| Local example | `pnpm example:delivery-reservation` uses the same BPMN model and local inventory simulator for both orders. HTTP 201 stores `test-north-morning`. HTTP 409 with `code = "slot_closed"` opens **Choose another delivery slot** without writing the reservation result. Completing it with `afternoon` starts another execution and stores `test-north-afternoon`. |
+
+The [Behavior Checker](/reference/libraries/model-check/) explores success and
+each declared fault from the waiting Service Task. It treats external
+outcomes as abstract alternatives, preserves direct-catch precedence, and
+reports the unhandled terminal path. Attempt state, HTTP behavior,
+authorization, persistence and recovery are covered by the separate
+runtime tests.
+
+The HTTP negative probes exercise an unrelated 409, a missing JSON field,
+a malformed body, a different status and a dropped POST connection. A
+handler returning an undeclared code leaves a technical process problem.
+Run the focused TypeScript evidence with:
+
+```sh
+pnpm -r --filter @getriebe/server... build
+pnpm exec vitest run apps/server/test/service-operation.test.ts \
+  apps/server/test/service-fault-durability.test.ts apps/server/test/http-fault.test.ts \
+  packages/model-check/test/error-event.test.ts
+pnpm example:delivery-reservation
+```
+
+Set `GETRIEBE_TEST_POSTGRES_URL` to a disposable PostgreSQL database to
+exercise both durable stores. For a live Modeler export, run its demo
+server with a connection named `warehouse` and set `GETRIEBE_DEV_PROXY`
+to that server's origin:
+
+```sh
+GETRIEBE_HTTP_FAULT_LIVE=true GETRIEBE_TEST_HTTP_FAULT_BPMN="$exported_bpmn" \
+  npm test -- test/service-operation.spec.ts
+```
+
+Then set `GETRIEBE_TEST_HTTP_FAULT_BPMN` to the same export path in the
+TypeScript HTTP fault suite. Its own local service supplies both the
+success and fault responses.

@@ -6201,6 +6201,12 @@
                                   },
                                   "versionId": {
                                     "type": "string"
+                                  },
+                                  "serviceExecutionId": {
+                                    "type": "string"
+                                  },
+                                  "serviceAttemptId": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
@@ -6242,12 +6248,14 @@
                                   },
                                   "callExecutionId": {
                                     "type": "string"
+                                  },
+                                  "serviceActivityId": {
+                                    "type": "string"
                                   }
                                 },
                                 "required": [
                                   "bpmnElementId",
-                                  "versionId",
-                                  "callExecutionId"
+                                  "versionId"
                                 ],
                                 "additionalProperties": false
                               }
@@ -7534,6 +7542,12 @@
                               },
                               "versionId": {
                                 "type": "string"
+                              },
+                              "serviceExecutionId": {
+                                "type": "string"
+                              },
+                              "serviceAttemptId": {
+                                "type": "string"
                               }
                             },
                             "required": [
@@ -7575,12 +7589,14 @@
                               },
                               "callExecutionId": {
                                 "type": "string"
+                              },
+                              "serviceActivityId": {
+                                "type": "string"
                               }
                             },
                             "required": [
                               "bpmnElementId",
-                              "versionId",
-                              "callExecutionId"
+                              "versionId"
                             ],
                             "additionalProperties": false
                           }
@@ -14412,6 +14428,98 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "connectors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "connections": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "settings": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "choices": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "pattern": {
+                                  "type": "string"
+                                },
+                                "hint": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "label"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "inputs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "string",
+                                "boolean",
+                                "long",
+                                "decimal",
+                                "string-list",
+                                "boolean-list"
+                              ]
+                            }
+                          },
+                          "outputs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "string",
+                                "boolean",
+                                "long",
+                                "decimal",
+                                "string-list",
+                                "boolean-list"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "version",
+                          "label",
+                          "connections",
+                          "settings",
+                          "inputs",
+                          "outputs"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "implementation": {
                       "type": "object",
                       "properties": {
@@ -14464,6 +14572,7 @@
                               "activity-loop",
                               "user-task",
                               "boundary-timer",
+                              "non-interrupting-boundary-timer",
                               "intermediate-timer",
                               "subprocess-boundary-timer",
                               "terminate-end",
@@ -14475,7 +14584,9 @@
                               "script-task-expression",
                               "script-task-javascript",
                               "personal-assignment",
-                              "service-task"
+                              "service-task",
+                              "service-operation",
+                              "http-service-fault"
                             ]
                           },
                           "status": {
@@ -14495,6 +14606,7 @@
                     }
                   },
                   "required": [
+                    "connectors",
                     "implementation",
                     "catalog",
                     "features"
@@ -18699,6 +18811,7 @@
                               "waiting",
                               "running",
                               "completed",
+                              "faulted",
                               "failed",
                               "conflict",
                               "unknown",
@@ -18719,6 +18832,7 @@
                                     "pending",
                                     "running",
                                     "completed",
+                                    "faulted",
                                     "failed",
                                     "conflict",
                                     "unknown",
@@ -18741,6 +18855,9 @@
                                   "type": "string"
                                 },
                                 "boundaryEventId": {
+                                  "type": "string"
+                                },
+                                "faultCode": {
                                   "type": "string"
                                 }
                               },
@@ -18890,6 +19007,59 @@
                         "additionalProperties": false
                       }
                     },
+                    "reminderHistory": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "bpmnElementId": {
+                            "type": "string"
+                          },
+                          "activityId": {
+                            "type": "string"
+                          },
+                          "versionId": {
+                            "type": "string"
+                          },
+                          "dueAt": {
+                            "type": "string"
+                          },
+                          "firedAt": {
+                            "type": "string"
+                          },
+                          "scopePath": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "bpmnElementId": {
+                                  "type": "string"
+                                },
+                                "targetVersionId": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "bpmnElementId"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "bpmnElementId",
+                          "activityId",
+                          "versionId",
+                          "dueAt",
+                          "firedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "modeledErrors": {
                       "type": "array",
                       "items": {
@@ -18908,6 +19078,12 @@
                                 "type": "string"
                               },
                               "versionId": {
+                                "type": "string"
+                              },
+                              "serviceExecutionId": {
+                                "type": "string"
+                              },
+                              "serviceAttemptId": {
                                 "type": "string"
                               }
                             },
@@ -18950,12 +19126,14 @@
                               },
                               "callExecutionId": {
                                 "type": "string"
+                              },
+                              "serviceActivityId": {
+                                "type": "string"
                               }
                             },
                             "required": [
                               "bpmnElementId",
-                              "versionId",
-                              "callExecutionId"
+                              "versionId"
                             ],
                             "additionalProperties": false
                           }
@@ -19382,6 +19560,7 @@
                         "waiting",
                         "running",
                         "completed",
+                        "faulted",
                         "failed",
                         "conflict",
                         "unknown",
@@ -19402,6 +19581,7 @@
                               "pending",
                               "running",
                               "completed",
+                              "faulted",
                               "failed",
                               "conflict",
                               "unknown",
@@ -19424,6 +19604,9 @@
                             "type": "string"
                           },
                           "boundaryEventId": {
+                            "type": "string"
+                          },
+                          "faultCode": {
                             "type": "string"
                           }
                         },
@@ -19778,6 +19961,7 @@
                         "pending",
                         "running",
                         "completed",
+                        "faulted",
                         "failed",
                         "conflict",
                         "unknown",
@@ -19800,6 +19984,9 @@
                       "type": "string"
                     },
                     "boundaryEventId": {
+                      "type": "string"
+                    },
+                    "faultCode": {
                       "type": "string"
                     },
                     "executionId": {
@@ -20245,6 +20432,7 @@
                         "pending",
                         "running",
                         "completed",
+                        "faulted",
                         "failed",
                         "conflict",
                         "unknown",
@@ -20267,6 +20455,9 @@
                       "type": "string"
                     },
                     "boundaryEventId": {
+                      "type": "string"
+                    },
+                    "faultCode": {
                       "type": "string"
                     },
                     "executionId": {

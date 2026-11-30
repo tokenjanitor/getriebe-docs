@@ -30,6 +30,8 @@ revision. Restart protection applies to supported durable configurations.
 | CAP-019 Versioned Message Start | [WF-017](mvp.md#wf-017--versioned-message-start), [API-005](mvp.md#api-005--message-delivery-and-receipt), [BPMN-022](../catalogues/bpmn-features.md#bpmn-022--message-start-event) | Top-level Message Start Events, local XSD imports and exact type grants. Import capability `message-start`. |
 | CAP-020 Correlated messages | [WF-018](mvp.md#wf-018--send-and-correlate-a-reply), [BPMN-023](../catalogues/bpmn-features.md#bpmn-023--send-task-and-correlated-message-catch-event) | Registered typed adapter, one required string correlation value and one reserved reply per exchange. Import capability `correlated-messages`. |
 | CAP-021 Message or timer | [WF-019](mvp.md#wf-019--message-or-timer), [BPMN-024](../catalogues/bpmn-features.md#bpmn-024--event-based-gateway) | Exclusive two-way wait with a one-shot relative timer and durable winner. Import capability `message-or-timer`. |
+| CAP-022 BPMN Service Operations | [WF-008](mvp.md#wf-008--service-work), [BPMN-007](../catalogues/bpmn-features.md#bpmn-007--service-task) | Local Operations, structured XSD Messages and explicit Errors. Import capability `service-operation`. |
+| CAP-023 HTTP service faults | [HTTP fault mapping](mvp.md#http-fault-mapping) | Version 1 HTTP connector, explicit status and top-level exact JSON string matching. Import capability `http-service-fault`. |
 
 The TypeScript server advertises `personal-assignment` separately from
 `user-task`; a model with a Human Performer requires both capabilities.
@@ -55,6 +57,7 @@ govern concrete execution.
 | TypeScript Workflow, Effect server and Modeler | CAP-017 | See the source revisions, SQLite and PostgreSQL configurations, and Chromium integration in the [Call Activity evidence](evidence.md#call-activity-evidence). | Version-bound calls with typed return, nested scopes, and native online and offline editing. |
 | TypeScript Workflow, Effect server, Modeler and Getriebe Admin | CAP-018 | SQLite, PostgreSQL 18.7 and Chromium. See the [BPMN Error evidence](evidence.md#bpmn-error-evidence) for exact revisions. | Error routing through the active call chain, durable withdrawal, failed instances and native authoring. |
 | TypeScript Workflow, Effect server and Modeler | CAP-019 to CAP-021 | SQLite, PostgreSQL and Chromium. See the [message evidence](evidence.md#bpmn-message-evidence) for exact revisions and configurations. | Versioned starts, dispatch and reply correlation, atomic message-or-timer selection and native online and offline editing. |
+| TypeScript Workflow, Effect server, Modeler and Getriebe Admin | CAP-022 and CAP-023 | SQLite, PostgreSQL 18.7 and Chromium. See the [service fault evidence](evidence.md#modeled-service-fault-evidence) for exact revisions. | Native Operation and connector authoring, exact error routing, durable outcomes, and the local delivery reservation walkthrough. |
 
 See the [evidence index](evidence.md) for proof and test status. Delivery of a
 capability does not itself change the recorded coverage of any property.

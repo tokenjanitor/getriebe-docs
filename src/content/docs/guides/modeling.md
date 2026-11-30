@@ -360,6 +360,26 @@ and a context with the attempt ID. The server accepts the result only for
 the current attempt and applies valid output mappings to the process data.
 For an example, see [the automatic amount check](/tutorials/model-a-process/service/).
 
+## Declare a Service Task Operation and catch a fault
+
+Open the diagram with its local XSD files. In **BPMN Operation**, select
+an Operation from this model or use **Add Operation**. Pick an Interface,
+a request Message, an optional success response Message, and the explicit
+BPMN Errors that the service can report. A second Service Task can select
+the same Operation and bind its own process fields.
+
+Map required request and response fields to process fields of the same type.
+The editor creates a structured Data Input and, when the Operation has
+a success response, a structured Data Output. It records the direct field
+assignments in standard BPMN. Select **Add error boundary event** on the
+Service Task, choose an **Operation Error**, and connect its outgoing flow.
+
+Validate against a server that advertises `service-operation` and
+`bpmn-error` for the boundary. To map an HTTP response to a declared Error,
+also use a server with `http-service-fault`. Follow the
+[delivery reservation example](/guides/integration/connectors/#reserve-a-delivery-slot)
+to see the success and recovery paths.
+
 ## Model versioned messages
 
 Open the BPMN diagram and its local XSD files together. The XSD type must

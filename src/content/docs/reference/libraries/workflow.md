@@ -7,7 +7,7 @@ description: "Execute workflow definitions and snapshot running instances."
 
 Execute workflow definitions and snapshot running instances.
 
-Source revision `8535b5f0b3313e90728525e88086029dff8335df`.
+Source revision `b1e69ada79e7e2f4aef8e462436db188c8747be7`.
 
 Additional import paths:
 
@@ -100,6 +100,7 @@ export declare class Workflow {
         readonly now?: number;
     }): WorkflowAdvance;
     writeScopeData(instance: WorkflowInstance, executionId: string, updates: ProcessData): WorkflowInstance;
+    faultServiceActivity(instance: WorkflowInstance, id: string, errorCode: string): WorkflowAdvance;
     completeActivity(instance: WorkflowInstance, id: string, result?: boolean): WorkflowAdvance;
     fireDueTimer(instance: WorkflowInstance, now: number, id?: string | undefined): WorkflowTimerResult;
     restore(snapshot: string): WorkflowInstance;
@@ -115,6 +116,7 @@ export interface WorkflowActivity {
     readonly kind: WorkflowActivityKind;
     readonly iteration: number;
     readonly dueAt?: number;
+    readonly reminderAt?: number;
     readonly scopeExecutionId?: string;
     readonly multiInstance?: {
         readonly roundId: string;
@@ -312,6 +314,7 @@ export interface WorkflowModeledError {
     readonly scopeExecutionId?: string;
     readonly handlerNodeId?: string;
     readonly handlerExecutionId?: string;
+    readonly handlerActivityId?: string;
 }
 ```
 
@@ -319,7 +322,10 @@ export interface WorkflowModeledError {
 
 ```ts
 export type WorkflowNode = FlowNode & ({
-    readonly kind: "start" | "step" | "end" | "xor" | "and" | WorkflowActivityKind;
+    readonly kind: "start" | "step" | "end" | "xor" | "and" | Exclude<WorkflowActivityKind, "serviceTask">;
+} | {
+    readonly kind: "serviceTask";
+    readonly errorCodes?: readonly string[];
 } | {
     readonly kind: "businessRuleTask";
     readonly decision: WorkflowDecisionTable;
@@ -341,6 +347,7 @@ export type WorkflowNode = FlowNode & ({
 } | {
     readonly kind: "boundaryTimer";
     readonly attachedTo: string;
+    readonly interrupting?: boolean;
     readonly durationMs: number;
 });
 ```

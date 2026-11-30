@@ -5,7 +5,7 @@ description: "Operations and OpenAPI schemas for the Getriebe Effect server."
 
 <!-- Generated from the pinned source. See the documentation README. -->
 
-This reference lists the Effect server operations at source revision `8535b5f0b3313e90728525e88086029dff8335df`.
+This reference lists the Effect server operations at source revision `b1e69ada79e7e2f4aef8e462436db188c8747be7`.
 Download [the full OpenAPI document](/reference/getriebe.openapi.json) for request and response schemas.
 
 See the [HTTP session contract](/specification/http-session/) and the
@@ -92,9 +92,11 @@ Model validation reports table and binding errors before deployment.
 
 The server advertises `bpmn-error`. Validation associates invalid Error references, codes, payloads and attachments with their BPMN event. A potential error-code mismatch can be deployed.
 
-The authorized instance detail includes `modeledErrors` after the first modeled throw. Each entry contains `at`, `errorCode`, `source` (BPMN element and version), the active `scopePath` if present, and `handler` when caught. The handler records the Error Boundary Event, its version and `callExecutionId`. The history retains an entry after the surrounding tasks or instance have completed.
+The authorized instance detail includes `modeledErrors` after the first modeled throw. Each entry contains `at`, `errorCode`, `source` (BPMN element and version), the active `scopePath` if present, and `handler` when caught. A Service Task source adds `serviceExecutionId` and `serviceAttemptId`. The handler records the Error Boundary Event, its version and either `callExecutionId` or `serviceActivityId`. The history retains an entry after the surrounding tasks or instance have completed.
 
 An unhandled Error gives the instance terminal status `failed`. Instance listing accepts `status=failed`. An interrupted call contributes no regular result.
+An accepted Service Task fault has state `faulted` and a `faultCode` in the attempt view. The server commits the attempt and the selected Error branch or failed instance together. Only success writes regular Service Task outputs.
+The server advertises `service-operation` for native BPMN Operation bindings and `http-service-fault` with the version 1 HTTP connector. See the [delivery reservation walkthrough](/guides/integration/connectors/#reserve-a-delivery-slot).
 [BPMN Error execution contract](/specification/mvp/#wf-016--explicit-bpmn-errors-in-calls).
 
 ## Sessions

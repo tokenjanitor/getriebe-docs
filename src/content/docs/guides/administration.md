@@ -60,11 +60,12 @@ execution cannot be retried.
 ## Read BPMN Error history
 
 In Getriebe Admin, open the instance and find **BPMN Error history** in
-**Execution details**. The entry identifies the code, Error End Event,
-model version and active execution path. A caught error also records the
-Error Boundary Event, its model version and the interrupted call execution.
-Use these identifiers to distinguish repeated or nested calls to the same
-BPMN element.
+**Execution details**. The entry identifies the code, the source BPMN
+element and model version, and its execution path. A caught Error records
+the Error Boundary Event and the activity or call it handled. A Service
+Task fault also shows its execution and attempt IDs. The attempt has
+state `faulted`. Use the IDs to distinguish repeated activations of the
+same Service Task.
 
 A caught error can leave the instance running on its recovery path. An
 unhandled error ends it with status **Failed** and appears once in

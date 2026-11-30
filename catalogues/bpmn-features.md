@@ -91,10 +91,14 @@ modeled role, a selected person, or both. See §10.3.3, Human Interactions, and
 ## BPMN-007 — Service Task
 
 BPMN 2.0.2 describes the Service Task and optional Operation reference in
-§10.3.3, Table 10.8. The Getriebe profile uses its own handler binding to
-select a registered typed handler. This binding is a Getriebe extension.
-Standard Operation invocation and BPMN fault handling are outside this
-binding profile. See [WF-008](../specification/mvp.md#wf-008--service-work).
+§10.3.3, Table 10.8. A Service Task may reference an Operation of a local
+BPMN Interface through `operationRef`. The Operation's Messages and
+explicit Errors, structured I/O and interrupting Error Boundary Event
+use standard BPMN. Getriebe binds the implementation through a
+registered handler or connector. The implementation binding, HTTP
+fault rules and attempt states are Getriebe extensions. See
+[WF-008](../specification/mvp.md#wf-008--service-work) and the
+[Operation profile](../specification/mvp.md#bpmn-service-operations-and-declared-faults).
 
 ## BPMN-008 — Resource and Potential Owner
 
@@ -324,8 +328,10 @@ Event on a Call Activity catches the nearest matching Error propagating
 from its active called scope. The Error Event Definitions use `errorRef`
 to reference a local Error declaration in each BPMN file. Getriebe matches
 the `errorCode` across those documents and requires a distinct nonempty
-code for each handler on a call. Catch-all, payloads, Error Event Sub-Processes
-and catches on other activities are outside this profile.
+code for each handler on an activity. An Error Boundary Event on a Service
+Task handles a fault declared by its Operation and takes precedence over
+enclosing Call Activities. Catch-all handlers, error payloads, Error
+Event Sub-Processes and catches on other activities are outside this profile.
 
 Getriebe ends an instance with a process problem when the Error is
 unhandled. Successful returns use the call's regular output bindings.

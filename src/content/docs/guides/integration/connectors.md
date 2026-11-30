@@ -125,6 +125,45 @@ are discarded. Strings, booleans and supported lists use their JSON types.
 Use JSON strings for exact `long` and `decimal` values. A GET repeats a
 query key for each list item.
 
+## Reserve a delivery slot
+
+In the TypeScript workspace, run:
+
+```sh
+pnpm example:delivery-reservation
+```
+
+The example starts the local inventory simulator and a disposable Effect
+server, deploys the same model once, and runs two orders. It uses the
+`inventory` connection and posts to `delivery-reservations`.
+
+| Initial slot | Inventory response | Workflow result |
+| --- | --- | --- |
+| `morning` | HTTP `201` with `reservationId` | Records `test-north-morning` and continues on the regular path. |
+| `closed` | HTTP `409` with `{"code":"slot_closed"}` | Records `DELIVERY_WINDOW_CLOSED` and opens **Choose another delivery slot**. Choosing `afternoon` starts a new Service Task execution and records `test-north-afternoon`. |
+
+Download the [reservation BPMN](/examples/http-connector/order-delivery-reservation.bpmn)
+and [reservation XSD](/examples/http-connector/reservation.xsd). Open them
+together in the Modeler. Connect to an Effect server with the
+`inventory` connection and the local simulator from the previous example.
+
+Select **Reserve delivery slot** and check its **BPMN Operation**. The
+operation declares a request with `slotId` and `warehouseId`, a success
+response with `reservationId`, and the Error `DELIVERY_WINDOW_CLOSED`.
+The interrupting Error Boundary Event uses the same Error declaration.
+
+Under **HTTP fault rules**, set **HTTP status** to `409`,
+**Response JSON field** to `code` and **Exact field value** to
+`slot_closed`. Select `DELIVERY_WINDOW_CLOSED` as the **Reported BPMN Error**.
+A rule uses a top-level JSON field and an exact string value, including
+case. Rules for the same status must compare distinct values of the same
+field. The server validates the rule against the selected operation.
+
+Inspect **BPMN Error history** in Getriebe Admin to see the faulted
+attempt and the selected Error Boundary Event. The reservation output
+is written when an attempt completes through the success response.
+An unrelated HTTP `409` follows the technical attempt path.
+
 ## Read failed or uncertain attempts
 
 Check the Service Task attempt and the instance's issues when a request

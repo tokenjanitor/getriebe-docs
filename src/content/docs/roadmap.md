@@ -28,7 +28,7 @@ unchecked items are planned.
 - [ ] *Exploring* · Receive Tasks and Message Throw Events
 - [ ] *Exploring* · Non-interrupting Boundary Timer Events
 - [x] BPMN Error End Events and interrupting Error Boundary Events on Call Activities
-- [ ] *Exploring* · Modeled service faults
+- [x] Service Task faults declared by BPMN Operations
 - [x] Event-Based Gateways for message-or-timeout decisions
 - [ ] *Exploring* · Inclusive (OR) Gateways
 - [ ] *Exploring* · Sequential Multi-Instance User Tasks
@@ -64,6 +64,7 @@ unchecked items are planned.
 - [x] Editing BPMN Error End Events and Error Boundary Events on Call Activities
 - [x] Editing BPMN message events, Send Tasks, and Event-Based Gateways with XSD payloads
 - [x] Configuring HTTP/REST Service Tasks and typed field mappings
+- [x] Editing BPMN Operations and mapping HTTP responses to declared faults
 - [ ] *Exploring* · Server-side model drafts and version diffs
 
 ## Admin

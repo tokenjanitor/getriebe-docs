@@ -7,7 +7,7 @@ description: "Import BPMN into Getriebe’s workflow model and inspect import di
 
 Import BPMN into Getriebe’s workflow model and inspect import diagnostics.
 
-Source revision `8535b5f0b3313e90728525e88086029dff8335df`.
+Source revision `b1e69ada79e7e2f4aef8e462436db188c8747be7`.
 
 ## BPMN_NAMESPACE
 
@@ -43,6 +43,7 @@ export interface BpmnBoundaryTimer {
     readonly id: string;
     readonly kind: "boundaryTimer";
     readonly attachedTo: string;
+    readonly interrupting?: false;
     readonly duration: BpmnExpression;
     readonly durationMs: number;
 }
@@ -64,7 +65,19 @@ export interface BpmnCallActivity {
 ## BpmnCapability
 
 ```ts
-export type BpmnCapability = "sequence" | "message-start" | "correlated-messages" | "message-or-timer" | "embedded-subprocess" | "call-activity" | "bpmn-error" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "intermediate-timer" | "subprocess-boundary-timer" | "terminate-end" | "parallel-multi-instance" | "personal-assignment" | "service-task" | "business-rule-task" | "script-task-expression" | "script-task-javascript" | "typed-data" | "expressions";
+export type BpmnCapability = "sequence" | "message-start" | "correlated-messages" | "message-or-timer" | "embedded-subprocess" | "call-activity" | "bpmn-error" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "non-interrupting-boundary-timer" | "intermediate-timer" | "subprocess-boundary-timer" | "terminate-end" | "parallel-multi-instance" | "personal-assignment" | "service-task" | "service-operation" | "http-service-fault" | "business-rule-task" | "script-task-expression" | "script-task-javascript" | "typed-data" | "expressions";
+```
+
+## BpmnConnectorBinding
+
+```ts
+export interface BpmnConnectorBinding {
+    readonly httpFaultRules?: readonly BpmnHttpFaultRule[];
+    readonly id: string;
+    readonly version: string;
+    readonly connection: string;
+    readonly configuration: Readonly<Record<string, string>>;
+}
 ```
 
 ## BpmnDataInput
@@ -138,6 +151,17 @@ export interface BpmnFlow {
     readonly source: string;
     readonly target: string;
     readonly condition?: BpmnExpression;
+}
+```
+
+## BpmnHttpFaultRule
+
+```ts
+export interface BpmnHttpFaultRule {
+    readonly status: number;
+    readonly field: string;
+    readonly equals: string;
+    readonly errorCode: string;
 }
 ```
 
@@ -264,8 +288,14 @@ export type BpmnNode = BpmnCallActivity | BpmnMessageStart | BpmnSendTask | Bpmn
     readonly multiInstance?: BpmnParallelMultiInstance;
 }) | (BpmnTask & {
     readonly kind: "serviceTask";
+    readonly operation?: BpmnOperation;
+} & ({
     readonly handler: string;
-}) | {
+    readonly connector?: never;
+} | {
+    readonly connector: BpmnConnectorBinding;
+    readonly handler?: never;
+})) | {
     readonly kind: "businessRuleTask";
     readonly id: string;
     readonly inputs: readonly [BpmnDataInput];
@@ -285,6 +315,18 @@ export type BpmnNode = BpmnCallActivity | BpmnMessageStart | BpmnSendTask | Bpmn
 
 ```ts
 export declare function bpmnNodes(scope: BpmnScope): Generator<BpmnNode, void, undefined>;
+```
+
+## BpmnOperation
+
+```ts
+export interface BpmnOperation {
+    readonly id: string;
+    readonly interfaceId: string;
+    readonly input: MessageContract;
+    readonly output?: MessageContract;
+    readonly errorCodes: readonly string[];
+}
 ```
 
 ## BpmnParallelMultiInstance

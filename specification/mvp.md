@@ -125,11 +125,10 @@ Getriebe BPMN namespace
 ```
 
 A connector-bound task uses the four connector attributes as its implementation
-binding. BPMN Operations and their declared faults are supported by registered
-handlers. Use the standard
-BPMN port declarations, sets and direct associations for its inputs and
-outputs. The Modeler reads and writes the four Getriebe attributes alongside
-the native task and BPMN data associations. The deployment stores the
+binding. It may reference a local BPMN Operation. Use the standard BPMN
+port declarations, sets and direct associations for its inputs and outputs.
+The Modeler reads and writes the implementation binding alongside the native
+task and BPMN data associations. The deployment stores the
 exported BPMN and exposes it through the model version's BPMN endpoint.
 
 The authenticated `GET /api/v1/capabilities` response includes a
@@ -148,7 +147,7 @@ additional `ServiceConnector` implementations by exact ID and version.
 A connector supplies the description, available connection names and an
 `invoke` function. Invocation receives the model binding, the task's typed
 port contract, frozen inputs and the existing Service Task attempt context.
-It returns typed process data or a `ConnectorFailure`. Activation, audit,
+It returns typed process data, a `ServiceFault` value or a `ConnectorFailure`. Activation, audit,
 result validation, scope fencing and advancement remain part of the shared
 Service Task worker. Registered Service Task handlers keep their
 `getriebe:handler` binding. For a connector attempt the history field
@@ -435,6 +434,56 @@ and Error payloads. An Error Event Sub-Process is outside this profile.
 Technical handler failures and modeled service faults have separate
 semantics. See [BPMN-021](../catalogues/bpmn-features.md#bpmn-021--explicit-bpmn-error)
 and the [BPMN Error evidence](evidence.md#bpmn-error-evidence).
+
+#### BPMN Service Operations and declared faults
+
+The `service-operation` capability lets a Service Task use `operationRef`
+to select an Operation in a local BPMN Interface. The Operation declares one
+input Message, an optional output Message, and allowed Errors with explicit
+`errorCode` values. Each Message refers to an ItemDefinition with a flat
+XSD payload type. The task declares one InputSet with the input port and one
+OutputSet. The OutputSet contains the output port when the Operation has an
+output Message. Each port uses its Message's ItemDefinition. Direct XPath
+assignments bind the scalar payload fields to typed process fields.
+Preflight validates those bindings and the implementation's port contract.
+
+A registered handler reports a confirmed domain fault by returning
+`fault(code)`. A handler may advertise its `faultCodes` for preflight.
+A returned code outside the bound Operation's declaration, including one
+returned by a Service Task without an Operation, records
+`undeclared-service-fault` on the active Service Task.
+
+For a declared fault, an interrupting Error Boundary Event on the task
+wins if its explicit code matches exactly. The worker then uses the
+active call chain and the Error semantics above when no direct handler
+matches. The instance records one open workflow problem when the Error is
+unhandled. An accepted fault writes no success output.
+
+An attempt may publish a fault while its activation is current, the scope
+is active, and the bound inputs retain their captured versions. The server
+commits the terminal `faulted` attempt, error code and source, and the
+effective Error transition in one transaction. A later activation has
+its own execution and attempt IDs. A stale attempt cannot advance the
+process. A changed input becomes a data conflict. Recovery retains an
+accepted fault. An interrupted invocation before commit follows the
+technical recovery rules in [WF-008](#wf-008--service-work).
+
+#### HTTP fault mapping
+
+The optional `http-service-fault` capability adds
+`getriebe:connectorFaultRules` to HTTP / REST connector version `1`. It
+contains a JSON array of objects with `status` (an integer from 400 through
+599), `field` (a top-level JSON key), `equals` (an exact string), and
+`errorCode` (a declared Operation code). Rules for one status must compare
+different values of the same JSON field. Preflight rejects undeclared codes
+and overlapping rules at the Service Task.
+
+A rule requires the configured status and a complete JSON object with an
+own field exactly equal to the configured string. The response body is
+used for classification. Unmatched responses, incomplete bodies and
+transport failures keep their connector diagnostics and unknown-outcome
+semantics. The connector stores no raw fault body in process data or
+diagnostics. See the [Connectors guide](/guides/integration/connectors/#reserve-a-delivery-slot).
 
 ### WF-017 — Versioned message start
 

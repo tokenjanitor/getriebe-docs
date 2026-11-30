@@ -1,13 +1,13 @@
 ---
 title: "@getriebe/server"
-description: "Compose an Effect server and register Service Task handlers."
+description: "Compose an Effect server and register Service Task handlers and connectors."
 ---
 
 <!-- Generated from the pinned source. See the documentation README. -->
 
-Compose an Effect server and register Service Task handlers.
+Compose an Effect server and register Service Task handlers and connectors.
 
-Source revision `8535b5f0b3313e90728525e88086029dff8335df`.
+Source revision `b1e69ada79e7e2f4aef8e462436db188c8747be7`.
 
 ## AdministratorOptions
 
@@ -36,13 +36,50 @@ export declare class CommitUnknown extends CommitUnknown_base<{
 }
 ```
 
+## ConnectorDescription
+
+```ts
+export interface ConnectorDescription {
+    readonly id: string;
+    readonly version: string;
+    readonly label: string;
+    readonly settings: readonly ConnectorSetting[];
+    readonly inputs: readonly ValueKind[];
+    readonly outputs: readonly ValueKind[];
+}
+```
+
+## ConnectorFailure
+
+```ts
+export declare class ConnectorFailure extends ConnectorFailure_base<{
+    readonly reason: "connection" | "transport" | "http" | "response";
+    readonly unknownOutcome?: boolean;
+    readonly httpStatus?: number;
+}> {
+}
+```
+
+## ConnectorSetting
+
+```ts
+export interface ConnectorSetting {
+    readonly id: string;
+    readonly label: string;
+    readonly choices?: readonly string[];
+    readonly pattern?: string;
+    readonly hint?: string;
+}
+```
+
 ## defineEffectServiceHandler
 
 ```ts
 export declare function defineEffectServiceHandler<const I extends ServiceFields, const O extends ServiceFields, E>(contract: {
     readonly inputs: I;
     readonly outputs: O;
-}, run: (input: Values<I>, context: ServiceContext) => Effect.Effect<Values<O>, E>): ServiceHandler;
+    readonly faultCodes?: readonly string[];
+}, run: (input: Values<I>, context: ServiceContext) => Effect.Effect<Values<O> | ServiceFault, E>): ServiceHandler;
 ```
 
 ## defineMessageAdapter
@@ -65,7 +102,14 @@ export declare function defineMessageAdapter<const F extends Fields>(binding: {
 export declare function defineServiceHandler<const I extends ServiceFields, const O extends ServiceFields>(contract: {
     readonly inputs: I;
     readonly outputs: O;
-}, run: (input: Values<I>, context: ServiceContext) => Values<O>): ServiceHandler;
+    readonly faultCodes?: readonly string[];
+}, run: (input: Values<I>, context: ServiceContext) => Values<O> | ServiceFault): ServiceHandler;
+```
+
+## fault
+
+```ts
+export declare function fault(code: string): ServiceFault;
 ```
 
 ## getriebeApi
@@ -77,6 +121,20 @@ The typed Effect HTTP API value for `HttpApiClient.make`. See the
 
 ```ts
 export declare function getriebeOpenApi(): OpenApi.OpenAPISpec;
+```
+
+## HttpConnectionOptions
+
+```ts
+export interface HttpConnectionOptions {
+    readonly name: string;
+    readonly baseUrl: string;
+    readonly auth?: {
+        readonly header: string;
+        readonly value: Redacted.Redacted<string>;
+        readonly format?: "raw" | "bearer";
+    };
+}
 ```
 
 ## IdentityProviderFailure
@@ -195,10 +253,27 @@ export interface ServerOptions {
     readonly modelRegistry?: ModelRegistryOptions;
     readonly messageSenderGrants?: MessageSenderGrants;
     readonly messageAdapters?: readonly MessageAdapter[];
+    readonly serviceConnectors?: readonly ServiceConnector[];
+    readonly httpConnections?: readonly HttpConnectionOptions[];
     readonly serviceHandlers?: ReadonlyMap<string, ServiceHandler>;
     readonly javascriptScripts?: {
         readonly timeoutMs?: number;
     };
+}
+```
+
+## ServiceConnector
+
+```ts
+export interface ServiceConnector {
+    readonly description: ConnectorDescription;
+    readonly connections: readonly string[];
+    readonly invoke: (request: {
+        readonly binding: BpmnConnectorBinding;
+        readonly contract: ServiceContract;
+        readonly inputs: ProcessData;
+        readonly context: ServiceContext;
+    }) => Effect.Effect<ProcessData | ServiceFault, ConnectorFailure>;
 }
 ```
 
@@ -213,11 +288,21 @@ export interface ServiceContext {
 }
 ```
 
+## ServiceFault
+
+```ts
+export declare class ServiceFault {
+    readonly [serviceFaultBrand] = true;
+    readonly code: string;
+    constructor(code: string);
+}
+```
+
 ## ServiceHandler
 
 ```ts
 export interface ServiceHandler extends ServiceContract {
-    readonly invoke: (inputs: ProcessData, context: ServiceContext) => Effect.Effect<ProcessData, ServiceInvocationError>;
+    readonly invoke: (inputs: ProcessData, context: ServiceContext) => Effect.Effect<ProcessData | ServiceFault, ServiceInvocationError>;
 }
 ```
 

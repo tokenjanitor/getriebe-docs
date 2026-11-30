@@ -25,7 +25,7 @@ const section = {
   persistence: 'Connect the storage adapters and their transaction interfaces.',
   'http-client': 'Call the same-origin worklist and session API from a browser host.',
   worklist: 'Embed the React worklist in an application that owns the session.',
-  server: 'Compose an Effect server and register Service Task handlers.',
+  server: 'Compose an Effect server and register Service Task handlers and connectors.',
 } as const;
 
 function requireRevision(checkout: string, revision: string) {
@@ -255,9 +255,11 @@ for (const [group, rows] of groups) {
       '',
       'The server advertises `bpmn-error`. Validation associates invalid Error references, codes, payloads and attachments with their BPMN event. A potential error-code mismatch can be deployed.',
       '',
-      'The authorized instance detail includes `modeledErrors` after the first modeled throw. Each entry contains `at`, `errorCode`, `source` (BPMN element and version), the active `scopePath` if present, and `handler` when caught. The handler records the Error Boundary Event, its version and `callExecutionId`. The history retains an entry after the surrounding tasks or instance have completed.',
+      'The authorized instance detail includes `modeledErrors` after the first modeled throw. Each entry contains `at`, `errorCode`, `source` (BPMN element and version), the active `scopePath` if present, and `handler` when caught. A Service Task source adds `serviceExecutionId` and `serviceAttemptId`. The handler records the Error Boundary Event, its version and either `callExecutionId` or `serviceActivityId`. The history retains an entry after the surrounding tasks or instance have completed.',
       '',
       'An unhandled Error gives the instance terminal status `failed`. Instance listing accepts `status=failed`. An interrupted call contributes no regular result.',
+      'An accepted Service Task fault has state `faulted` and a `faultCode` in the attempt view. The server commits the attempt and the selected Error branch or failed instance together. Only success writes regular Service Task outputs.',
+      'The server advertises `service-operation` for native BPMN Operation bindings and `http-service-fault` with the version 1 HTTP connector. See the [delivery reservation walkthrough](/guides/integration/connectors/#reserve-a-delivery-slot).',
       '[BPMN Error execution contract](/specification/mvp/#wf-016--explicit-bpmn-errors-in-calls).',
       '',
     );
