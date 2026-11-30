@@ -71,6 +71,15 @@ const paths = [
 )}
 
 <style>
+  /* Tokotype’s unmodified variable webfont includes the stylistic sets.
+     https://github.com/tokotype/PlusJakartaSans/tree/18d1cd2f7ea10481919d2f05c1f7064b7307fc26 */
+  @font-face {
+    font-family: 'Plus Jakarta Sans Alternates';
+    src: url('../assets/fonts/plus-jakarta-sans-variable.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+  }
   .getriebe-home {
     --home-gutter: clamp(1rem, 3.5vw, 3rem);
     max-width: 76rem;
@@ -85,7 +94,8 @@ const paths = [
   h1 {
     max-width: 16ch;
     color: var(--sl-color-white);
-    font-family: var(--getriebe-display);
+    font-family: 'Plus Jakarta Sans Alternates', var(--getriebe-display);
+    font-feature-settings: 'ss02' 1;
     font-size: clamp(2.65rem, 5vw, 5.4rem);
     font-weight: 680;
     line-height: 0.98;
