@@ -622,3 +622,41 @@ GETRIEBE_MESSAGE_MODELING_TEST=1 npm run test:integration -- test/messages.spec.
 These runs use local demo adapters. The dispatch result records the known
 handoff state at the adapter boundary. External delivery guarantees depend
 on the integration's own delivery and deduplication contract.
+
+## HTTP / REST connector evidence
+
+This record covers the [Service Task connector contract](mvp.md#service-task-connectors).
+The tested TypeScript source revision is `57a3b9f75d1bc6124b8dca722b40399cec4309a7`.
+The Modeler revision is `5b265d2d983baf93a35c0919fc27382b9e14d55e`.
+
+| Check | Recorded result |
+| --- | --- |
+| Native Modeler | `npm run check` passed 38 browser tests with 13 integration cases skipped. The two targeted connector tests also passed against a live Effect server. They cover settings, compatible fields, undo and redo, export, reopening, deployment and an unavailable connection. The production build passed. |
+| Packaged Effect server | Two local instances from the server image ran the byte-identical Modeler export, using the test and production connection files. Both completed one GET and one POST. They wrote `test-W123` and `production-W123`, respectively. The two targets expected an API key and a Bearer header, using only mock credentials. |
+| Service Task worker | `pnpm check` passed 382 tests in 66 files with SQLite and PostgreSQL 18.7. The connector tests exercise invalid bindings, an unavailable connection, mismatched mappings, rejected HTTP responses, interrupted requests, an invalid JSON result type and a reflected mock credential. Unknown POST results remain visible without a second request. A second connector and a registered handler both finish through the shared worker. |
+| XML interchange | The example and the browser export validated against the BPMN 2.0 XML schema. The deployment returned the original export byte for byte in both environments. The four guide downloads match the TypeScript example files. |
+
+The TypeScript HTTP client example and the Compose order-approval example
+call the Getriebe API. The purchase-order walkthrough uses a local message
+adapter, and the order revision, amount check and reminder examples use
+local handlers. The stock reservation demonstrates an outbound Service Task
+call, with a local inventory endpoint in each environment.
+
+Follow the [Connectors guide](/guides/integration/connectors/) to repeat the
+two inventory runs. To run the targeted browser test against a configured
+local demo server, set `GETRIEBE_DEV_PROXY` to its origin and run:
+
+```sh
+GETRIEBE_CONNECTOR_LIVE=true GETRIEBE_CONNECTOR_EXPORT="$exported_bpmn" \
+  npm test -- test/http-connector.spec.ts
+```
+
+In the TypeScript workspace, build the server and run the focused tests with
+the browser export. Set `GETRIEBE_TEST_POSTGRES_URL` to a disposable database
+to exercise PostgreSQL alongside SQLite.
+
+```sh
+pnpm -r --filter @getriebe/server... build
+GETRIEBE_TEST_CONNECTOR_BPMN="$exported_bpmn" \
+  pnpm exec vitest run apps/server/test/http-connector.test.ts
+```

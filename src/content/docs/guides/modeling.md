@@ -345,7 +345,14 @@ and the [order deadline tutorial](/tutorials/model-a-process/deadline/).
 
 ## Bind a Service Task
 
-Set a **Handler key** and declare matching input and output names and
+For an outbound HTTP call, select **HTTP / REST (v1)** under
+**Service implementation** and choose a named **Connection** from the server
+profile. Set the method and relative path. Use typed input and output
+mappings for the request and response fields. Follow the
+[Connectors guide](/guides/integration/connectors/) to run the same BPMN
+against two targets.
+
+For a service implemented in your server composition, set a **Handler key** and declare matching input and output names and
 types. The server composition registers that key with
 `defineServiceHandler` or `defineEffectServiceHandler`. Deployment checks
 the binding. When the task activates, the handler receives frozen inputs

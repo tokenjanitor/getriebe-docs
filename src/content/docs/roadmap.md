@@ -41,6 +41,7 @@ unchecked items are planned.
 - [x] Embeddable library
 - [x] Standalone REST service
 - [x] Typed service handlers
+- [x] HTTP/REST connector for Service Tasks with named connections
 
 ### Execution & Persistence
 
@@ -62,6 +63,7 @@ unchecked items are planned.
 - [x] Call Activity editing with server-side target selection and manual offline entry
 - [x] Editing BPMN Error End Events and Error Boundary Events on Call Activities
 - [x] Editing BPMN message events, Send Tasks, and Event-Based Gateways with XSD payloads
+- [x] Configuring HTTP/REST Service Tasks and typed field mappings
 - [ ] *Exploring* · Server-side model drafts and version diffs
 
 ## Admin
