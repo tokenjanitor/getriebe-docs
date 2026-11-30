@@ -16,11 +16,15 @@ BPMN XML as `Content-Type: application/xml` to
 unchanged. It can identify unsupported structure, missing runtime
 capabilities, unresolved roles or handlers, and behaviour findings.
 
-Read the structural diagnostics and each behaviour result. A reported
-counterexample is a concrete path in the analysis model. An unknown result
-means the analysis could not determine the property under its bounds or
-abstraction. An explicit blocker prevents deployment. Inspect any unknown
-before using the model in a scenario that depends on the property.
+Read the structural diagnostics and each behaviour result. A concrete
+counterexample demonstrates a violation under the stated analysis
+assumptions. An abstract trace shows a possible route that depends on an
+assumption such as an unknown guard value. This leaves the property
+undecided. A search limit can also leave a property undecided. A demonstrated
+violation of a required property blocks deployment, and undecided results
+produce warnings in the default profile. Inspect any undecided result before
+using the model in a scenario that depends on that property.
+[Compare the example verdicts](/verification/examples/#check-a-bpmn-process).
 
 ## Manage versions
 

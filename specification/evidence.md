@@ -142,10 +142,13 @@ plaintext connection with controlled interruption points.
 `packages/model-check/test/behavior.test.ts` exercises the checker against
 imported BPMN models, including parallel End Events, a concrete XOR failure,
 a potentially spurious XOR failure, looping and a search budget hit.
-`apps/server/test/models.test.ts` checks that validation and deployment share
-the policy and that a rejected model creates no new usable version. The checker
-tracks token counts at sequence flows, assumes that activities can complete
-and separates results for literal and data-dependent branches. Its default
+At the historical evidence revision above, `apps/server/test/models.test.ts`
+checks that validation and deployment share the policy and that a rejected
+model creates no new usable version. That test now lives with the archived
+Fastify server at `apps/server-fastify/test/models.test.ts`. The maintained
+Effect server applies the deployment policy in `apps/server/src/http/models.ts`.
+The checker tracks token counts at sequence flows, assumes that activities can
+complete and separates results for literal and data-dependent branches. Its default
 limits are 1,000 states, 10,000 attempts and 64 live tokens per marking. An
 exhausted budget alone yields an undecided result. Concrete-data behavior,
 external effects and persistence are outside that abstraction.

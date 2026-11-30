@@ -11,6 +11,14 @@ and the artifact it applies to. The
 [evidence index](/specification/evidence/) records specific results,
 configurations, versions, assumptions, and open questions.
 
+[Work through the verification examples](/verification/examples/) to see a
+BPMN deployment finding, a protocol counterexample, a proof about a model,
+a TypeScript source check, and tests against the running implementation.
+The [purchase order walkthrough](/guides/integration/purchase-orders/)
+connects two of these questions. The process model has a reply path and a
+timeout path. The running server must persist which path won and record a
+late reply without taking the other path.
+
 ## What model validation tells you
 
 The deployment report separates structure and behaviour. Structure checks

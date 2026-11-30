@@ -2,15 +2,16 @@
 title: Run the verification checks
 description: Reproduce Getriebe tests and formal checks using the pinned tools and source.
 sidebar:
-  order: 2
+  order: 3
 ---
 
 import { withSiteBase } from '../../../lib/site-paths.ts';
 import { verificationChecks } from '../../../lib/verification-checks.ts';
 
-Use the Getriebe TypeScript source distribution and the
-[documented source revision](/reference/). Install Node.js 26.13.1
-and pnpm 12.23.0. From the installed workspace, run:
+Use a Getriebe TypeScript source checkout. The
+[server reference](/reference/server/) identifies the revision documented
+on this site. For a historical example, use the revision in its evidence
+record. Install Node.js 26.13.1 and pnpm 12.23.0. From the workspace, run:
 
 ```sh
 pnpm install --frozen-lockfile
