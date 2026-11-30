@@ -8,7 +8,7 @@ sidebar:
 Use these pages to look up the interfaces at the documented source revisions.
 
 - [TypeScript libraries](/reference/libraries/) for package exports.
-- [Server HTTP API](/reference/server/) for operations and OpenAPI schemas.
+- [Server HTTP API](/reference/server/openapi/) for operations and OpenAPI schemas.
 - [BPMN feature catalogue](/catalogues/bpmn-features/) and
   [capability profile](/specification/capabilities/) for supported constructs
   and implementation status.

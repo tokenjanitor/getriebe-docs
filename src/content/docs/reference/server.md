@@ -5,8 +5,10 @@ description: "Operations and OpenAPI schemas for the Getriebe Effect server."
 
 <!-- Generated from the pinned source. See the documentation README. -->
 
-This reference lists the Effect server operations at source revision `b1e69ada79e7e2f4aef8e462436db188c8747be7`.
-Download [the full OpenAPI document](/reference/getriebe.openapi.json) for request and response schemas.
+This reference lists the Effect server operations at source revision `e4b93533ae5ff447083fc93b3b83aea428ac4221`.
+
+[Browse the complete OpenAPI reference](/reference/server/openapi/) for parameters, request and response schemas, and payload examples.
+You can also [download the OpenAPI JSON](/reference/getriebe.openapi.json).
 
 See the [HTTP session contract](/specification/http-session/) and the
 [server integration guide](/guides/integration/server/) for session and CSRF handling.
@@ -15,9 +17,9 @@ See the [HTTP session contract](/specification/http-session/) and the
 
 | Method and path | Operation | Response status |
 | --- | --- | --- |
-| `GET /api/v1/admin/activities` | adminOperations.activities | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
-| `GET /api/v1/admin/instances/{instanceId}/execution` | adminOperations.execution | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `GET /api/v1/admin/operations` | adminOperations.dashboard | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `GET /api/v1/admin/activities` | List open activities | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `GET /api/v1/admin/instances/{instanceId}/execution` | Get the execution view for an instance | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/admin/operations` | Get the operations dashboard | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
 
 The administrative instance execution response includes the committed `modeledErrors` history, when present.
 [Read BPMN Error history](/guides/administration/#read-bpmn-error-history).
@@ -26,7 +28,7 @@ The administrative instance execution response includes the committed `modeledEr
 
 | Method and path | Operation | Response status |
 | --- | --- | --- |
-| `GET /api/v1/admin/problems` | adminProblems.listProblems | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `GET /api/v1/admin/problems` | List open workflow problems | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
 
 An unhandled BPMN Error creates one open workflow problem. Its `modeledError` carries the error code, published source event and version, occurrence time and active execution path.
 [Administrative problem contract](/specification/http-admin-problems/#unhandled-bpmn-error).
@@ -35,20 +37,20 @@ An unhandled BPMN Error creates one open workflow problem. Its `modeledError` ca
 
 | Method and path | Operation | Response status |
 | --- | --- | --- |
-| `GET /api/v1/capabilities` | models.getCapabilities | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
-| `POST /api/v1/deployments` | models.deployModel | 201, 400, 401, 403, 409, 413, 415, 422, 500, 503 |
-| `GET /api/v1/deployments/{deploymentId}` | models.getDeployment | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `POST /api/v1/model-validations` | models.validateModel | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
-| `GET /api/v1/model-versions/{versionId}` | models.getVersion | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `POST /api/v1/model-versions/{versionId}/archive` | models.archive | 204, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `GET /api/v1/model-versions/{versionId}/bpmn` | models.getBpmn | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `POST /api/v1/model-versions/{versionId}/reactivate` | models.reactivate | 204, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `GET /api/v1/model-versions/{versionId}/schema-files` | models.getSchemaFiles | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `GET /api/v1/model-versions/{versionId}/start-data-schema` | models.getStartSchema | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `GET /api/v1/models` | models.listModels | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
-| `GET /api/v1/models/{modelId}` | models.getModel | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `GET /api/v1/models/{modelId}/history` | models.getHistory | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `GET /api/v1/models/{modelId}/versions` | models.listVersions | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/capabilities` | Get effective BPMN capabilities and limits | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `POST /api/v1/deployments` | Deploy a new version of a BPMN model | 201, 400, 401, 403, 409, 413, 415, 422, 500, 503 |
+| `GET /api/v1/deployments/{deploymentId}` | Get a deployment and its validation report | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/model-validations` | Check whether a model can be deployed | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `GET /api/v1/model-versions/{versionId}` | Get a published model version | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/model-versions/{versionId}/archive` | Archive a model version | 204, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/model-versions/{versionId}/bpmn` | Download a version’s BPMN XML | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/model-versions/{versionId}/reactivate` | Reactivate an archived model version | 204, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/model-versions/{versionId}/schema-files` | Get the XSD files stored with a version | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/model-versions/{versionId}/start-data-schema` | Get the input schema for starting a version | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/models` | List visible BPMN models | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `GET /api/v1/models/{modelId}` | Get a BPMN model and its default version | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/models/{modelId}/history` | List a model’s deployment and version history | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/models/{modelId}/versions` | List visible versions of a model | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
 
 ### BPMN and XSD bundles
 
@@ -70,15 +72,15 @@ See [Call Activity modeling](/guides/modeling/#reuse-a-process-with-a-call-activ
 
 | Method and path | Operation | Response status |
 | --- | --- | --- |
-| `GET /api/v1/health/ready` | health.ready | 200, 503 |
+| `GET /api/v1/health/ready` | Check server readiness | 200, 503 |
 
 ## Process instances
 
 | Method and path | Operation | Response status |
 | --- | --- | --- |
-| `GET /api/v1/instances` | instances.list | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
-| `GET /api/v1/instances/{instanceId}` | instances.get | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `POST /api/v1/models/{modelId}/instances` | instances.start | 201, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
+| `GET /api/v1/instances` | List visible process instances | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `GET /api/v1/instances/{instanceId}` | Get a process instance and its execution history | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/models/{modelId}/instances` | Start a process instance | 201, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
 
 An authorized instance detail includes `decisionHistory` after its first committed Business Rule Task decision.
 Each entry contains `executionId`, `bpmnElementId`, `decisionTableId`, `ruleId`, `at` and, for a nested task, `scopePath`.
@@ -103,18 +105,18 @@ The server advertises `service-operation` for native BPMN Operation bindings and
 
 | Method and path | Operation | Response status |
 | --- | --- | --- |
-| `POST /api/v1/login` | session.login | 200, 400, 401, 403, 409, 413, 415, 422, 429, 500, 503 |
-| `POST /api/v1/logout` | session.logout | 204, 400, 401, 403, 409, 413, 415, 422, 429, 500, 503 |
-| `GET /api/v1/profile` | session.profile | 200, 400, 401, 403, 409, 413, 415, 422, 429, 500, 503 |
-| `GET /api/v1/session/csrf` | session.csrf | 200, 400, 401, 403, 409, 413, 415, 422, 429, 500, 503 |
+| `POST /api/v1/login` | Sign in and rotate the session | 200, 400, 401, 403, 409, 413, 415, 422, 429, 500, 503 |
+| `POST /api/v1/logout` | Sign out and revoke the current session | 204, 400, 401, 403, 409, 413, 415, 422, 429, 500, 503 |
+| `GET /api/v1/profile` | Get the current account profile | 200, 400, 401, 403, 409, 413, 415, 422, 429, 500, 503 |
+| `GET /api/v1/session/csrf` | Get a CSRF token | 200, 400, 401, 403, 409, 413, 415, 422, 429, 500, 503 |
 
 ## Message dispatches
 
 | Method and path | Operation | Response status |
 | --- | --- | --- |
-| `GET /api/v1/message-dispatches/{dispatchId}` | messageDispatches.get | 200, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
-| `POST /api/v1/message-dispatches/{dispatchId}/acceptance` | messageDispatches.accept | 200, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
-| `POST /api/v1/message-dispatches/{dispatchId}/attempts` | messageDispatches.retry | 200, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
+| `GET /api/v1/message-dispatches/{dispatchId}` | Get an outgoing message dispatch | 200, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
+| `POST /api/v1/message-dispatches/{dispatchId}/acceptance` | Confirm acceptance of an uncertain dispatch | 200, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
+| `POST /api/v1/message-dispatches/{dispatchId}/attempts` | Retry a failed outgoing dispatch | 200, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
 
 These administrative operations require an active administrator session. Retry a confirmed failure with its original outgoing ID, or submit an independently obtained transport reference for the adapter to verify an unknown outcome.
 
@@ -124,8 +126,8 @@ See the [dispatch reconciliation contract](/specification/http-admin-problems/#u
 
 | Method and path | Operation | Response status |
 | --- | --- | --- |
-| `POST /api/v1/messages` | messages.receive | 200, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
-| `GET /api/v1/messages/{receiptId}` | messages.receipt | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/messages` | Deliver a BPMN message | 200, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
+| `GET /api/v1/messages/{receiptId}` | Get a message receipt and its current state | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
 
 Authenticate using the sending account and its exact message type grant. Send `message: { namespace, id }`, `messageId`, and a JSON object `payload`. Use JSON strings for long and decimal fields. An identical retry returns the original receipt with its current state.
 
@@ -139,27 +141,27 @@ Follow the [purchase order walkthrough](/guides/integration/purchase-orders/) or
 
 | Method and path | Operation | Response status |
 | --- | --- | --- |
-| `POST /api/v1/profile/password` | administration.changePassword | 204, 400, 401, 403, 409, 413, 415, 500, 503 |
-| `GET /api/v1/roles` | administration.listRoles | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
-| `POST /api/v1/roles` | administration.createRole | 201, 400, 401, 403, 409, 413, 415, 500, 503 |
-| `GET /api/v1/roles/{roleKey}` | administration.getRole | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `PATCH /api/v1/roles/{roleKey}` | administration.renameRole | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `DELETE /api/v1/roles/{roleKey}` | administration.deleteRole | 204, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `GET /api/v1/users` | administration.listUsers | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
-| `POST /api/v1/users` | administration.createUser | 201, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `GET /api/v1/users/{userId}` | administration.getUser | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `PATCH /api/v1/users/{userId}` | administration.updateUser | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `DELETE /api/v1/users/{userId}` | administration.deleteUser | 204, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `POST /api/v1/users/{userId}/password` | administration.resetPassword | 204, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `PUT /api/v1/users/{userId}/roles` | administration.replaceRoles | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/profile/password` | Change the current account’s password | 204, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `GET /api/v1/roles` | List roles | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `POST /api/v1/roles` | Create a role | 201, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `GET /api/v1/roles/{roleKey}` | Get a role | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `PATCH /api/v1/roles/{roleKey}` | Rename a role without changing its key | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `DELETE /api/v1/roles/{roleKey}` | Delete an unused role | 204, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/users` | List accounts | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `POST /api/v1/users` | Create an account | 201, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/users/{userId}` | Get an account | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `PATCH /api/v1/users/{userId}` | Update an account | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `DELETE /api/v1/users/{userId}` | Delete an account | 204, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/users/{userId}/password` | Reset another account’s password | 204, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `PUT /api/v1/users/{userId}/roles` | Replace an account’s role memberships | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
 
 ## Service Tasks
 
 | Method and path | Operation | Response status |
 | --- | --- | --- |
-| `GET /api/v1/service-tasks/{executionId}` | serviceTasks.get | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `POST /api/v1/service-tasks/{executionId}/attempts` | serviceTasks.retry | 201, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `GET /api/v1/service-tasks/{executionId}/attempts/{attemptId}` | serviceTasks.getAttempt | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/service-tasks/{executionId}` | Get a Service Task execution | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/service-tasks/{executionId}/attempts` | Create another attempt for a Service Task | 201, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/service-tasks/{executionId}/attempts/{attemptId}` | Get an exact attempt for a Service Task | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
 
 When a Sub-Process is withdrawn, remaining Service Task attempts in it are visible as `withdrawn` to authorized readers.
 Their audit identifies a timer or Error Boundary Event, a Terminate End Event, or the source Error End Event through `boundaryEventId`, `terminateEventId` or `errorEventId`. An already-started handler may still act externally.
@@ -170,14 +172,14 @@ See the [scope deadline contract](/specification/mvp/#wf-014--intermediate-waits
 
 | Method and path | Operation | Response status |
 | --- | --- | --- |
-| `GET /api/v1/tasks/{taskId}` | worklist.get | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `POST /api/v1/tasks/{taskId}/attempts` | worklist.startAttempt | 201, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `GET /api/v1/tasks/{taskId}/attempts/{attemptId}` | worklist.getAttempt | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `POST /api/v1/tasks/{taskId}/claim` | worklist.claim | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `POST /api/v1/tasks/{taskId}/complete` | worklist.complete | 200, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
-| `GET /api/v1/tasks/{taskId}/history` | worklist.history | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `POST /api/v1/tasks/{taskId}/release` | worklist.release | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
-| `GET /api/v1/worklist` | worklist.list | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
+| `GET /api/v1/tasks/{taskId}` | Get a User Task and its available actions | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/tasks/{taskId}/attempts` | Open a fresh attempt for a User Task | 201, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/tasks/{taskId}/attempts/{attemptId}` | Get an exact attempt for a User Task | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/tasks/{taskId}/claim` | Claim an unassigned role-pool task | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/tasks/{taskId}/complete` | Complete a User Task with the current attempt | 200, 400, 401, 403, 404, 409, 413, 415, 422, 500, 503 |
+| `GET /api/v1/tasks/{taskId}/history` | List audit events for a User Task | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `POST /api/v1/tasks/{taskId}/release` | Release a claimed role-pool task | 200, 400, 401, 403, 404, 409, 413, 415, 500, 503 |
+| `GET /api/v1/worklist` | List available User Tasks | 200, 400, 401, 403, 409, 413, 415, 500, 503 |
 
 Worklist `dueAt` reflects the earliest active interrupting deadline that can withdraw a task.
 Authorized historical reads keep the withdrawn task and its audit event. The outer timeout task shows its own effective deadline.

@@ -1,0 +1,77 @@
+---
+import '@fontsource-variable/plus-jakarta-sans';
+import { withSiteBase } from '../../../lib/site-paths.ts';
+
+const base = import.meta.env.BASE_URL;
+const overview = withSiteBase('/reference/server/', base);
+const guide = withSiteBase('/guides/integration/server/', base);
+const schema = withSiteBase('/reference/getriebe.openapi.json', base);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Operations, parameters, and schemas for the Getriebe server HTTP API." />
+    <link rel="icon" href={withSiteBase('/favicon.svg', base)} />
+    <title>Server HTTP API | Getriebe</title>
+  </head>
+  <body>
+    <nav aria-label="Getriebe documentation">
+      <a class="overview" href={overview}>Getriebe documentation</a>
+      <a href={guide}>Server integration guide</a>
+      <a href={schema} download>OpenAPI JSON</a>
+    </nav>
+    <main>
+      <div id="api-reference" data-openapi={schema}></div>
+      <noscript>The interactive reference requires JavaScript. <a href={schema}>Download the OpenAPI document.</a></noscript>
+    </main>
+  </body>
+</html>
+
+<script>
+  import { init } from 'redoc/bundles/redoc.standalone.js';
+
+  const reference = document.getElementById('api-reference');
+  const schema = reference?.dataset.openapi;
+  if (reference && schema) {
+    init(schema, { disableTelemetry: true, hideDownloadButtons: true }, reference);
+  }
+</script>
+
+<style>
+  html {
+    color-scheme: light dark;
+  }
+
+  body {
+    margin: 0;
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    padding: 0.8rem clamp(1rem, 3vw, 2rem);
+    border-bottom: 1px solid light-dark(#dce7e5, #314359);
+    background: light-dark(#fdfdfd, #16273a);
+    font: 0.875rem/1.5 'Plus Jakarta Sans Variable', sans-serif;
+  }
+
+  a {
+    color: light-dark(#124e51, #b3f4e8);
+    text-underline-offset: 0.2em;
+  }
+
+  .overview {
+    font-weight: 700;
+    margin-inline-end: auto;
+  }
+
+  a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+</style>

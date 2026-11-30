@@ -7,7 +7,7 @@ description: "Compile and evaluate expressions over typed process data."
 
 Compile and evaluate expressions over typed process data.
 
-Source revision `b1e69ada79e7e2f4aef8e462436db188c8747be7`.
+Source revision `e4b93533ae5ff447083fc93b3b83aea428ac4221`.
 
 ## CompiledExpression
 

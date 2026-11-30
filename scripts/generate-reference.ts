@@ -162,7 +162,9 @@ for (const [path, operations] of Object.entries(spec.paths).sort(([a], [b]) => a
 }
 const api = [
   'This reference lists the Effect server operations at source revision `' + revisions.engine + '`.',
-  'Download [the full OpenAPI document](/reference/getriebe.openapi.json) for request and response schemas.',
+  '',
+  '[Browse the complete OpenAPI reference](/reference/server/openapi/) for parameters, request and response schemas, and payload examples.',
+  'You can also [download the OpenAPI JSON](/reference/getriebe.openapi.json).',
   '',
   'See the [HTTP session contract](/specification/http-session/) and the',
   '[server integration guide](/guides/integration/server/) for session and CSRF handling.',

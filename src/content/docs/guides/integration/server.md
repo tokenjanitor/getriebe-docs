@@ -65,6 +65,12 @@ instance_id=$(curl -fsS -b "$requester" -H "X-CSRF-Token: $requester_token" \
 The server returns 201 and the instance ID. Use a string for the exact
 decimal amount. An instance keeps the model version selected at start.
 
+If the response is lost or the server returns `503 commit-unknown`, the start may
+already have succeeded. Reconcile it against the application’s business
+records before starting again. Each successful start request creates a new
+instance. For a Task completion, keep the `attemptId` and read that exact
+attempt to determine whether the result was accepted.
+
 ## Claim and complete the review
 
 Filter the reviewer's worklist by the new instance. Claim the offered task
@@ -104,7 +110,7 @@ rmdir "$session_dir"
 
 For the next step, see how to [validate a model and manage its versions](/guides/modeling/).
 
-Look up requests and schemas in the [Server HTTP API reference](/reference/server/).
+Look up requests and schemas in the [Server HTTP API reference](/reference/server/openapi/).
 
 ## Read a Sub-Process execution path
 

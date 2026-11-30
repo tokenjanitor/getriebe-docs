@@ -65,6 +65,9 @@ Run `pnpm build` to produce the static files on their own.
 source revisions. The reference generator reads the declarations
 from the TypeScript workspace and calls the Effect server's OpenAPI
 export. The website builds from the checked-in generated files.
+The full HTTP reference at `/reference/server/openapi/` uses a pinned Redoc
+build bundled by Astro. It reads the same OpenAPI file the site offers for
+download and works on a static host.
 
 Use the Node.js version of the TypeScript source distribution to regenerate
 the reference. Check out the pinned revisions and build the TypeScript workspace using their README instructions. Then run from this project:
