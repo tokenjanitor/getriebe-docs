@@ -629,6 +629,11 @@ This record covers the [Service Task connector contract](mvp.md#service-task-con
 The tested TypeScript source revision is `57a3b9f75d1bc6124b8dca722b40399cec4309a7`.
 The Modeler revision is `5b265d2d983baf93a35c0919fc27382b9e14d55e`.
 
+The integration revision `c0244ecc619258d8e398d45d34c537f17c7e0526` combines the
+connector with BPMN Service Operations for registered handlers. The
+integration run repeated both live browser tests and both packaged-server
+profiles using the original browser export.
+
 | Check | Recorded result |
 | --- | --- |
 | Native Modeler | `npm run check` passed 38 browser tests with 13 integration cases skipped. The two targeted connector tests also passed against a live Effect server. They cover settings, compatible fields, undo and redo, export, reopening, deployment and an unavailable connection. The production build passed. |

@@ -124,7 +124,9 @@ Getriebe BPMN namespace
 </bpmn:serviceTask>
 ```
 
-A connector-bound task has no `getriebe:handler` attribute. Use the standard
+A connector-bound task uses the four connector attributes as its implementation
+binding. BPMN Operations and their declared faults are supported by registered
+handlers. Use the standard
 BPMN port declarations, sets and direct associations for its inputs and
 outputs. The Modeler reads and writes the four Getriebe attributes alongside
 the native task and BPMN data associations. The deployment stores the
