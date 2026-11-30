@@ -68,4 +68,17 @@ need their own evidence whenever they matter. A model result about
 [workflow soundness](/concepts/petri-nets/#workflow-nets-and-soundness)
 concerns the named model and property.
 
+## Maintain the verification checks
+
+| Check | What to revisit when the code changes | Tooling cost |
+| --- | --- | --- |
+| Exact Petri firing contracts | Changes to counter bounds, allocation order or place updates can invalidate the helper proofs. The full firing path also relies on code reasoning and runtime tests. | The Petri package pins LemmaScript 0.6.16 and uses Dafny 4.11.0. Unsupported source constructs limit how much code can be translated directly. |
+| Quint firing replay | Update the net fixtures and expected observations when binding or firing semantics change. The replay checks the sampled attempts and reports a mismatch by net, trace and step. | Quint 0.35.0 and its Rust simulator generate the selected traces. The TypeScript driver replays them against the library. |
+| Veil token identities | Keep the observed sets and immutable token names aligned with the TypeScript trace. A deliberate reuse of a retired ID checks that the comparison is sensitive to identity across steps. | Elan, Lake, Lean and Veil build the pinned solver dependencies on the first run. Later runs use the local build. |
+| Message and timer recovery | Update the model actions and the Effect schedules together when winner persistence, receipt handling or retry changes. The relay gives evidence at the database boundary for the two selected interruption points. | TLC adds Java and Apalache. The runtime suite uses a disposable database, and the relay cases require a loopback PostgreSQL connection. |
+
+The [Petri evidence](/specification/evidence/#net-001-evidence) and
+[message recovery evidence](/specification/evidence/#message-and-timer-recovery-evidence)
+pin the source revisions and give the commands and limits of the recorded results.
+
 [Run the available checks locally](/verification/run-locally/).

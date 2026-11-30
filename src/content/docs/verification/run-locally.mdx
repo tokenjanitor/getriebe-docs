@@ -53,6 +53,11 @@ permission to terminate its own sessions.
   [Veil v4.35.0](https://github.com/verse-lab/veil/releases/tag/v4.35.0).
   The first run fetches and builds the pinned dependencies, including the
   native cvc5 solver integration. Later runs reuse the local Lake build.
+- **Quint message and timer recovery.** Use Quint 0.35.0 for the five
+  fixed schedules. Use Java 21 for the TLC run. Quint uses the TLC bundled
+  with Apalache 0.62.4. The recovery regression runs on SQLite and
+  a disposable PostgreSQL database. Use a loopback database to include
+  the two PostgreSQL relay cases.
 - **Quint Sub-Process completion and recovery.** Use Quint 0.35.0.
   The driver runs two fixed schedules and samples 10,000 traces of up to
   20 steps with the Rust simulator.

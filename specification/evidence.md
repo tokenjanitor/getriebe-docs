@@ -624,6 +624,25 @@ These runs use local demo adapters. The dispatch result records the known
 handoff state at the adapter boundary. External delivery guarantees depend
 on the integration's own delivery and deduplication contract.
 
+## Message and timer recovery evidence
+
+This record extends the [BPMN Message evidence](#bpmn-message-evidence) for
+[WF-019](mvp.md#wf-019--message-or-timer) at TypeScript revision
+`de6c01b6d8b427b01acdf939950999fab6ad867b`. The earlier record covers ordinary
+reply and timer wins and restart around the decision. The added cases
+observe recovery when the outcome of the first reply transaction is unknown.
+
+| Kind | Result and scope | Reproduce |
+| --- | --- | --- |
+| Fixed schedules and sampling | Quint 0.35.0 passed five schedules and 1,000 Rust-backed samples of up to 12 transitions. They cover reply wins before and at the deadline, timer-first handling, replay, and restart after either a committed or rolled-back reply. | `pnpm --filter @getriebe/server verify:message-timer`. For sampling, run `quint run apps/server/verification/message_timer.qnt --backend=rust --seed=0x20261130 --max-samples=1000 --max-steps=12`. |
+| Full finite exploration | TLC exhausted 15 distinct reachable states, with 37 generated and zero left queued. A weakened replay rule produces two reply continuations after a lost acknowledgement and restart. The model covers one exchange and one wait. It assumes atomic storage of the winner, receipt and continuation. | `pnpm --filter @getriebe/server verify:message-timer:tlc` with Java 21 and Quint 0.35.0. The server README records the counterexample command. |
+| Effect regression | The shared test runs both unknown outcomes on SQLite and PostgreSQL with injected faults. After reopening the store, a committed reply keeps its original consumed receipt. After rollback, the timer can win and replay records the reply as late. The test checks the stored workflow and reads the resolution and tasks through HTTP. | Build the workspace and run `pnpm exec vitest run apps/server/test/message-race.test.ts`. Set `GETRIEBE_TEST_POSTGRES_URL` to a disposable database for the PostgreSQL runs. |
+| PostgreSQL transaction boundary | Two additional Effect cases use a local plaintext TCP relay. The relay interrupts the reply transaction before forwarding `COMMIT` or after PostgreSQL acknowledges it. The cases exercise the native adapter and corroborate the injected outcomes at the database boundary. | Use the same test command and a disposable loopback PostgreSQL database. The integrated `pnpm check` passed 417 tests with SQLite and PostgreSQL 18.7. |
+
+A broader model with multiple wait activations or competing workers would
+provide a target for an inductive proof. The recorded runtime tests exercise
+ordered transactions and store recovery for the selected schedules.
+
 ## HTTP / REST connector evidence
 
 This record covers the [Service Task connector contract](mvp.md#service-task-connectors).
