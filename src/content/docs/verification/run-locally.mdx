@@ -45,8 +45,9 @@ permission to terminate its own sessions.
   It samples traces of the fixed Petri net and replays selected traces
   against the TypeScript implementation.
 - **LemmaScript code check.** Put Dafny 4.11.0 on `PATH`. The driver
-  uses LemmaScript 0.6.12 and checks a temporary copy of the runtime
-  token-allocation helper.
+  uses the LemmaScript version pinned in the Petri package. It checks
+  the runtime token counter, allocation sequence and per-place update
+  directly in the TypeScript sources.
 - **Veil firing model and traces.** Build Veil at
   [revision `b1128cc5`](https://github.com/verse-lab/veil/tree/b1128cc5e0df337443b268e3c78dd2aaabf2706e)
   using its lockfile and Lean 4.35.0. Run `lake build Veil` in that checkout.

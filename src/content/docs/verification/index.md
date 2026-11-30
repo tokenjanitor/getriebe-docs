@@ -51,7 +51,7 @@ and its [evidence record](/specification/evidence/#check-001-and-check-002-evide
 | Kind | Example | Scope |
 | --- | --- | --- |
 | Model analysis | The Lean dispatch proof checks whether only the current attempt can advance the model. | One Service Task, up to two attempts and one orderly restart. Acceptance and progress form a single model step. |
-| Implementation check | LemmaScript and Dafny check the token allocation helper in the TypeScript source. | The counter result under validated integer inputs and the verifier's translation. |
+| Implementation check | LemmaScript and Dafny check three helpers used by TypeScript Petri firing. | The bounded counter, the allocated ID sequence and the token ID set update at one place, under the stated inputs and the verifier's translation. |
 | Model-to-implementation check | The firing driver replays sampled Quint traces against the TypeScript Petri library. | The fixed net and replayed traces. |
 | Test | The real HTTP suite checks session flows, workflow progress, and persistence on selected SQLite and PostgreSQL cases. | The exercised configurations and observations at the pinned revision. |
 

@@ -125,7 +125,7 @@ and compares two projected firing, drain and rejection traces of the actual
 library. These projections compare the actions and observed set partitions.
 [Veil model and trace evidence](/specification/evidence/#net-001-evidence)
 
-## Check a contract on the TypeScript allocation helper
+## Check contracts on TypeScript token operations
 
 ```sh
 pnpm --filter @getriebe/petri verify:lemma
@@ -135,7 +135,13 @@ Take a current allocation position of `8` and a limit of `10`. Requesting
 two positions succeeds with the counter at `10`. Requesting three fails and
 leaves it at `8`. LemmaScript translates the source and its contract to
 Dafny, which checks these rules for all inputs satisfying the stated
-precondition. The contract covers the bounded counter used by `PetriNet.fire`.
+precondition.
+
+The same command checks which IDs the allocation helper returns and
+which IDs the place update retains. In a self-loop with tokens `{3, 7}`,
+binding `7` and allocating `8` gives `{3, 8}`. The place helper's
+contract specifies membership for every ID. A runtime regression checks
+the complete `PetriNet.fire` call for this example.
 [Implementation check](/specification/evidence/#net-001-evidence)
 
 ## Observe an uncertain PostgreSQL commit
