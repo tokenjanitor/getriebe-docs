@@ -26,7 +26,7 @@ unchecked items are planned.
 - [x] Message Start Events with versioned message contracts
 - [x] Send Tasks and correlated Intermediate Message Catch Events
 - [ ] *Exploring* · Receive Tasks and Message Throw Events
-- [ ] *Exploring* · Non-interrupting Boundary Timer Events
+- [x] One-shot non-interrupting Boundary Timer Events on User Tasks
 - [x] BPMN Error End Events and interrupting Error Boundary Events on Call Activities
 - [x] Service Task faults declared by BPMN Operations
 - [x] Event-Based Gateways for message-or-timeout decisions
@@ -59,6 +59,7 @@ unchecked items are planned.
 - [x] Browser-based BPMN editing, import, and export
 - [x] Embedded decision table and Script Task editing
 - [x] Intermediate timers, Sub-Process deadlines, and Terminate End Events
+- [x] Editing non-interrupting Boundary Timer Events on User Tasks
 - [x] Server-side validation, deployment, and loading of deployed model versions
 - [x] Call Activity editing with server-side target selection and manual offline entry
 - [x] Editing BPMN Error End Events and Error Boundary Events on Call Activities

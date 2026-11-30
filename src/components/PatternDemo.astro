@@ -29,7 +29,7 @@ const descriptionId = kind + '-description';
           data-edge={typeof edge === 'string' ? undefined : edge.id} marker-end={`url(#${marker})`} />)}
       </g>
       <g class="nodes">
-        {diagram.nodes.map(({ id, shape, label, x, y, labelAt }) => (
+        {diagram.nodes.map(({ id, shape, label, x, y, labelAt, nonInterrupting }) => (
           <g transform={`translate(${x} ${y})`} data-node={id}>
             {shape === 'start' || shape === 'end' || shape === 'terminate' ? (
               <>
@@ -45,8 +45,8 @@ const descriptionId = kind + '-description';
               </>
             ) : shape === 'timer' ? (
               <>
-                <circle class="symbol" r="15" />
-                <circle class="symbol" r="11.5" />
+                <circle class="symbol" r="15" stroke-dasharray={nonInterrupting ? "4 3" : undefined} />
+                <circle class="symbol" r="11.5" stroke-dasharray={nonInterrupting ? "4 3" : undefined} />
                 <path class="clock-hand" d="M0 -7V0L5 3" />
                 <text x={labelAt?.[0]} y={labelAt?.[1]}>{label}</text>
               </>

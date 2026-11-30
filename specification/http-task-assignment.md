@@ -60,8 +60,10 @@ a forbidden action or invalid CSRF token can return 403. The
 An activation with a deadline includes `dueAt` as a UTC timestamp with
 milliseconds. It is the earliest of the task's own interrupting deadline
 and the interrupting deadlines of its active enclosing scopes. An
-Intermediate Timer Catch Event is a separate path. Claim, release, role
-changes and a new input attempt retain the task's deadline. The Worklist contains eligible open work. After a timer
+Intermediate Timer Catch Event is a separate path. A non-interrupting
+Boundary Timer schedules a reminder outside this Worklist deadline. Its
+firing is visible in the instance's `reminderHistory`. Claim, release,
+role changes and a new input attempt retain the task's deadline. The Worklist contains eligible open work. After a timer
 interrupts a task, an authorized historical read shows `state: "withdrawn"`,
 the deadline and no available actions. The task detail has no
 `currentAttempt`. Its previous attempt can be read by ID with state

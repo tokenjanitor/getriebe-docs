@@ -337,9 +337,10 @@ outgoing flow of the Sub-Process once. An interrupting Boundary Timer
 attached to a Sub-Process starts on scope activation. When it fires, it
 makes the same withdrawal and enables its own outgoing flow.
 
-When processing a due intermediate wait, the runtime checks its active
-containing scopes and their deadlines in the same transition. If the wait
-and its enclosing interrupting deadline are both due, the deadline wins.
+When processing a due intermediate wait or non-interrupting User Task
+reminder, the runtime checks the active enclosing scope deadlines in the
+same transition. A due interrupting scope deadline takes precedence over
+that wait or reminder.
 Confirmation and escalation compete through the durable scope execution.
 Confirmation can win after the deadline time if its transaction commits
 first.
@@ -564,6 +565,37 @@ its exchange closes. A buffered receipt becomes cancelled and remains
 readable. Another delivery for the cancelled exchange is rejected.
 Receipt state, correlation, winner and workflow changes share the
 durable transition.
+
+### WF-020 — One-shot User Task reminder
+
+A User Task with a non-interrupting Boundary Timer schedules one reminder
+at activation. The due time is the activation time plus the fixed
+duration. The activation ID, model version and pending due time survive
+snapshot restore. Assignment changes and new attempts keep the same
+schedule. A later visit through Sequence Flow gets a fresh activation and
+schedule.
+
+At or after the due time, the timer can consume its pending occurrence
+and start its outgoing path once. The User Task and its current attempt
+remain active. If task completion commits first, it removes a pending
+reminder. A reminder path that has started remains part of the containing
+scope. Ordinary process or scope completion waits for its remaining
+work. A modeled scope withdrawal removes outstanding work on that path.
+
+The first committed transition determines whether the reminder starts.
+When the runtime processes a due reminder and an enclosing interrupting
+scope deadline is also due, the deadline wins. The Effect server commits
+the new path, timer removal and reminder history together. Replay of an
+obsolete or consumed occurrence leaves the workflow unchanged.
+[WF-014](#wf-014--intermediate-waits-and-sub-process-withdrawal) defines
+the scope withdrawal contract.
+
+The Worklist's `dueAt` shows the earliest applicable interrupting
+deadline. Instance detail records activated reminders with scheduled and
+actual firing times. The Behavior Checker explores the optional branch
+and both ways of finishing the scope with an untimed control-flow model.
+See [BPMN-025](../catalogues/bpmn-features.md#bpmn-025--non-interrupting-boundary-timer-on-a-user-task)
+and the [one-shot Boundary Timer evidence](evidence.md#one-shot-boundary-timer-evidence).
 
 ## Process data
 

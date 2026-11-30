@@ -141,7 +141,7 @@ export const patternRules: Record<PatternName, Rules> = {
       ],
     },
     confirmedWaiting: {
-      ...atEnd('Confirmation withdraws the waiting reminder and reaches Order approved.'),
+      ...atEnd('Confirmation expires the pending reminder and reaches Order approved.'),
       path: 'regular', withdrawn: ['reminder', 'deadline'],
     },
     confirmedSending: {

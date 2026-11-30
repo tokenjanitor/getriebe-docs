@@ -268,36 +268,42 @@ and the [parallel review and decision evidence](/specification/evidence/#embedde
 ## Confirm an order with reminder and escalation
 
 Run the [combined order example](#run-and-revise-the-order) with the demo
-accounts. Its `send-confirmation-reminder` handler records a successful
-invocation in the instance's Service Task history. Connect a notification
-handler for an external delivery integration.
+accounts. The shared-review order uses the same confirmation scope. Its
+demo handler records a successful **Send confirmation reminder**
+invocation in the Service Task history.
 
-1. Start as `requester` with `{"amount":"9500"}`. Claim and approve the
-   budget and purchasing reviews as `budget` and `einkauf`.
-2. In **Await order confirmation**, the split opens **Confirm order** and
-   starts the 30-second reminder wait. The Worklist shows the Sub-Process's
-   one-minute deadline on **Confirm order**.
-3. Complete **Confirm order** before the wait fires in one run. The
-   Terminate End Event withdraws the wait and continues to **Order
-   approved**. In a separate run, wait 30 seconds. Read `serviceTasks` in
-   the [instance detail](/reference/server/#process-instances) to see
-   **Send confirmation reminder**. Complete the still-open confirmation.
-4. In another run, leave **Confirm order** open for the full minute. The
-   attached timer withdraws it and any remaining reminder work. Complete
-   **Senior sign-off** as `senior-reviewer`. If you claimed the original
-   confirmation, its history shows the withdrawal and the Boundary Event.
+1. For the combined order, start as `requester` with `{"amount":"9500"}`.
+   Claim and approve the budget and purchasing reviews as `budget` and
+   `einkauf`. **Confirm order** opens with the one-minute deadline in the
+   Worklist.
+2. Confirm before 30 seconds. The pending reminder expires and the order
+   completes. In a fresh instance, wait 30 seconds and inspect
+   `reminderHistory` and `serviceTasks` in the
+   [instance detail](/reference/server/#process-instances). The reminder
+   has started and you can still complete the original task.
+3. To observe a running reminder, use a demonstration handler that
+   waits before returning. Confirm while the handler is running. The
+   Terminate End Event withdraws the work and approves the order
+   immediately. The Service Task history shows the withdrawn attempt.
+4. Leave confirmation open for one minute. The outer deadline withdraws
+   the confirmation scope and opens **Senior sign-off**. Claim and
+   complete that task as `senior-reviewer`. If you revisit the original
+   confirmation, its history identifies the event that withdrew it.
 
-For a restart walkthrough, run the demo with `GETRIEBE_STORAGE=sqlite` and
-a persistent `GETRIEBE_SQLITE_PATH`. Stop the server after **Confirm order**
-appears and before the reminder is due. Wait until the deadline shown in
-the Worklist has passed, then restart with the same database. **Senior
-sign-off** appears outside the original scope. With both timers due at
-restart, the deadline wins and the reminder activation is skipped.
+To reproduce the restart case, run with durable SQLite, stop the server
+after **Confirm order** opens and restart after its one-minute Worklist
+deadline. The stored scope deadline wins when both timers are due and
+**Senior sign-off** appears without a reminder firing.
 
-To edit the model, select **Await order confirmation** and choose **Edit
-deadline**. Select the Intermediate Timer Catch Event to edit its
-duration. Inside the Sub-Process, use the End Event replacement menu to
-choose **Terminate End Event**. Explore both cancellation paths in
+To model the reminder, select **Confirm order** and choose **Add
+deadline**. On the Boundary Timer, turn off **Interrupt activity** and
+set **Duration** to `PT30S`. Connect the event to **Send
+confirmation reminder** inside **Await order confirmation**. Its dashed
+border shows that the task stays open when the timer fires. Connect
+**Confirm order** to the inner **Terminate End Event** so completing
+confirmation withdraws outstanding reminder work. Select **Await order
+confirmation** and choose **Edit deadline** to edit its interrupting
+one-minute escalation. Explore both exits in
 [Cancel Region](/concepts/patterns/#cancel-region-wcp-25).
 
 ## Evaluate a Script Task

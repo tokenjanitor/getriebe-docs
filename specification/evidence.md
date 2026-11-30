@@ -709,3 +709,62 @@ GETRIEBE_HTTP_FAULT_LIVE=true GETRIEBE_TEST_HTTP_FAULT_BPMN="$exported_bpmn" \
 Then set `GETRIEBE_TEST_HTTP_FAULT_BPMN` to the same export path in the
 TypeScript HTTP fault suite. Its own local service supplies both the
 success and fault responses.
+
+## One-shot Boundary Timer evidence
+
+This record covers [WF-020](mvp.md#wf-020--one-shot-user-task-reminder),
+[BPMN-025](../catalogues/bpmn-features.md#bpmn-025--non-interrupting-boundary-timer-on-a-user-task),
+and [CAP-024](capabilities.md). The TypeScript source revision is
+`38250ab5e1740cebdf3628b26aad1e367f824e75` and the Modeler revision is
+`a0fa81d95f9534391cc4041494db030d70761559`.
+
+| Path | Recorded result |
+| --- | --- |
+| Confirm before the reminder | The existing attempt completes the order. The pending reminder is removed and the handler has zero invocations. |
+| Let the reminder fire | `reminderHistory` records the Boundary Event, pinned model version, task activation, scope, due time, and firing time. The same confirmation task and attempt remain usable. Its Worklist deadline stays at one minute. |
+| Confirm with the handler running | The inner Terminate End Event withdraws the service attempt and the order completes immediately. A separate scope probe returns a late handler result with a typed output and confirms that it writes no data. |
+| Let the outer deadline win | An in-flight reminder is withdrawn. On restart with both timers due, the handler has zero invocations and no reminder entry is recorded. **Senior sign-off** opens outside the withdrawn scope. |
+
+The TypeScript check passed 377 tests in 65 files. The controlled-clock
+HTTP cases ran both packaged models under SQLite and PostgreSQL 18.7.
+The exported parallel-review model passed the same five cases under
+each database. Additional probes cover first committed transition,
+restart before and after firing,
+stale candidates, separate regular branch completion and a fresh
+activation on a Sequence Flow revisit. The Behavior Checker represents an
+optional, one-shot branch and verifies both regular draining of that branch
+and withdrawal at an inner Terminate End Event. Its abstraction omits
+time, escalation priority, storage and replay.
+
+Chromium verifies the dashed double circle, **Interrupt activity** and
+the export and reopen roundtrip. The live server accepts that export and
+reports attachment, time-cycle and duplicate-timer findings at the
+affected events. The combined example runs through the React Worklist
+after Modeler export and deployment. The minimal fixture, both packaged
+models and the Modeler export pass the [normative BPMN 2.0.2 schema](https://www.omg.org/spec/BPMN/2.0.2/).
+
+Use a disposable PostgreSQL database for
+`GETRIEBE_TEST_POSTGRES_URL`. Run these checks from the TypeScript
+workspace after building the packages:
+
+```sh
+pnpm exec vitest run apps/server/test/confirmation-reminder.test.ts apps/server/test/timers.test.ts
+pnpm exec vitest run packages/workflow/test/timers.test.ts packages/model-check/test/behavior.test.ts
+```
+
+For browser reproduction, start the controlled-clock Effect server in
+`apps/server/test-support/deadline-browser-server.ts`. Point
+`GETRIEBE_TEST_CLOCK_FILE` at a file containing UTC epoch milliseconds.
+Serve the Worklist lab with `GETRIEBE_API_ORIGIN` set to that server.
+From the Modeler workspace, set `GETRIEBE_DEV_PROXY` to the server origin,
+`GETRIEBE_WORKLIST_ORIGIN` to the Worklist origin and
+`GETRIEBE_PARALLEL_EXAMPLE` to the packaged parallel-review example.
+Run:
+
+```sh
+npm run test:integration -- --grep 'runs an exported order with parallel reviews' --workers 1
+```
+
+Set `GETRIEBE_PARALLEL_EXPORT` to save the Chromium export.
+Use that file as `GETRIEBE_CONFIRMATION_EXPORT` when repeating the
+parallel-review HTTP cases.

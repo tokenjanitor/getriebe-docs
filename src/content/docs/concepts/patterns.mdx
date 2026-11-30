@@ -113,9 +113,10 @@ and restart, use the [order deadline tutorial](/tutorials/model-a-process/deadli
 
 ## Cancel Region (WCP-25)
 
-The **Await order confirmation** Sub-Process is the region. Its parallel
-split starts **Confirm order** and the 30-second reminder wait. The
-attached **1 min deadline** withdraws outstanding work inside the region
+The **Await order confirmation** Sub-Process is the region. A 30-second
+non-interrupting Boundary Timer on **Confirm order** starts the reminder
+path while the task stays open. The **1 min deadline** on the Sub-Process
+withdraws outstanding work inside the region
 and opens **Senior sign-off** outside it. The revised workflow patterns
 catalogue describes this as **Cancel Region**. [Workflow Control-Flow Patterns, WCP-25](https://pure.tue.nl/ws/portalfiles/portal/2456784/710796038377571.pdf).
 

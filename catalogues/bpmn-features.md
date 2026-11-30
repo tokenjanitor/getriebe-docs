@@ -178,8 +178,9 @@ minutes and seconds, with up to three fractional digits on seconds. A day
 is 24 elapsed hours. Examples are `"PT48H"`, `"P1DT12H"` and `"PT0.5S"`.
 The duration range is 1 through 315,537,897,599,999 milliseconds, subject to
 the absolute due-time range at activation. The profile excludes calendar
-units, negative and zero durations, dynamic expressions, `timeDate`,
-`timeCycle`, and non-interrupting events. The dialect is a Getriebe
+units, negative and zero durations, dynamic expressions, `timeDate`, and
+`timeCycle`. The separate [non-interrupting profile](#bpmn-025--non-interrupting-boundary-timer-on-a-user-task)
+uses the same duration syntax. The dialect is a Getriebe
 interoperability constraint expressed through BPMN's standard language
 declaration. See [WF-009](../specification/mvp.md#wf-009--interrupting-user-task-deadline).
 
@@ -375,3 +376,23 @@ Event or a Timer Catch Event with a fixed positive duration. Its two
 unconditional paths each lead to a catch with no other incoming flow.
 The server stores one committed winner for the wait. See BPMN 2.0.2
 §10.6.6 and [WF-019](../specification/mvp.md#wf-019--message-or-timer).
+
+## BPMN-025 — Non-interrupting Boundary Timer on a User Task
+
+A standard Boundary Event with `cancelActivity="false"` starts a path in the
+containing scope while its attached User Task stays active. The dashed
+double circle denotes the non-interrupting mode. See the Timer Event
+and Boundary Event rules in [BPMN 2.0.2](https://www.omg.org/spec/BPMN/2.0.2/PDF),
+§§10.5.3–10.5.4 and 13.3.4.
+
+Use one Timer Event Definition with the fixed positive `timeDuration`
+from [BPMN-012](#bpmn-012--interrupting-boundary-timer). Attach it to a
+regular User Task on the same process level. The event needs one
+unconditional outgoing Sequence Flow and no incoming Sequence Flow.
+The single-timer-per-activity limit applies to both modes. Standard Loop
+and Multi-Instance Characteristics on the attached task are outside this
+profile. A graph loop can revisit the User Task and schedule a new
+reminder. The additional path can finish independently.
+
+The import requires `boundary-timer` and `non-interrupting-boundary-timer`. See the
+[execution contract](../specification/mvp.md#wf-020--one-shot-user-task-reminder).

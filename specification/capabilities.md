@@ -32,6 +32,7 @@ revision. Restart protection applies to supported durable configurations.
 | CAP-021 Message or timer | [WF-019](mvp.md#wf-019--message-or-timer), [BPMN-024](../catalogues/bpmn-features.md#bpmn-024--event-based-gateway) | Exclusive two-way wait with a one-shot relative timer and durable winner. Import capability `message-or-timer`. |
 | CAP-022 BPMN Service Operations | [WF-008](mvp.md#wf-008--service-work), [BPMN-007](../catalogues/bpmn-features.md#bpmn-007--service-task) | Local Operations, structured XSD Messages and explicit Errors. Import capability `service-operation`. |
 | CAP-023 HTTP service faults | [HTTP fault mapping](mvp.md#http-fault-mapping) | Version 1 HTTP connector, explicit status and top-level exact JSON string matching. Import capability `http-service-fault`. |
+| CAP-024 Non-interrupting User Task reminder | [WF-020](mvp.md#wf-020--one-shot-user-task-reminder), [BPMN-025](../catalogues/bpmn-features.md#bpmn-025--non-interrupting-boundary-timer-on-a-user-task) | One fixed-duration Boundary Timer per regular User Task. Import capability `non-interrupting-boundary-timer`. |
 
 The TypeScript server advertises `personal-assignment` separately from
 `user-task`; a model with a Human Performer requires both capabilities.
@@ -58,6 +59,7 @@ govern concrete execution.
 | TypeScript Workflow, Effect server, Modeler and Getriebe Admin | CAP-018 | SQLite, PostgreSQL 18.7 and Chromium. See the [BPMN Error evidence](evidence.md#bpmn-error-evidence) for exact revisions. | Error routing through the active call chain, durable withdrawal, failed instances and native authoring. |
 | TypeScript Workflow, Effect server and Modeler | CAP-019 to CAP-021 | SQLite, PostgreSQL and Chromium. See the [message evidence](evidence.md#bpmn-message-evidence) for exact revisions and configurations. | Versioned starts, dispatch and reply correlation, atomic message-or-timer selection and native online and offline editing. |
 | TypeScript Workflow, Effect server, Modeler and Getriebe Admin | CAP-022 and CAP-023 | SQLite, PostgreSQL 18.7 and Chromium. See the [service fault evidence](evidence.md#modeled-service-fault-evidence) for exact revisions. | Native Operation and connector authoring, exact error routing, durable outcomes, and the local delivery reservation walkthrough. |
+| TypeScript Workflow, Effect server, Modeler and Worklist | CAP-024 | SQLite, PostgreSQL and Chromium. Source revisions and configuration are under [one-shot Boundary Timer evidence](evidence.md#one-shot-boundary-timer-evidence). | One-shot reminder scheduling and history, durable scope precedence, native BPMN editing and both packaged order variants. |
 
 See the [evidence index](evidence.md) for proof and test status. Delivery of a
 capability does not itself change the recorded coverage of any property.
