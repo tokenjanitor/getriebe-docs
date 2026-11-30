@@ -19,5 +19,8 @@ login and the current session. The
 [HTTP worklist representation](/specification/http-task-assignment/#worklist-http-representation)
 also supports a worklist you build yourself.
 
+Use [Connectors](/guides/integration/connectors/) to call an external HTTP
+service from a native BPMN Service Task.
+
 The [purchase order walkthrough](/guides/integration/purchase-orders/)
 exercises ERP intake, typed dispatch and the message-or-timer result.

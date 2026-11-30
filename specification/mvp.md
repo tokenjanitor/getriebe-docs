@@ -90,8 +90,8 @@ iteration, creates a distinct task.
 
 ### WF-008 — Service work
 
-A Service Task calls a registered typed handler with the frozen inputs of its
-attempt. A valid accepted result can advance the process. Handler failure,
+A Service Task uses a registered typed handler or connector with the frozen
+inputs of its attempt. A valid accepted result can advance the process. Handler failure,
 invalid output, a data conflict or an unknown external outcome cannot advance
 the process and must be visible. Each attempt has its own identity and at most
 one attempt is actively tracked for a task execution at a time.
@@ -102,6 +102,74 @@ outside the data-store transaction. The contract gives no general guarantee of
 exactly-once external effects, execution timeout, or external cancellation.
 A technical attempt failure does not by itself establish a BPMN Activity
 failure or BPMN Error event.
+
+#### Service Task connectors
+
+A Service Task uses a connector when it declares these attributes in the
+Getriebe BPMN namespace
+`https://tokenjanitor.github.io/getriebe/bpmn/extensions/v1`.
+
+| Attribute | Value |
+| --- | --- |
+| `getriebe:connector` | Registered connector ID, such as `http-rest` |
+| `getriebe:connectorVersion` | Exact connector contract version, such as `1` |
+| `getriebe:connection` | Environment-specific server connection name |
+| `getriebe:connectorConfig` | JSON object of connector settings as strings, escaped as XML attribute text |
+
+```xml
+<bpmn:serviceTask id="readStock" getriebe:connector="http-rest"
+  getriebe:connectorVersion="1" getriebe:connection="inventory"
+  getriebe:connectorConfig="{&quot;method&quot;:&quot;GET&quot;,&quot;path&quot;:&quot;stock&quot;}">
+  <!-- Native BPMN ioSpecification, dataInputAssociation and dataOutputAssociation -->
+</bpmn:serviceTask>
+```
+
+A connector-bound task has no `getriebe:handler` attribute. Use the standard
+BPMN port declarations, sets and direct associations for its inputs and
+outputs. The Modeler reads and writes the four Getriebe attributes alongside
+the native task and BPMN data associations. The deployment stores the
+exported BPMN and exposes it through the model version's BPMN endpoint.
+
+The authenticated `GET /api/v1/capabilities` response includes a
+`connectors` array. Each entry exposes the connector ID, version, label,
+named connections, required text settings, any allowed values or patterns,
+and accepted port kinds per direction. For an HTTP task, the author defines
+port names and types that match the target's JSON interface. The server
+validates a binding against the same description on deployment and before
+invocation. The catalog omits base URLs, headers, secret references and
+credential values. Connector descriptions and settings are public to
+authenticated authors, so keep credentials in server-side connection
+configuration.
+
+In a composed Effect server, `ServerOptions.serviceConnectors` registers
+additional `ServiceConnector` implementations by exact ID and version.
+A connector supplies the description, available connection names and an
+`invoke` function. Invocation receives the model binding, the task's typed
+port contract, frozen inputs and the existing Service Task attempt context.
+It returns typed process data or a `ConnectorFailure`. Activation, audit,
+result validation, scope fencing and advancement remain part of the shared
+Service Task worker. Registered Service Task handlers keep their
+`getriebe:handler` binding. For a connector attempt the history field
+`handler` carries the connector ID.
+
+`http-rest` version `1` accepts `method` (`GET` or `POST`) and a
+static `path` of nonempty relative segments. A segment contains ASCII
+letters, digits, periods, underscores, tildes or hyphens and cannot be
+`.` or `..`. The connection supplies a fixed HTTP(S) base and optional
+authentication header. The connector issues one request per attempt with
+a 10-second deadline and a 1 MiB response-body limit. It accepts a
+successful status with a JSON object matching the declared output fields,
+or an empty body when the task has no outputs. It discards other fields.
+If a mapped string or string-list item contains the configured secret
+verbatim, the connector rejects the response.
+
+Attempts record `service-connector-http`, `service-connector-transport`
+or `service-connector-response` for HTTP statuses, transport failures or
+invalid responses. The attempt is `failed` for HTTP 4xx and read failures.
+A POST transport error, 3xx, 5xx or invalid success response is `unknown`
+because the external service may have acted. An unavailable binding or
+connection fails before sending a request. The same existing attempt
+recovery and explicit retry rules apply. See the [HTTP connector guide](/guides/integration/connectors/).
 
 ### WF-009 — Interrupting User Task deadline
 
