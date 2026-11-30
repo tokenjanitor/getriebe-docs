@@ -33,7 +33,7 @@ target when it identifies the code and artifact unambiguously.
 ## Current TypeScript server
 
 The maintained TypeScript server uses Effect in `apps/server` under
-`@getriebe/server`. Fastify and NestJS remain as archival implementations.
+`@getriebe/server`.
 Paths and commands in the historical records below refer to their pinned
 revisions.
 
@@ -103,8 +103,8 @@ Lean axioms).
 
 The shared test `a late result cannot advance the workflow while its
 replacement is running` in `apps/server-test/support/service-dispatch.ts`
-follows one model trace over HTTP against Fastify, NestJS and Effect, each
-on SQLite and PostgreSQL. It checks that the original attempt remains
+follows one model trace over HTTP against the Effect server on SQLite and
+PostgreSQL. It checks that the original attempt remains
 unknown and only the retry's result is persisted and advances the workflow.
 A controllable handler sets the order of the two returns.
 
@@ -112,7 +112,7 @@ A controllable handler sets the order of the two returns.
 
 The shared [STORE-001](mvp.md#store-001--atomic-changes) integration test in
 `apps/server-test/support/commit-outcome.ts` runs an actual User Task
-completion over HTTP against Fastify, NestJS and Effect with PostgreSQL.
+completion over HTTP against the Effect server with PostgreSQL.
 A TCP relay cuts the database connection either before forwarding `COMMIT`
 or after PostgreSQL acknowledges it and before the application receives
 the acknowledgement. Both cases return `503 commit-unknown` after one
@@ -120,11 +120,12 @@ completion attempt. The subsequent API reads show either the entire old
 state or the completed task and attempt, result, workflow progress and one
 success audit event.
 
-The six cases passed on TypeScript revision `9edb2ddfd18d6db10dcdd34b50af2bb4313d5616`
+Both Effect cases passed on TypeScript revision `9edb2ddfd18d6db10dcdd34b50af2bb4313d5616`
 with Node 26.13.1 and PostgreSQL 18.7. After building
 the TypeScript workspace, point `GETRIEBE_TEST_POSTGRES_URL` at a disposable
 loopback database and run
-`pnpm exec vitest run -t 'lost PostgreSQL commit response'`.
+`pnpm exec vitest run apps/server-effect/test -t 'lost PostgreSQL commit response'`
+at that revision. Use `apps/server/test` for the maintained server.
 These tests exercise the driver and the transaction boundary on a local
 plaintext connection with controlled interruption points.
 
@@ -145,9 +146,8 @@ imported BPMN models, including parallel End Events, a concrete XOR failure,
 a potentially spurious XOR failure, looping and a search budget hit.
 At the historical evidence revision above, `apps/server/test/models.test.ts`
 checks that validation and deployment share the policy and that a rejected
-model creates no new usable version. That test now lives with the archived
-Fastify server at `apps/server-fastify/test/models.test.ts`. The maintained
-Effect server applies the deployment policy in `apps/server/src/http/models.ts`.
+model creates no new usable version. The maintained Effect server applies the
+deployment policy in `apps/server/src/http/models.ts`.
 The checker tracks token counts at sequence flows, assumes that activities can
 complete and separates results for literal and data-dependent branches. Its default
 limits are 1,000 states, 10,000 attempts and 64 live tokens per marking. An
