@@ -787,3 +787,42 @@ npm run test:integration -- --grep 'runs an exported order with parallel reviews
 Set `GETRIEBE_PARALLEL_EXPORT` to save the Chromium export.
 Use that file as `GETRIEBE_CONFIRMATION_EXPORT` when repeating the
 parallel-review HTTP cases.
+
+## Sequential review evidence
+
+The [Multi-Instance User Task contract](mvp.md#wf-010--multi-instance-user-task)
+covers sequential opening, fixed roles and the existing parallel lookup.
+The [modeling walkthrough](/guides/modeling/#review-order-positions-sequentially)
+uses the same BPMN file as the Worklist demonstration.
+
+Source revisions are TypeScript `276595cddb664175f9a903a11e83c4593f9dd564`
+and Modeler `ae2dfa02c67262d7bbf145e0695342003cf93d4b`. Runtime checks
+used Node 26.13.1 and PostgreSQL 18.7 alongside SQLite. The TypeScript
+workspace passed 428 tests in 71 files. Chromium passed the live
+Modeler roundtrip and the separate Worklist acceptance case.
+
+| Layer | Verified behavior |
+| --- | --- |
+| BPMN import and Workflow library | The normative BPMN 2.0.2 schemas accept the order model, the separate deadline fixture and both Modeler exports. Import diagnoses invalid role assignments and preserves the default parallel mode. Workflow tests check role resolution, one open position, typed input capture across restore, and the final ordered result. |
+| Effect server on SQLite and PostgreSQL 18 | A claimed position survives restart. Concurrent completion requests accept the vote once. A forced rollback leaves the vote, audit, and next position or final continuation unchanged together. A conflicting attempt must be renewed after inputs are restored. A modeled resubmission creates a new round with current inputs. Both deadline and completion commit orders retain completed attempts and leave later positions unopened when the deadline wins. |
+| Behavior Checker | `marking-search/v8` represents one waiting sequential member, vote counts, full publication and scope interruption that clears the round. The parallel tests cover all admissible sizes of a finite lookup domain. Fixed roles have an unbounded list domain. The checker explores at most 32 items subject to state, transition and live-token budgets, and reports open search bounds. It abstracts vote order, roles, task and attempt IDs, time, and storage. |
+| Modeler and Worklist | Chromium checks native markers, fixed and lookup role roundtrip, and server diagnostics on the affected element. In the Worklist two purchasing accounts handle three positions with a rejection in the middle. The instance publishes `[true, false, true]` after the final vote and opens one revision task. Each member's history retains its own vote. |
+
+Reproduce the runtime and checker evidence from the TypeScript workspace
+with a disposable PostgreSQL database in `GETRIEBE_TEST_POSTGRES_URL`.
+
+```sh
+pnpm check
+pnpm exec vitest run apps/server/test/sequential-review-durability.test.ts packages/model-check/test/behavior.test.ts
+```
+
+For the Modeler test, set `GETRIEBE_DEV_PROXY` to a local demo Effect
+server and run `npm run test:integration -- test/multi-instance.spec.ts`
+in the Modeler workspace. For the Worklist case, start
+`pnpm example:sequential-order` in the TypeScript workspace. Set
+`GETRIEBE_SEQUENTIAL_WORKLIST_ORIGIN` and `GETRIEBE_DEV_PROXY` to the
+printed origin and run the following in the Modeler workspace.
+
+```sh
+npm run test:integration -- test/server.spec.ts -g 'reviews three order positions' --workers 1
+```

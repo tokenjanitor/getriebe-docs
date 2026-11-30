@@ -7,7 +7,7 @@ description: "Import BPMN into Getriebe’s workflow model and inspect import di
 
 Import BPMN into Getriebe’s workflow model and inspect import diagnostics.
 
-Source revision `e4b93533ae5ff447083fc93b3b83aea428ac4221`.
+Source revision `276595cddb664175f9a903a11e83c4593f9dd564`.
 
 ## BPMN_NAMESPACE
 
@@ -65,7 +65,7 @@ export interface BpmnCallActivity {
 ## BpmnCapability
 
 ```ts
-export type BpmnCapability = "sequence" | "message-start" | "correlated-messages" | "message-or-timer" | "embedded-subprocess" | "call-activity" | "bpmn-error" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "non-interrupting-boundary-timer" | "intermediate-timer" | "subprocess-boundary-timer" | "terminate-end" | "parallel-multi-instance" | "personal-assignment" | "service-task" | "service-operation" | "http-service-fault" | "business-rule-task" | "script-task-expression" | "script-task-javascript" | "typed-data" | "expressions";
+export type BpmnCapability = "sequence" | "message-start" | "correlated-messages" | "message-or-timer" | "embedded-subprocess" | "call-activity" | "bpmn-error" | "xor" | "and" | "graph-loop" | "activity-loop" | "user-task" | "boundary-timer" | "non-interrupting-boundary-timer" | "intermediate-timer" | "subprocess-boundary-timer" | "terminate-end" | "parallel-multi-instance" | "sequential-multi-instance" | "multi-instance-fixed-role" | "personal-assignment" | "service-task" | "service-operation" | "http-service-fault" | "business-rule-task" | "script-task-expression" | "script-task-javascript" | "typed-data" | "expressions";
 ```
 
 ## BpmnConnectorBinding
@@ -253,6 +253,24 @@ export interface BpmnModel extends BpmnScope {
 }
 ```
 
+## BpmnMultiInstance
+
+```ts
+export type BpmnMultiInstance = {
+    readonly inputCollection: BpmnDataInput;
+    readonly outputCollection: BpmnDataOutput;
+    readonly inputItem: string;
+    readonly outputItem: string;
+    readonly sequential?: true;
+} & ({
+    readonly resourceId: string;
+    readonly roleByItem?: never;
+} | {
+    readonly resourceId?: never;
+    readonly roleByItem: Readonly<Record<string, string>>;
+});
+```
+
 ## bpmnNames
 
 Display labels from the source associated with an already imported model.
@@ -285,7 +303,7 @@ export type BpmnNode = BpmnCallActivity | BpmnMessageStart | BpmnSendTask | Bpmn
     readonly kind: "userTask";
     readonly resourceId?: string;
     readonly recipientField?: string;
-    readonly multiInstance?: BpmnParallelMultiInstance;
+    readonly multiInstance?: BpmnMultiInstance;
 }) | (BpmnTask & {
     readonly kind: "serviceTask";
     readonly operation?: BpmnOperation;
@@ -326,18 +344,6 @@ export interface BpmnOperation {
     readonly input: MessageContract;
     readonly output?: MessageContract;
     readonly errorCodes: readonly string[];
-}
-```
-
-## BpmnParallelMultiInstance
-
-```ts
-export interface BpmnParallelMultiInstance {
-    readonly inputCollection: BpmnDataInput;
-    readonly outputCollection: BpmnDataOutput;
-    readonly inputItem: string;
-    readonly outputItem: string;
-    readonly roleByItem: Readonly<Record<string, string>>;
 }
 ```
 

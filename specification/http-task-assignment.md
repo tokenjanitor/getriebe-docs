@@ -81,21 +81,30 @@ decision. If an attempted start or user task completion would activate a
 task with an unrepresentable deadline, the server returns HTTP 422
 `task-deadline-out-of-range` and rolls back the command.
 
-## Parallel review rounds
+<a id="parallel-review-rounds"></a>
 
-A parallel member includes `multiInstance` on the worklist and task
+## Multi-instance review rounds
+
+A review member includes `multiInstance` on the worklist and task
 representations. Its `roundId` identifies the activation within the
 process instance, `index` is the zero-based position in the input list,
-and `item` is the local review kind. The normal task ID identifies the
+and `item` is the local review item. The task ID identifies the
 individual member. The existing `role` field gives the resolved role.
-The current attempt contains the local item and any shared task inputs.
+Both modes support a fixed role or a lookup by item. The current attempt
+contains the local item and any shared task inputs.
 
 Post the attempt ID and the local Boolean result to
 `POST /api/v1/tasks/{taskId}/complete`. The task attempt, audit and round
-state commit together. The final vote also publishes the result list and
-advances the workflow. A stale or repeated submission follows the existing
-attempt and task state checks. A relevant data change returns
-`409 data-conflict` and leaves the round unadvanced by that request.
+state commit together. For a sequential round, the same commit opens
+the next member when one remains. The final vote publishes the complete
+result list in input order and advances the workflow. A relevant data
+change returns `409 data-conflict` and leaves that member open. After the
+original inputs return, renew the attempt before submitting again.
+
+`GET /api/v1/worklist` exposes only the currently open member of a
+sequential round. If the enclosing scope interrupts it, its task leaves
+the open list and a later completion receives `409 task-withdrawn`.
+Read recorded results through task attempts and history.
 
 After `503 commit-unknown`, read
 `GET /api/v1/tasks/{taskId}/attempts/{attemptId}`. A completed attempt

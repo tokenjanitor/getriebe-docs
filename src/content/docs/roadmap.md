@@ -31,7 +31,7 @@ unchecked items are planned.
 - [x] Service Task faults declared by BPMN Operations
 - [x] Event-Based Gateways for message-or-timeout decisions
 - [ ] *Exploring* · Inclusive (OR) Gateways
-- [ ] *Exploring* · Sequential Multi-Instance User Tasks
+- [x] Sequential Multi-Instance User Tasks and fixed roles for multi-instance reviews
 - [ ] *Exploring* · Multi-Instance completion conditions
 - [ ] *Exploring* · Event Sub-Processes
 - [ ] *Exploring* · Compensation
@@ -57,6 +57,7 @@ unchecked items are planned.
 ## Modeler
 
 - [x] Browser-based BPMN editing, import, and export
+- [x] Editing sequential Multi-Instance User Tasks and fixed role assignments
 - [x] Embedded decision table and Script Task editing
 - [x] Intermediate timers, Sub-Process deadlines, and Terminate End Events
 - [x] Editing non-interrupting Boundary Timer Events on User Tasks

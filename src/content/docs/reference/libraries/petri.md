@@ -7,7 +7,7 @@ description: "Inspect and fire Petri nets with explicit token bindings."
 
 Inspect and fire Petri nets with explicit token bindings.
 
-Source revision `e4b93533ae5ff447083fc93b3b83aea428ac4221`.
+Source revision `276595cddb664175f9a903a11e83c4593f9dd564`.
 
 ## Arc
 

@@ -198,7 +198,7 @@ Keep each boundary value in exactly one row. Choose **Apply**, then
 and use **Edit decision table** to check both rules again. Keep the
 10,000 threshold for the walkthrough below.
 
-Select **Review order**. In **Parallel review**, the `reviewKinds` list
+Select **Review order**. In **Multi-instance review**, the `reviewKinds` list
 supplies the role-bound tasks and the `reviewVotes` list collects their
 Boolean results. Both lists are local to the round. **Evaluate votes**
 is a Script Task in the Getriebe expression dialect. Its input binds the
@@ -264,6 +264,45 @@ that task. To try the timeout in the Worklist, leave the task open
 until **Senior sign-off** appears for `senior-reviewer`.
 See the [Business Rule Task profile](/catalogues/bpmn-features/#bpmn-015--business-rule-task-with-embedded-decision)
 and the [parallel review and decision evidence](/specification/evidence/#embedded-decision-table-evidence).
+
+## Review order positions sequentially
+
+Open [Order approval with sequential position reviews](/examples/order-approval-with-sequential-reviews.bpmn)
+in the Modeler and select **Review order position**. In **Multi-instance
+review**, choose **Sequential**. Set the input collection to
+`orderPositions` with local item `position`, and the output collection to
+`reviewVotes` with local result `reviewVote`. Choose **Fixed role** and
+select `purchasing-reviewer`. The diagram uses the BPMN marker with three
+horizontal lines. Export and reopen the file to inspect the same settings.
+
+Run the example from the TypeScript workspace with its dependencies installed.
+
+```sh
+pnpm example:sequential-order
+```
+
+Open the printed Worklist URL and sign in as `purchasing-1`. Use the username
+as the password. Claim and open each current task. The form displays the
+position, order number and amount with currency.
+
+| Position | Vote | Next open task |
+| --- | --- | --- |
+| `Pos-10` | **Accept position** | `Pos-20` |
+| `Pos-20` | **Reject position** | `Pos-30` |
+| `Pos-30` | **Accept position** | **Revise order** for the requester |
+
+You can claim a later position as `purchasing-2` in a separate browser
+session. After the last vote the instance has `reviewVotes: [true, false, true]`
+and one revision task. Sign in as `requester` with the matching password to
+see that task in the Worklist.
+
+For an order that can be reviewed concurrently, select **Parallel**.
+Use **Lookup by item** when each input item selects a different declared
+role. Both settings process every input item. To impose a deadline on
+the round, put the task in an embedded Sub-Process and attach an
+interrupting Boundary Timer to the Sub-Process. The current task is
+withdrawn at that deadline and the unfinished collection stays unpublished.
+See the [sequential review evidence](/specification/evidence/#sequential-review-evidence).
 
 ## Confirm an order with reminder and escalation
 

@@ -23,12 +23,16 @@ can come from an enclosing Sub-Process. When that deadline fires, the
 withdrawn task leaves the open list. A task opened outside the completed
 scope has its own deadlines.
 
-For a parallel review member, the component appends `multiInstance.item`
+For a Multi-Instance review member, the component appends `multiInstance.item`
 to the BPMN element ID and passes the metadata to the host when the task
 opens. Use `instanceId` and `multiInstance.roundId` together to correlate
 members of a round. Open and complete the individual task by its task ID,
-and use the current attempt's result schema for the Boolean input. See
-the [HTTP binding for review rounds](http-task-assignment.md#parallel-review-rounds).
+and use the current attempt's result schema for the Boolean input. After
+completion, refresh the Worklist to show the next open position of a
+sequential round. Each position can be claimed by any eligible member
+of its assigned role. See the
+[HTTP binding for review rounds](http-task-assignment.md#multi-instance-review-rounds)
+and the [order walkthrough](/guides/modeling/#review-order-positions-sequentially).
 
 The embedding contract separates required functional CSS from an optional
 visual theme and provides a small documented set of design tokens with

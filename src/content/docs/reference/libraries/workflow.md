@@ -7,7 +7,7 @@ description: "Execute workflow definitions and snapshot running instances."
 
 Execute workflow definitions and snapshot running instances.
 
-Source revision `e4b93533ae5ff447083fc93b3b83aea428ac4221`.
+Source revision `276595cddb664175f9a903a11e83c4593f9dd564`.
 
 Additional import paths:
 
@@ -35,12 +35,30 @@ export declare const EXPRESSION_SCRIPT_FORMAT = "application/vnd.getriebe.expres
 export declare const JAVASCRIPT_SCRIPT_FORMAT = "text/javascript";
 ```
 
+## MultiInstance
+
+```ts
+export type MultiInstance = {
+    readonly inputField: string;
+    readonly outputField: string;
+    readonly sequential?: boolean;
+} & ({
+    readonly resourceId: string;
+    readonly roleByItem?: never;
+} | {
+    readonly resourceId?: never;
+    readonly roleByItem: Readonly<Record<string, string>>;
+});
+```
+
 ## ParallelMultiInstance
 
 ```ts
 export interface ParallelMultiInstance {
     readonly inputField: string;
     readonly outputField: string;
+    readonly sequential?: false;
+    readonly resourceId?: never;
     readonly roleByItem: Readonly<Record<string, string>>;
 }
 ```
@@ -118,6 +136,7 @@ export interface WorkflowActivity {
     readonly dueAt?: number;
     readonly reminderAt?: number;
     readonly scopeExecutionId?: string;
+    readonly roundInputs?: Readonly<Record<string, EncodedProcessValue>>;
     readonly multiInstance?: {
         readonly roundId: string;
         readonly index: number;

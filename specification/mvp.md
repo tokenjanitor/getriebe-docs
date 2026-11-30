@@ -193,24 +193,32 @@ and repeated timer requests leave the current state unchanged.
 See [BPMN-012](../catalogues/bpmn-features.md#bpmn-012--interrupting-boundary-timer)
 for the supported attachment, duration literal and graph rules.
 
-### WF-010 — Parallel Multi-Instance User Task
+<a id="wf-010--parallel-multi-instance-user-task"></a>
 
-At activation the workflow reads the complete ordered input collection.
-Each entry must be unique and present in the Resource lookup. A missing,
-empty or invalid collection fails activation before any member becomes
-available. Each member has its own activation identity, a zero-based index
-and a model-selected role. The task input exposes the local item and any
-shared inputs. All votes in the round concern the same input data.
-The workflow profile excludes concurrent writes to those inputs. A
-completion checks that the original list and the shared inputs still match.
-An attempt can be renewed after a conflict when those original inputs are
-available again. Renewal keeps its round, item and role.
+### WF-010 — Multi-Instance User Task
 
-Each member completes with one boolean value. While members remain open,
-completed votes belong to the round and its outgoing flow stays blocked.
-The last completion publishes the full boolean collection in input order
-and enables the outgoing flow once. Every new round gets its own identity
-and member identities.
+At activation the workflow captures a nonempty ordered string collection
+and any shared scalar inputs. Entries must be unique. Each entry resolves
+through the declared lookup when the model uses one. With a fixed role,
+the same declared role applies to every entry. A missing, empty or invalid
+collection fails activation before any member opens.
+
+Parallel mode opens all members together. Sequential mode opens the first
+member and opens each subsequent member when its predecessor completes
+successfully. Each member has its own activation identity, zero-based input
+index and attempt identity. Its inputs contain its local item and the
+shared values captured for the round.
+
+The workflow profile excludes concurrent modeled writes to those inputs.
+Completion checks that the current list and shared inputs still match the
+captured values. A recorded conflict stays with its attempt. Once the
+original values are available again, a new attempt can use the same member,
+round and role with previously recorded votes intact.
+
+Every member returns one Boolean. Both acceptance and rejection count as
+completion. The last completion publishes the full collection in input
+order and enables the outgoing flow once. Each new round captures its
+current inputs and gets fresh round and member identities.
 
 The result field belongs exclusively to the activity. It can be read on
 paths after the activity and is initially unset. A later round in the same
@@ -218,15 +226,21 @@ data scope replaces the last published list on completion. A new containing
 Sub-Process execution starts with fresh local fields. Past attempts and
 their votes remain available in task history.
 
-The embedded workflow snapshot preserves a pending round, its member
-identities and recorded votes. A completion call returns the process-data
-update only when the round finishes. An embedded host applies that update
-before advancing the resulting state. The server persists each vote and
-its audit together with the workflow state. The final vote also includes
-the collection update and progression in that transaction.
+An enclosing scope interruption withdraws open members and discards the
+incomplete round. In sequential mode no subsequent member opens. The
+process sees no publication from the withdrawn round, and task history
+retains completed attempts and their votes.
 
-See [BPMN-013](../catalogues/bpmn-features.md#bpmn-013--parallel-multi-instance-user-task)
-for modeling and Resource-lookup constraints.
+The embedded workflow snapshot preserves a pending round and its recorded
+votes. The host applies the process-data update returned by the last
+completion before advancing the resulting state. In the server, a commit
+persists the vote, its audit, and the next open member or the final
+collection and continuation together. The first committed completion or
+scope interruption determines the resulting state. After restart the
+server restores that committed state.
+
+See [BPMN-013](../catalogues/bpmn-features.md#bpmn-013--multi-instance-user-task)
+for the supported loop settings and role bindings.
 
 ### WF-011 — Embedded Sub-Process
 
