@@ -46,8 +46,7 @@ export default defineConfig({
       },
       favicon: '/favicon.svg',
       customCss: [
-        '@fontsource-variable/inter',
-        '@fontsource-variable/bricolage-grotesque',
+        '@fontsource-variable/plus-jakarta-sans',
         './src/styles/site.css',
       ],
       components: {
