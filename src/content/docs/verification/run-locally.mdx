@@ -48,11 +48,11 @@ permission to terminate its own sessions.
   uses the LemmaScript version pinned in the Petri package. It checks
   the runtime token counter, allocation sequence and per-place update
   directly in the TypeScript sources.
-- **Veil firing model and traces.** Build Veil at
-  [revision `b1128cc5`](https://github.com/verse-lab/veil/tree/b1128cc5e0df337443b268e3c78dd2aaabf2706e)
-  using its lockfile and Lean 4.35.0. Run `lake build Veil` in that checkout.
-  Set `VEIL_CHECKOUT` to its path when running the package check.
-  The driver can also use `VEIL_CVC5_LIBRARY` to locate the solver library.
+- **Veil firing model and traces.** Install Elan and put `lake` on `PATH`.
+  The package's Lake project pins Lean 4.35.0 and
+  [Veil v4.35.0](https://github.com/verse-lab/veil/releases/tag/v4.35.0).
+  The first run fetches and builds the pinned dependencies, including the
+  native cvc5 solver integration. Later runs reuse the local Lake build.
 - **Quint Sub-Process completion and recovery.** Use Quint 0.35.0.
   The driver runs two fixed schedules and samples 10,000 traces of up to
   20 steps with the Rust simulator.

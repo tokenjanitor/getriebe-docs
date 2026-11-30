@@ -122,9 +122,13 @@ Use the pinned Veil setup from the [local guide](/verification/run-locally/#form
 Follow a token through firing or draining. The model records issued and
 retired identities. Its `fire` action requires a fresh identity, and the
 invariants include that retired tokens are absent from the live places.
-The command explores the four-identity instance, checks inductive invariants,
-and compares two projected firing, drain and rejection traces of the actual
-library. These projections compare the actions and observed set partitions.
+The command explores the four-identity instance and checks inductive
+invariants. It also compares two runtime traces from a fixed two-place
+TypeScript net. Each observed ID has a fixed model name across the steps in
+its trace. For the negative control, the driver substitutes a drained ID for
+the fresh output ID in a copy of an observed trace. The set sizes stay the
+same. Veil accepts the altered trace with per-state renaming and rejects it
+with fixed names.
 [Veil model and trace evidence](/specification/evidence/#net-001-evidence)
 
 ## Check contracts on TypeScript token operations
