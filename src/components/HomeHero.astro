@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Default from '@astrojs/starlight/components/Hero.astro';
 import { withSiteBase } from '../lib/site-paths.ts';
+import OrderVerification from './OrderVerification.astro';
 
 const { entry } = Astro.locals.starlightRoute;
 const pages = new Set((await getCollection('docs', ({ data }) => !data.draft)).map(({ id }) => id));
@@ -19,24 +20,16 @@ const paths = [
     <section class="intro" aria-labelledby="_top">
       <div class="intro-copy">
         <h1 id="_top">{entry.data.hero?.title}</h1>
-        <p class="lede">Getriebe is my personal research testbed for understanding how formal verification can improve the reliability of workflow software and business processes. I use its open-source TypeScript engine and BPMN models to study problems that arise in production.</p>
+        <p class="lede">Getriebe is my personal research testbed for understanding how formal verification can improve the reliability of workflow software and business processes. I’ll explore what it takes to verify the engine and its infrastructure for production use as coding agents build them.</p>
         <p class="motivation">As coding agents write more software, it becomes more important to verify what they produce. I want to understand how agents can help with that work, too.</p>
         <a class="docs-link" href={withSiteBase('/documentation/', import.meta.env.BASE_URL)}>Browse documentation</a>
         <p class="study">Public APIs and persisted formats may change between releases. Getriebe makes no compatibility guarantees.</p>
       </div>
-      <figure class="process">
-        <div class="track" aria-hidden="true">
-          <div class="node"><i class="event start"></i><span>Start</span></div>
-          <div class="node"><i class="task complete"></i><span>Review</span></div>
-          <div class="node"><i class="task active"></i><span>Approve</span></div>
-          <div class="node"><i class="event end"></i><span>End</span></div>
-        </div>
-        <figcaption><strong>Order approval</strong><span>Review is complete. Approval is active.</span></figcaption>
-      </figure>
+      <OrderVerification />
     </section>
     <div class="research">
       <section aria-labelledby="questions-heading">
-        <h2 id="questions-heading">Questions of interest</h2>
+        <h2 id="questions-heading">Example Questions of Interest</h2>
         <ul>
           <li>Can a business process get stuck or finish with work still pending?</li>
           <li>Can retries or late results advance a workflow twice?</li>
@@ -48,10 +41,21 @@ const paths = [
       <section aria-labelledby="techniques-heading">
         <h2 id="techniques-heading">Verification techniques</h2>
         <ul>
-          <li>Model checking of BPMN control flow.</li>
-          <li>Machine-checked proofs of selected properties of engine models.</li>
-          <li>Verification of a TypeScript helper against a formal contract.</li>
-          <li>Replay of model traces against the TypeScript implementation.</li>
+          <li>
+            Model checking of BPMN control flow with{' '}
+            <a href="https://github.com/tokenjanitor/getriebe-ts/blob/main/packages/model-check/README.md">Getriebe’s model checker</a>.
+          </li>
+          <li>
+            Machine-checked proofs of selected properties of engine models with{' '}
+            <a href="https://lean-lang.org/">Lean</a> and <a href="https://github.com/verse-lab/veil">Veil</a>.
+          </li>
+          <li>
+            Verification of a TypeScript helper against a formal contract with{' '}
+            <a href="https://docs.lemmascript.org/">LemmaScript</a> and <a href="https://dafny.org/">Dafny</a>.
+          </li>
+          <li>
+            Replay of sampled <a href="https://github.com/quint-co/quint">Quint</a> traces against the TypeScript implementation.
+          </li>
         </ul>
       </section>
     </div>
@@ -67,7 +71,17 @@ const paths = [
 )}
 
 <style>
+  /* Tokotype’s unmodified variable webfont includes the stylistic sets.
+     https://github.com/tokotype/PlusJakartaSans/tree/18d1cd2f7ea10481919d2f05c1f7064b7307fc26 */
+  @font-face {
+    font-family: 'Plus Jakarta Sans Alternates';
+    src: url('../assets/fonts/plus-jakarta-sans-variable.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+  }
   .getriebe-home {
+    --home-gutter: clamp(1rem, 3.5vw, 3rem);
     max-width: 76rem;
     margin-inline: auto;
   }
@@ -75,15 +89,14 @@ const paths = [
     display: grid;
     gap: clamp(1.75rem, 4vw, 5rem);
     align-items: center;
-    padding: clamp(1.6rem, 5vw, 4.5rem);
-    border-radius: 1.5rem;
-    background: #142b44;
-    color: #f2f9fc;
+    padding: clamp(2.5rem, 6vw, 5rem) var(--home-gutter) clamp(1.75rem, 4vw, 3.5rem);
   }
   h1 {
-    max-width: 12ch;
-    font-family: var(--getriebe-display);
-    font-size: clamp(2.65rem, 5.7vw, 6.1rem);
+    max-width: 16ch;
+    color: var(--sl-color-white);
+    font-family: 'Plus Jakarta Sans Alternates', var(--getriebe-display);
+    font-feature-settings: 'ss02' 1;
+    font-size: clamp(2.65rem, 5vw, 5.4rem);
     font-weight: 680;
     line-height: 0.98;
     letter-spacing: -0.055em;
@@ -91,15 +104,15 @@ const paths = [
     text-wrap: balance;
   }
   .lede {
-    max-width: 38ch;
-    color: #d3e6ef;
+    max-width: 44ch;
+    color: var(--sl-color-white);
     font-size: clamp(1.05rem, 1.7vw, 1.32rem);
     line-height: 1.55;
   }
   .motivation {
     max-width: 47ch;
     margin-top: 1rem;
-    color: #d3e6ef;
+    color: var(--sl-color-gray-2);
   }
   .docs-link {
     display: inline-flex;
@@ -108,93 +121,20 @@ const paths = [
     margin-block: 1.65rem 1.2rem;
     padding-inline: 1.05rem;
     border-radius: 0.55rem;
-    background: #74e8d5;
-    color: #142b44;
+    background: var(--sl-color-accent);
+    color: var(--sl-color-black);
     font-size: 0.95rem;
     font-weight: 700;
     text-decoration: none;
   }
-  .docs-link:hover { background: #a9f3e6; }
-  .intro a:focus-visible { outline-color: #f2f9fc; }
+  .docs-link:hover { background: var(--sl-color-accent-high); }
   .study {
     max-width: 47ch;
-    color: #c5d9e4;
+    color: var(--sl-color-gray-2);
     font-size: 0.9rem;
   }
-  .process {
-    margin: 0;
-    padding: clamp(0.75rem, 3.5vw, 2rem);
-    border-radius: 1rem;
-    border: 1px solid #49647b;
-    background: #1c3751;
-  }
-  .track {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    padding-block: clamp(1rem, 3vw, 2.5rem);
-  }
-  .node {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    gap: 0.6rem;
-    align-content: start;
-    font-size: clamp(0.75rem, 1.35vw, 0.91rem);
-  }
-  .node:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    top: 1.35rem;
-    left: 50%;
-    width: 100%;
-    height: 2px;
-    background: #7695aa;
-  }
-  .node i {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: clamp(2.15rem, 5vw, 3.3rem);
-    height: 2.75rem;
-    border: 2px solid #a5bece;
-    background: #1c3751;
-  }
-  .node .event {
-    width: 1.45rem;
-    height: 1.45rem;
-    margin-block: 0.65rem;
-    border-radius: 50%;
-  }
-  .node .end { border-width: 4px; }
-  .node .task { border-radius: 0.45rem; }
-  .node .complete::before {
-    content: '';
-    width: 0.38rem;
-    height: 0.73rem;
-    border: solid #b0ebdf;
-    border-width: 0 0.15rem 0.15rem 0;
-    transform: rotate(42deg) translateY(-0.12rem);
-  }
-  .node .active { border-color: #74e8d5; background: #24556a; }
-  .node .active::before {
-    content: '';
-    width: 0.7rem;
-    height: 0.7rem;
-    border-radius: 50%;
-    background: #74e8d5;
-  }
-  figcaption {
-    display: grid;
-    gap: 0.18rem;
-    padding-top: 0.9rem;
-    border-top: 1px solid #49647b;
-    color: #d3e6ef;
-    font-size: 0.9rem;
-  }
-  figcaption strong { color: #f2f9fc; }
   .research,
-  .paths { padding: clamp(1rem, 3.5vw, 3rem); }
+  .paths { padding: var(--home-gutter); }
   .research {
     display: grid;
     gap: 1.5rem;

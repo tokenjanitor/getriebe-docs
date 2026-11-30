@@ -1,0 +1,286 @@
+<figure class="process">
+  <div aria-hidden="true">
+    <div class="flow">
+      <i class="route stock-route"></i>
+      <i class="route review-route"></i>
+      <i class="route pending return-route"></i>
+      <i class="route pending shipping-route"></i>
+      <i class="leg review-leg"></i>
+      <i class="leg pending join-leg"></i>
+
+      <span class="event start"></span>
+      <span class="gateway split"><span>+</span></span>
+      <span class="task stock"><span>✓</span> Reserve stock</span>
+      <span class="task call">Review order<span class="call-marker">+</span></span>
+      <span class="gateway join"><span>+</span></span>
+      <span class="task shipping">Ship order</span>
+    </div>
+
+    <div class="review-detail">
+      <p>Inside Review order</p>
+      <div class="trace">
+        <div class="trace-node">
+          <span class="event received"><span class="envelope"></span><span class="received-mark">✓</span></span>
+          <span>Reply received</span>
+          <strong>Needs changes</strong>
+        </div>
+        <span class="trace-arrow"></span>
+        <div class="trace-node">
+          <span class="gateway failed"><span>×</span></span>
+          <strong class="failure-label">No matching route</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption>
+    <strong>Order fulfillment</strong>
+    <span>A “Needs changes” reply reaches the review workflow, hits a missing route, and leaves the order stuck with stock reserved.</span>
+    <span class="sr-only">Stock reservation and review run in parallel. Shipping waits for both branches to finish.</span>
+  </figcaption>
+</figure>
+
+<style>
+  .process {
+    --flow-line: var(--sl-color-gray-3);
+    --flow-pending: var(--sl-color-gray-4);
+    --flow-error: #ff9fae;
+    --node-height: 3rem;
+    --gateway-column: 2.25rem;
+    --gateway-center: calc(var(--gateway-column) / 2);
+    --trace-node-height: 2.12rem;
+    --surface: color-mix(in srgb, var(--sl-color-bg) 35%, var(--sl-color-bg-sidebar));
+    width: min(100%, 32rem);
+    margin: 0;
+    justify-self: center;
+    padding: clamp(0.7rem, 1.5vw, 1.15rem);
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.8rem;
+    background: var(--surface);
+  }
+
+  :global(:root[data-theme='light']) .process {
+    --flow-error: #9b2340;
+  }
+
+  .flow {
+    display: grid;
+    grid-template-columns: 1.35rem var(--gateway-column) minmax(0, 1fr) var(--gateway-column) minmax(3rem, 0.62fr);
+    grid-template-rows: repeat(2, var(--node-height));
+    row-gap: 1rem;
+    align-items: center;
+  }
+
+  .route,
+  .leg {
+    border-color: var(--flow-line);
+    border-style: solid;
+  }
+
+  .route {
+    height: 0;
+    border-width: 1.5px 0 0;
+  }
+
+  .stock-route { grid-area: 1 / 1 / 2 / 5; margin-inline: 0.675rem var(--gateway-center); }
+  .review-route { grid-area: 2 / 2 / 3 / 4; margin-inline-start: var(--gateway-center); width: 50%; }
+  .return-route { grid-area: 2 / 3 / 3 / 5; margin-inline-end: var(--gateway-center); width: 50%; justify-self: end; }
+  .shipping-route { grid-area: 1 / 4 / 2 / 6; margin-inline: var(--gateway-center) 0.75rem; }
+
+  .leg {
+    width: 0;
+    justify-self: center;
+    align-self: stretch;
+    margin-block: calc(var(--node-height) / 2);
+    border-width: 0 0 0 1.5px;
+  }
+
+  .review-leg { grid-area: 1 / 2 / 3 / 3; }
+  .join-leg { grid-area: 1 / 4 / 3 / 5; }
+  .pending { border-style: dashed; border-color: var(--flow-pending); }
+
+  .event,
+  .gateway,
+  .task {
+    position: relative;
+    display: grid;
+    place-items: center;
+    background: var(--surface);
+    border: 1.5px solid var(--flow-line);
+  }
+
+  .event { border-radius: 50%; }
+  .start { grid-area: 1 / 1; width: 1rem; height: 1rem; justify-self: center; }
+
+  .gateway {
+    width: 1.45rem;
+    height: 1.45rem;
+    justify-self: center;
+    transform: rotate(45deg);
+  }
+
+  .gateway > span {
+    transform: rotate(-45deg);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .split { grid-area: 1 / 2; }
+  .join { grid-area: 1 / 4; border-color: var(--flow-pending); color: var(--sl-color-gray-3); }
+
+  .task {
+    height: var(--node-height);
+    padding: 0.28rem 0.3rem;
+    margin-inline: 0.38rem;
+    border-radius: 0.42rem;
+    text-align: center;
+    font-size: clamp(0.72rem, 1.2vw, 0.83rem);
+    font-weight: 650;
+    line-height: 1.15;
+  }
+
+  .stock,
+  .call {
+    width: min(calc(100% - 0.55rem), 10rem);
+    justify-self: center;
+    margin-inline: 0;
+  }
+
+  .stock {
+    grid-area: 1 / 3;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 0.24rem;
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+  }
+
+  .call { grid-area: 2 / 3; border-width: 2.5px; padding-block-end: 0.95rem; }
+  .call-marker {
+    position: absolute;
+    inset-block-end: 0.16rem;
+    font-size: 0.65rem;
+    line-height: 1;
+    border: 1px solid currentColor;
+    border-radius: 0.12rem;
+  }
+
+  .shipping {
+    grid-area: 1 / 5;
+    margin-inline-end: 0;
+    border: 1px dashed var(--flow-pending);
+    color: var(--sl-color-gray-2);
+  }
+
+  .review-detail {
+    margin: 0.4rem 0 0.9rem;
+    margin-inline-start: clamp(0.85rem, 8%, 2.25rem);
+    padding: 0.35rem 0 0.13rem 0.85rem;
+    border-inline-start: 1px solid var(--sl-color-gray-5);
+  }
+
+  .review-detail p {
+    margin: 0 0 0.7rem;
+    color: var(--sl-color-gray-2);
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  .trace {
+    display: grid;
+    grid-template-columns: max-content minmax(0.8rem, 2rem) minmax(0, max-content);
+    align-items: start;
+    gap: 0.35rem;
+  }
+
+  .trace-node {
+    display: grid;
+    grid-template-rows: var(--trace-node-height) auto;
+    justify-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    text-align: center;
+    color: var(--sl-color-gray-2);
+    font-size: 0.73rem;
+    line-height: 1.25;
+  }
+
+  .trace-node strong { font-weight: 650; }
+
+  .received {
+    align-self: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 3px double var(--sl-color-accent-high);
+    color: var(--sl-color-accent-high);
+  }
+
+  .received-mark {
+    position: absolute;
+    inset: auto -0.43rem -0.13rem auto;
+    padding-inline: 0.12rem;
+    background: var(--surface);
+    font-size: 0.65rem;
+    font-weight: 800;
+  }
+
+  .envelope {
+    display: grid;
+    justify-items: center;
+    align-items: start;
+    overflow: hidden;
+    width: 0.78rem;
+    height: 0.57rem;
+    border: 1px solid currentColor;
+    border-radius: 0.1rem;
+  }
+
+  .envelope::before {
+    content: '';
+    width: 0.42rem;
+    height: 0.42rem;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    transform: translateY(-0.19rem) rotate(45deg);
+  }
+
+  .trace-arrow {
+    position: relative;
+    margin-block-start: calc(var(--trace-node-height) / 2);
+    border-block-start: 1px solid var(--flow-line);
+  }
+
+  .trace-arrow::after {
+    content: '';
+    position: absolute;
+    inset: -0.19rem 0 auto auto;
+    width: 0.32rem;
+    height: 0.32rem;
+    border: solid var(--flow-line);
+    border-width: 1px 1px 0 0;
+    transform: rotate(45deg);
+  }
+
+  .failed {
+    align-self: center;
+    border-color: var(--flow-error);
+    background: color-mix(in srgb, var(--flow-error) 12%, var(--surface));
+    color: var(--flow-error);
+  }
+
+  .trace-node .failure-label { color: var(--flow-error); }
+
+  figcaption {
+    display: grid;
+    gap: 0.18rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--sl-color-hairline-shade);
+    color: var(--sl-color-gray-2);
+    font-size: 0.9rem;
+  }
+
+  figcaption strong { color: var(--sl-color-white); }
+</style>

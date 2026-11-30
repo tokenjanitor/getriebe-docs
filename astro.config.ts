@@ -45,6 +45,11 @@ export default defineConfig({
         replacesTitle: true,
       },
       favicon: '/favicon.svg',
+      social: [{
+        icon: 'github',
+        label: 'getriebe-ts on GitHub',
+        href: 'https://github.com/tokenjanitor/getriebe-ts',
+      }],
       customCss: [
         '@fontsource-variable/plus-jakarta-sans',
         './src/styles/site.css',
