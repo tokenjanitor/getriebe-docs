@@ -103,11 +103,13 @@ pnpm exec vitest run apps/server/test/worker.test.ts -t 'a late result cannot ad
 pnpm --filter @getriebe/petri verify:firing
 ```
 
-The driver samples attempts on one weighted Petri net and replays selected
-traces against the TypeScript library. Look for a split that consumes
-tokens, a join that becomes enabled, and disabled attempts that leave the
-marking unchanged. The documented run compared 1,200 attempts across 100
-traces. The agreement covers those observations for the fixed net.
+The driver replays selected traces from three fixed Petri nets against the
+TypeScript library. On the first net, look for a split, a join and disabled
+attempts. On the self-loop, binding `7` replaces it with `8`, while binding
+the absent `6` leaves the marking intact. On the weighted join, two input
+places supply explicit token IDs, and a duplicate ID is rejected while
+the transition is enabled. The documented run compared 1,440 attempts
+across 140 traces. The agreement covers the replayed attempts.
 [Firing and replay evidence](/specification/evidence/#net-001-evidence)
 
 ## Check firing invariants in Veil and Lean
