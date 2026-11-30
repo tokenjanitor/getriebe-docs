@@ -1,3 +1,8 @@
 .astro/
 dist/
 node_modules/
+/public/reference/getriebe.openapi.json
+/src/generated/engine-revision.json
+/src/content/docs/reference/server.md
+/src/content/docs/reference/libraries/*.md
+!/src/content/docs/reference/libraries/index.md

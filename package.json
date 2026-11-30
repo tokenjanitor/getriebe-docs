@@ -4,14 +4,16 @@
   "type": "module",
   "packageManager": "pnpm@12.23.0",
   "engines": {
-    "node": ">=24.22.1 <25"
+    "node": ">=26.13.1 <27"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "pnpm generate:reference && astro dev",
+    "build": "pnpm generate:reference && astro build",
     "preview": "astro preview",
-    "check": "astro check && pnpm test && node scripts/check-reference-snapshot.ts && pnpm build && pnpm check:links",
+    "check": "pnpm build && astro check && pnpm test && pnpm check:links",
     "check:links": "node scripts/check-links.ts",
+    "check:release": "node scripts/check-release.ts",
+    "generate:reference": "node scripts/generate-reference.ts",
     "test": "node --test tests/*.test.ts"
   },
   "dependencies": {

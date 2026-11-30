@@ -1,19 +1,18 @@
-import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
-import revisions from '../reference-source.json' with { type: 'json' };
+import { getEngineSource } from './engine-source.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const [enginePath, mode, ...extra] = process.argv.slice(2);
-if (!enginePath || extra.length || (mode && mode !== '--check')) {
-  throw new Error('Usage: node scripts/generate-reference.ts ENGINE_SOURCE [--check]');
+const [enginePath, ...extra] = process.argv.slice(2);
+if (extra.length) {
+  throw new Error('Usage: node scripts/generate-reference.ts [ENGINE_SOURCE]');
 }
-const check = mode === '--check';
 const docs = 'src/content/docs/reference';
-const engine = resolve(enginePath);
+const { directory: engine, revision } = getEngineSource(enginePath);
+execFileSync('pnpm', ['build'], { cwd: engine, stdio: 'inherit' });
 const section = {
   workflow: 'Execute workflow definitions and snapshot running instances.',
   petri: 'Inspect and fire Petri nets with explicit token bindings.',
@@ -27,14 +26,6 @@ const section = {
   worklist: 'Embed the React worklist in an application that owns the session.',
   server: 'Compose an Effect server and register Service Task handlers and connectors.',
 } as const;
-
-function requireRevision(checkout: string, revision: string) {
-  const current = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: checkout, encoding: 'utf8' }).trim();
-  if (current !== revision) throw new Error('Expected source ' + revision + ', found ' + current);
-  execFileSync('git', ['diff', '--exit-code', '--quiet', 'HEAD'], { cwd: checkout });
-}
-
-requireRevision(engine, revisions.engine);
 
 type PackageSource = {
   name: string;
@@ -51,7 +42,6 @@ const targets = Object.entries(section).map(([slug, description]) => {
     pkg,
     directory,
     path: resolve(directory, pkg.exports['.'].types),
-    revision: revisions.engine,
   };
 });
 
@@ -70,7 +60,7 @@ function markdown(title: string, description: string, body: string) {
     'description: ' + JSON.stringify(description),
     '---',
     '',
-    '<!-- Generated from the pinned source. See the documentation README. -->',
+    '<!-- Generated from getriebe-ts main. See the documentation README. -->',
     '',
     body.trimEnd(),
     '',
@@ -85,7 +75,7 @@ for (const target of targets) {
 
   const symbols = checker.getExportsOfModule(moduleSymbol).sort((a, b) => a.name.localeCompare(b.name, 'en'));
   if (!symbols.length) throw new Error('No exported declarations for ' + target.pkg.name);
-  const lines = [target.description, '', 'Source revision `' + target.revision + '`.', ''];
+  const lines = [target.description, '', 'Source revision `' + revision + '`.', ''];
   const subpaths = Object.keys(target.pkg.exports).filter((path) => path !== '.');
   if (subpaths.length) {
     lines.push('Additional import paths:', '', ...subpaths.map((path) => '- `' + target.pkg.name + path.slice(1) + '`'), '');
@@ -123,7 +113,11 @@ type Operation = {
   tags?: string[];
   responses?: Record<string, unknown>;
 };
-type OpenApi = { openapi: string; paths: Record<string, Record<string, Operation>> };
+type OpenApi = {
+  openapi: string;
+  info: { description?: string };
+  paths: Record<string, Record<string, Operation>>;
+};
 const server = targets.find(({ slug }) => slug === 'server');
 if (!server) throw new Error('Missing server declaration target');
 const moduleUrl = pathToFileURL(resolve(server.directory, server.pkg.exports['.'].import)).href;
@@ -132,7 +126,14 @@ const spec = serverModule.getriebeOpenApi();
 if (!spec.openapi.startsWith('3.') || !Object.keys(spec.paths).length) {
   throw new Error('Expected a populated OpenAPI 3 document');
 }
-outputs.set('public/reference/getriebe.openapi.json', JSON.stringify(spec, null, 2) + '\n');
+const reference = {
+  ...spec,
+  info: {
+    ...spec.info,
+    description: [spec.info.description, 'Source revision `' + revision + '`.'].filter(Boolean).join('\n\n'),
+  },
+};
+outputs.set('public/reference/getriebe.openapi.json', JSON.stringify(reference, null, 2) + '\n');
 
 const groupLabels: Record<string, string> = {
   adminOperations: 'Administrative operations',
@@ -161,7 +162,7 @@ for (const [path, operations] of Object.entries(spec.paths).sort(([a], [b]) => a
   }
 }
 const api = [
-  'This reference lists the Effect server operations at source revision `' + revisions.engine + '`.',
+  'This reference lists the Effect server operations at source revision `' + revision + '`.',
   '',
   '[Browse the complete OpenAPI reference](/reference/server/openapi/) for parameters, request and response schemas, and payload examples.',
   'You can also [download the OpenAPI JSON](/reference/getriebe.openapi.json).',
@@ -291,19 +292,15 @@ api.push(
   '',
 );
 outputs.set(docs + '/server.md', markdown('Server HTTP API', 'Operations and OpenAPI schemas for the Getriebe Effect server.', api.join('\n')));
+outputs.set('src/generated/engine-revision.json', JSON.stringify({ revision }, null, 2) + '\n');
 
-const hashes = Object.fromEntries([...outputs].map(([file, contents]) => [
-  file, createHash('sha256').update(contents).digest('hex'),
-]));
-outputs.set('reference-snapshot.json', JSON.stringify({ revisions, hashes }, null, 2) + '\n');
+if (getEngineSource(engine).revision !== revision) {
+  throw new Error('getriebe-ts main changed while generating the reference. Run the build again.');
+}
 
 for (const [file, contents] of outputs) {
   const destination = resolve(root, file);
-  if (check) {
-    if (readFileSync(destination, 'utf8') !== contents) throw new Error('Generated reference differs in ' + file);
-  } else {
-    mkdirSync(dirname(destination), { recursive: true });
-    writeFileSync(destination, contents);
-  }
+  mkdirSync(dirname(destination), { recursive: true });
+  writeFileSync(destination, contents);
 }
-console.log((check ? 'Verified ' : 'Generated ') + outputs.size + ' reference files.');
+console.log(`Generated ${outputs.size} reference files from getriebe-ts ${revision}.`);

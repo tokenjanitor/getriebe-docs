@@ -232,13 +232,14 @@ UI workspace passed 35 tests, and the Modeler passed 21 local and five
 live-server Chromium cases.
 
 The documentation release check compares the downloadable BPMN files to
-the pinned examples and runs the tutorial helper against Effect and SQLite.
+the selected TypeScript checkout and runs the tutorial helper against Effect
+and SQLite.
 It runs the regular approval, holds a claimed task while the server stops,
 advances the clock to the due time and restarts using the same SQLite file.
 The helper reads the stored withdrawal, accepts the senior review result,
 and confirms the process completes. It also type-checks and runs the
-embedded deadline example and verifies the generated OpenAPI and package
-references against the pinned sources.
+embedded deadline example. The generated OpenAPI and package references
+use the same TypeScript checkout.
 
 The [WCP-19 diagram](/concepts/patterns/#cancel-activity-wcp-19) was checked
 in Chromium with both choices, keyboard activation and reset, and with

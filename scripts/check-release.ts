@@ -6,28 +6,26 @@ import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import revisions from '../reference-source.json' with { type: 'json' };
+import { getEngineSource } from './engine-source.ts';
 
-const [enginePath, modelerPath, ...extra] = process.argv.slice(2);
-if (!enginePath || !modelerPath || extra.length) {
-  throw new Error('Usage: node scripts/check-release.ts ENGINE_SOURCE MODELER_SOURCE');
+const [enginePath, ...extra] = process.argv.slice(2);
+if (extra.length) {
+  throw new Error('Usage: node scripts/check-release.ts [ENGINE_SOURCE]');
 }
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const engine = resolve(enginePath);
-const modeler = resolve(modelerPath);
+const { directory: engine, revision } = getEngineSource(enginePath);
 const node = process.execPath;
 const cases = resolve(root, 'public/examples');
 const requiredNode = readFileSync(resolve(engine, '.node-version'), 'utf8').trim().replace(/^v/, '');
 assert.equal(process.versions.node, requiredNode, 'Use the pinned engine Node.js version.');
-assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { cwd: modeler, encoding: 'utf8' }).trim(), revisions.modeler);
-execFileSync('git', ['diff', '--exit-code', '--quiet', 'HEAD'], { cwd: modeler });
 
 function run(command: string, args: string[], cwd = root, env = process.env) {
   execFileSync(command, args, { cwd, env, stdio: 'inherit', timeout: 60_000 });
 }
 
-run(node, ['scripts/generate-reference.ts', engine, '--check']);
+run(node, ['scripts/generate-reference.ts', engine]);
+assert.equal(getEngineSource(engine).revision, revision, 'getriebe-ts main changed during the release check.');
 run(node, ['scripts/check-verification.ts', engine]);
 const combinedOrder = 'order-approval-with-reviews-and-deadline.bpmn';
 const javascriptVotes = 'script-task-javascript.bpmn';
@@ -82,7 +80,7 @@ try {
 } finally {
   rmSync(scratch, { recursive: true, force: true });
 }
-console.log('Pinned sources, generated reference, verification commands, the quickstart, tutorial fixtures, deadline recovery, parallel reviews, and Script Tasks passed.');
+console.log(`Generated reference, verification commands, the quickstart, tutorial fixtures, deadline recovery, parallel reviews, and Script Tasks passed on getriebe-ts ${revision}.`);
 
 async function checkServer() {
   return withServer('apps/server/dist/cli.js', demoServer, async (origin) => {

@@ -6,7 +6,8 @@ The documentation will be published as a GitHub Pages project site at
 
 ## Check the production build locally
 
-Use the Node.js and pnpm versions pinned by the repository.
+Set up the adjacent `getriebe-ts/main` checkout and the toolchain as described
+in the [README](../README.md#documentation-website).
 
 ```sh
 pnpm install --frozen-lockfile
@@ -20,10 +21,9 @@ the search index and sitemap and checks links and anchors under the project
 path. For local development at the root URL, leave `DOCS_SITE` and
 `DOCS_BASE` unset.
 
-Complete the local release check with the matching engine, UI and Modeler
-source revisions and walk through Getting Started, the complete Modeling
-tutorial and both integration guides. Update the release links once the
-matching distributions are publicly reachable.
+Run `pnpm check:release` and walk through Getting Started, the complete
+Modeling tutorial and both integration guides. Update the release links once
+the matching distributions are publicly reachable.
 
 ## Enable publication after release approval
 
@@ -36,6 +36,9 @@ matching distributions are publicly reachable.
    Subsequent pushes to `main` publish after the checks succeed.
 
 The workflow uses the Pages artifact from the same run as the checks.
+It generates the HTTP and library reference from the current `getriebe-ts/main`
+checkout. If only the engine changed, run **Documentation** on `main` to
+refresh the website.
 The deployment job receives the Pages permissions and GitHub's identity
 token. [Publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 and [custom Pages workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).

@@ -31,9 +31,11 @@ and evidence determine what it actually supports.
 ## Documentation website
 
 Use the Node.js version in `.node-version` and the pnpm version pinned in
-`package.json`.
+`package.json`. Keep a clean checkout of `getriebe-ts` on `main` next to this
+repository and install dependencies in both workspaces.
 
 ```sh
+pnpm --dir ../getriebe-ts install --frozen-lockfile
 pnpm install --frozen-lockfile
 pnpm dev
 ```
@@ -59,56 +61,46 @@ links and fragments in the rendered HTML. External links are checked during
 editorial review. The production preview includes the Pagefind search index.
 Run `pnpm build` to produce the static files on their own.
 
-### Regenerate the API reference
+### Build the API reference
 
-`reference-source.json` identifies the matching TypeScript and Modeler
-source revisions. The reference generator reads the declarations
-from the TypeScript workspace and calls the Effect server's OpenAPI
-export. The website builds from the checked-in generated files.
+`pnpm dev`, `pnpm build`, and `pnpm check` generate the HTTP and TypeScript
+library reference before starting Astro. The generator builds `getriebe-ts`
+and reads its package declarations and Effect server OpenAPI export from the
+same `main` checkout. The pages display that commit, and the generated files
+are included in the static site build.
 The full HTTP reference at `/reference/server/openapi/` uses a pinned Redoc
 build bundled by Astro. It reads the same OpenAPI file the site offers for
 download and works on a static host.
 
-Use the Node.js version of the TypeScript source distribution to regenerate
-the reference. Check out the pinned revisions and build the TypeScript workspace using their README instructions. Then run from this project:
+GitHub Actions checks out GitHub's `getriebe-ts/main` at the start of each
+Docs build. Local commands use the adjacent checkout. Set
+`GETRIEBE_ENGINE_SOURCE` to use a different local checkout of `main`.
+To refresh just the reference locally, run:
 
 ```sh
-node scripts/generate-reference.ts "$ENGINE_SOURCE"
-node scripts/generate-reference.ts "$ENGINE_SOURCE" --check
-```
-
-Use the path to the built, clean `ENGINE_SOURCE` checkout. When that source revision changes, update the pin, regenerate
-the output and review the resulting reference changes with the implementation.
-
-Check that the Verification page lists commands available at the pinned
-engine revision with:
-
-```sh
-node scripts/check-verification.ts "$ENGINE_SOURCE"
+pnpm generate:reference
 ```
 
 ### Check a documentation release
 
-With the pinned TypeScript and Modeler source checkouts available, build
-the TypeScript workspace and use the documented engine Node.js version
-for the source and example check below. Install `curl` and `jq` for the
-HTTP guide.
+Use the same TypeScript checkout and toolchain as for the reference build.
+Install `curl` and `jq` for the HTTP guide.
 
 ```sh
-node scripts/check-release.ts "$ENGINE_SOURCE" "$MODELER_SOURCE"
+pnpm check:release
 ```
 
-The command checks revision pins, regenerates the reference in memory,
-checks the documented verification commands, and runs the quickstart,
-the tutorial fixtures, and the embedded and HTTP integration examples.
+The command generates the reference, checks the documented verification
+commands and runs the quickstart, tutorial fixtures, and embedded and HTTP
+integration examples against the same checkout.
 It also verifies the combined order example, the 9,500 and 10,000 review
 rounds, and their recorded decisions. The same command type-checks and runs
 the Node embedding example and uses an isolated Effect server to check
 the JavaScript BPMN example with opt-in, both vote outcomes and invalid output.
 It uses an in-memory example server and a separate temporary SQLite database
 to exercise the deadline tutorial across a restart with a controlled clock.
-Both servers listen on ephemeral loopback ports. Use `pnpm check` separately with the
-website's pinned Node.js version for the website build and static checks.
+The servers listen on ephemeral loopback ports. Use `pnpm check` for the
+website build and static checks.
 
 See [publishing the documentation](docs/publishing.md) for CI, hosting,
 and release checks.
